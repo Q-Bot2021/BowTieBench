@@ -57,6 +57,10 @@ a:hover { color: var(--accent); }
 section > p, section > .note { max-width: 70ch; }
 section > * + * { margin-top: var(--s-5); }
 .note { color: var(--text-dim); font-size: var(--t-small); }
+.proof { --st: var(--warn); max-width: 70ch; display: grid; gap: var(--s-2); padding: var(--s-3) var(--s-4);
+  border: 1px solid var(--st); border-left-width: 4px; border-radius: var(--r-2); background: color-mix(in srgb, var(--st) 9%, var(--surface)); }
+.proof.ok { --st: var(--ok); }
+.proof > .ve-label { color: var(--st); }
 .tree-code { font: var(--t-small)/1.6 var(--font-mono); background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-2); padding: var(--s-4); overflow-x: auto; }
 .page-foot { border-top: 1px solid var(--border); padding-top: var(--s-4); }
 .cases .case svg { width: 100%; height: auto; }
