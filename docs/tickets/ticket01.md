@@ -8,3 +8,8 @@
 - Status: the specification is recorded. The implemented module interface,
   the shared mechanical parameters, the key interference fit, and the
   catalog were added after tickets #2 and #3 were implemented.
+
+## Resolution
+
+- PR #4 merged; spec implemented; issue closed.
+- [Resolution comment](https://github.com/Q-Bot2021/BowTieBench/issues/1#issuecomment-8204462683)

@@ -19,3 +19,8 @@
   it to the SparkFun tile; all key paths are clear; the board sits on the tile
   floor (`elegoo_board_to_tile` 0.0 mm).
 - [ ] Physical trial fit: **Not run**.
+
+## Resolution
+
+- PR #5 merged; issue closed.
+- [Resolution comment](https://github.com/Q-Bot2021/BowTieBench/issues/3#issuecomment-8204462428)

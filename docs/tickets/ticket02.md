@@ -70,3 +70,8 @@
   | Interferences | 0 |
 
 - Physical fit of the new key: **Not run**.
+
+## Resolution
+
+- PR #5 merged; issue closed.
+- [Resolution comment](https://github.com/Q-Bot2021/BowTieBench/issues/2#issuecomment-8204462181)
