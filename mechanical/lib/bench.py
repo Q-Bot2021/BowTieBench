@@ -155,11 +155,27 @@ def floor_insert_columns(comp, body, pts, z_top, col_od=4.0, size='M2', name='PC
     return [(x, y, s['depth']) for x, y in pts]
 
 
-def socket_notches(nx, ny, margin=0.3):
+def socket_reach():
+    """Socket end distance from the joint line (the key end sits key_interference / 2 beyond it)."""
+    return DT.depth + DT.end_clr
+
+
+# Key clearance around each socket, measured from the SOCKET outline (never the key), so a key_interference change
+# touches only the key. Covers cut these notches so keys drop in with covers fitted. 0.35 mm past the socket end and
+# 0.37 mm past its sides: the notches every cover has been exported and printed with so far.
+NOTCH_END, NOTCH_SIDE = 0.35, 0.37
+
+
+def notch_half_w():
+    """Half width of a key-access notch: the socket's widest point plus NOTCH_SIDE."""
+    return DT.half_w(socket_reach(), DT.clr) + NOTCH_SIDE
+
+
+def socket_notches(nx, ny):
     """Rectangles over every socket of an nx x ny tile: covers cut these so keys drop in with covers fitted."""
     W, H = nx * G, ny * G
-    hw = DT.half_w(DT.key_half_len, DT.clr + DT.key_interference / 2) + margin
-    t = DT.key_half_len + margin
+    hw = notch_half_w()
+    t = socket_reach() + NOTCH_END
     out = []
     for i in range(nx):
         u = (i + 0.5) * G

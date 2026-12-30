@@ -117,6 +117,30 @@ class DrawingsMatchExports(unittest.TestCase):
         self.assertAlmostEqual(F['end_int'], BS.DT.key_interference / 2, places=6)
         self.assertAlmostEqual(F['flank_int'], BS.DT.key_interference / 2, places=6)
 
+    def test_interference_changes_only_the_key(self):
+        """key_interference sizes the key and nothing else: tiles, sockets and cover notches stay put."""
+        B, L = C.B, C.L
+        saved = B.DT
+        geo = []
+        try:
+            for i in (0.0, 0.05, 0.5):
+                d = saved
+                B.DT = L.Dovetail(neck=d.neck, wide=d.wide, depth=d.depth, clr=d.clr, end_clr=d.end_clr,
+                                  sock_z=d.sock_z, key_h=d.key_h, key_interference=i,
+                                  key_chamfer_frac=d.key_chamfer_frac, key_chamfer_ratio=d.key_chamfer_ratio)
+                tile = C.tile(2, 2)
+                geo.append((B.socket_notches(2, 2), B.notch_half_w(),
+                            [(o.name, o.z0, o.z1, [p.round(9).tolist() for p in o.polys]) for o in tile.ops]))
+        finally:
+            B.DT = saved
+        self.assertEqual(geo[0], geo[1])
+        self.assertEqual(geo[0], geo[2])
+        for mid in os.listdir(COMP):
+            src = os.path.join(COMP, mid, mid + '.py')
+            if mid != 'dovetail_key' and os.path.isfile(src):
+                with self.subTest(module=mid):
+                    self.assertNotRegex(read(src), r'key_interference|key_half_len|key_outline')
+
     def test_tile_sizes(self):
         for m, nx, ny in tile_modules():
             v = C.load_stl(tile_stl(m)).reshape(-1, 3)

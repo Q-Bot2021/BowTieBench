@@ -68,7 +68,8 @@ geometry is in each module. The interface contract is in the
   a little too tight; a 0.1 mm key fitted, but a little less was wanted. Its bottom edges have
   a 1.44 × 0.72 mm lead-in chamfer; print it chamfer down. If it is too
   tight on your printer, lower `key_interference` in `lib/bench.py` and
-  re-export `dovetail_key`.
+  re-export `dovetail_key`. Only the key changes: tiles, sockets and cover
+  notches are sized from the socket, so no tile or cover needs re-printing.
 - Cover markings are debossed 0.01 mm: enough for a second colour on a
   multi-material printer, too shallow to see on a single-colour print.
 - Heat-set inserts (M2 and M3) and screws are listed in each module's
