@@ -9,8 +9,12 @@ the published modules.
 2. [#2: Existing tray modules](../docs/tickets/ticket02.md) provides six
    board modules and the key, with exports and assembly validation. The
    key now has a 0.5 mm interference fit.
-3. [#3: Elegoo tile](../docs/tickets/ticket03.md) adds a 3?2 tile for the
-   ELEGOO 30-row A?J breadboard.
+3. [#3: Elegoo tile](../docs/tickets/ticket03.md) adds a 3×2 tile for the
+   ELEGOO 30-row A–J breadboard.
+4. [#6: Documentation site and key fit](../docs/tickets/ticket06.md) applies
+   the key interference to every face, adds the 30% bottom chamfer and the
+   0.01 mm deboss, and replaces the wiki with the
+   [documentation site](https://q-bot2021.github.io/BowTieBench/site/).
 
 ## Release gate
 

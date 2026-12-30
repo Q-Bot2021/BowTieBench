@@ -385,17 +385,33 @@ class Dovetail:
     """All-female edge sockets joined by one universal bowtie key (drop-in from above)."""
 
     def __init__(self, neck=10.0, wide=16.0, depth=8.0, clr=0.20, end_clr=0.30, sock_z=5.0, key_h=4.8,
-                 r_sock_in=1.0, r_mouth=0.8, r_key_end=1.2, r_key_waist=1.0, key_chamfer=0.4, key_interference=0.5):
+                 r_sock_in=1.0, r_mouth=0.8, r_key_end=1.2, r_key_waist=1.0, key_interference=0.5,
+                 key_chamfer_frac=0.30, key_chamfer_ratio=0.5):
         self.neck, self.wide, self.depth = neck, wide, depth
         self.clr, self.end_clr = clr, end_clr
-        # key width minus socket width, measured along the joint (total, both flanks): > 0 is a press fit.
-        # The key length across the joint keeps the socket's end clearance so the key never pushes tiles apart.
+        # Press fit on every side: each key face (both flanks and both ends) sits key_interference / 2 outside the
+        # matching socket face, so the key is key_interference larger than the socket pair across and along.
         self.key_interference = key_interference
         self.sock_z, self.key_h = sock_z, key_h
         # print-friendly radii: key end corners larger than the socket's inner corners so the key never binds
         self.r_sock_in, self.r_mouth = r_sock_in, r_mouth
         self.r_key_end, self.r_key_waist = r_key_end, r_key_waist
-        self.key_chamfer = key_chamfer
+        # Lead-in chamfer on the key's bottom edges only (the face that enters the socket): it rises
+        # key_chamfer_frac of the key height and cuts in key_chamfer_ratio of that rise (1:2 run:rise).
+        self.key_chamfer_frac, self.key_chamfer_ratio = key_chamfer_frac, key_chamfer_ratio
+
+    @property
+    def key_half_len(self):
+        """Key end distance from the joint line: the socket end plus half the interference."""
+        return self.depth + self.end_clr + self.key_interference / 2.0
+
+    @property
+    def key_chamfer_rise(self):
+        return self.key_h * self.key_chamfer_frac
+
+    @property
+    def key_chamfer_run(self):
+        return self.key_chamfer_rise * self.key_chamfer_ratio
 
     def half_w(self, t, c=0.0):
         """Half width at distance t from the joint line, grown by clearance c."""
@@ -418,8 +434,9 @@ class Dovetail:
     def key_shape(self):
         """Bowtie key outline centred on the joint line (x across the joint, y along it). Returns (points, radii).
 
-        Each flank sits key_interference / 2 outside the matching socket flank (socket = half_w + clr)."""
-        d = self.depth
+        Every face sits key_interference / 2 outside the matching socket face: flanks at half_w + clr + i/2, ends at
+        the socket end (depth + end_clr) + i/2."""
+        d = self.key_half_len
         c = self.clr + self.key_interference / 2.0
         pts = [(-d, -self.half_w(d, c)), (0, -self.half_w(0, c)), (d, -self.half_w(d, c)),
                (d, self.half_w(d, c)), (0, self.half_w(0, c)), (-d, self.half_w(d, c))]
@@ -447,8 +464,7 @@ def tile_sockets(dt, nx, ny, G, gap, edges='NSEW'):
     return shapes
 
 
-def chamfer_bottom_edges(comp, body, dist_mm):
-    """Chamfer every edge of the body's lowest downward-facing planar face (elephant's-foot relief)."""
+def _bottom_face(body):
     best = None
     for f in body.faces:
         if f.geometry.surfaceType != adsk.core.SurfaceTypes.PlaneSurfaceType:
@@ -458,13 +474,35 @@ def chamfer_bottom_edges(comp, body, dist_mm):
             z = f.pointOnFace.z
             if best is None or z < best[0]:
                 best = (z, f)
-    edges = adsk.core.ObjectCollection.create()
-    for e in best[1].edges:
-        edges.add(e)
+    return best[1]
+
+
+def _face_width_x(face):
+    bb = face.boundingBox
+    return (bb.maxPoint.x - bb.minPoint.x) / CM
+
+
+def chamfer_bottom_edges(comp, body, rise_mm, run_mm):
+    """Two-distance chamfer on every edge of the body's lowest downward-facing face: it rises rise_mm up the sides
+    and cuts run_mm in under the bottom face (asymmetric when rise != run).
+
+    Fusion's choice of which face takes distance one depends on edge order, so the result is measured: the bottom
+    face must shrink by 2 * run_mm across X. If it shrank by the rise instead, the chamfer is rebuilt flipped."""
+    w0 = _face_width_x(_bottom_face(body))
     ch = comp.features.chamferFeatures
-    inp = ch.createInput2()
-    inp.chamferEdgeSets.addEqualDistanceChamferEdgeSet(edges, V(dist_mm), True)
-    return ch.add(inp)
+    feat = None
+    for flipped in (False, True):
+        edges = adsk.core.ObjectCollection.create()
+        for e in _bottom_face(body).edges:
+            edges.add(e)
+        inp = ch.createInput2()
+        inp.chamferEdgeSets.addTwoDistancesChamferEdgeSet(edges, V(rise_mm), V(run_mm), flipped, True)
+        feat = ch.add(inp)
+        shrink = (w0 - _face_width_x(_bottom_face(body))) / 2.0
+        if abs(shrink - run_mm) < 0.02:
+            return feat
+        feat.deleteMe()
+    raise RuntimeError(f'bottom chamfer: could not orient {rise_mm} rise x {run_mm} run')
 
 
 def socket_centres(nx, ny, G, edges='NSEW'):

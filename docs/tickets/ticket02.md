@@ -26,8 +26,10 @@
   gives 0.5 mm total interference; the earlier geometry had 0.4 mm total
   clearance. The socket and the key length/end clearance are unchanged,
   and the change is set by `Dovetail(key_interference=0.5)`. Physical trial
-  fit: **Not run**.
-- **Uno tail reliefs.** The assembly validation found that the ?4 column
+  fit: **Not run**. Superseded by #6: the
+  interference now applies to every face, ends included; see
+  [ticket 06](ticket06.md).
+- **Uno tail reliefs.** The assembly validation found that the Ø4 column
   under hole (13.97, 2.54) overlaps the DC-jack through-hole tail envelope.
   The tile now relieves each column by 0.3 mm around every tail envelope.
   The BAH baseline never validated the Uno, so this defect was present in
@@ -42,7 +44,7 @@
 - Offline smoke test (stubbed `adsk`): ALL OK for 7 modules, the assembly
   (23 joints), and `export_all`.
 - `export_all`: every module ok, with exactly 1 solid per part. Volumes
-  (cm?) are listed below.
+  (cm³) are listed below.
 
   | Part | Volume |
   |---|---|

@@ -5,19 +5,19 @@ development board, and bowtie (double-dovetail) keys join neighbouring
 tiles. Every unique tile-and-cover configuration is a Fusion 360 script with
 its exported STL (for slicing) and STP (for CAD) files beside it.
 
-![Assembled bench](images/bench-tray-assembled-iso.png)
+![The reference tray with its boards](../docs/site/img/bench_tray_iso.webp)
 
 ## Modules
 
 | Module | Board | Cells | Printable parts |
 |---|---|---|---|
-| [esp32_devkitc_32e](components/esp32_devkitc_32e/) | Espressif ESP32-DevKitC-32E, reversible (up/down) | 1?2 | tile, cover |
-| [sparkfun_prt12615_breadboard](components/sparkfun_prt12615_breadboard/) | SparkFun PRT-12615 breadboard | 4?2 | tile |
-| [elegoo_30row_breadboard](components/elegoo_30row_breadboard/) | ELEGOO 400-point, 30 rows A?J | 3?2 | tile |
-| [adafruit_938_oled](components/adafruit_938_oled/) | Adafruit 938 128?64 OLED, inclined stand | 1?2 | tile, bezel cover |
-| [nucleo_h723zg](components/nucleo_h723zg/) | ST NUCLEO-H723ZG | 2?4 | tile, cover |
-| [arduino_uno_r3](components/arduino_uno_r3/) | Arduino UNO R3 (A000066) | 2?2 | tile |
-| [dovetail_key](components/dovetail_key/) | Bowtie key joining two tiles | ? | key |
+| [esp32_devkitc_32e](components/esp32_devkitc_32e/) | Espressif ESP32-DevKitC-32E, reversible (up/down) | 1×2 | tile, cover |
+| [sparkfun_prt12615_breadboard](components/sparkfun_prt12615_breadboard/) | SparkFun PRT-12615 breadboard | 4×2 | tile |
+| [elegoo_30row_breadboard](components/elegoo_30row_breadboard/) | ELEGOO 400-point, 30 rows A–J | 3×2 | tile |
+| [adafruit_938_oled](components/adafruit_938_oled/) | Adafruit 938 128×64 OLED, inclined stand | 1×2 | tile, bezel cover |
+| [nucleo_h723zg](components/nucleo_h723zg/) | ST NUCLEO-H723ZG | 2×4 | tile, cover |
+| [arduino_uno_r3](components/arduino_uno_r3/) | Arduino UNO R3 (A000066) | 2×2 | tile |
+| [dovetail_key](components/dovetail_key/) | Bowtie key joining two tiles | — | key |
 
 Each module folder contains:
 
@@ -35,11 +35,16 @@ Each module folder contains:
   validation.
 - `tools/export_all/`: rebuilds and re-exports every module, then writes
   `export_report.txt`.
-- `images/`: renders.
+- `images/`: Fusion screenshots from earlier design reviews. Current renders
+  are on the [documentation site](https://q-bot2021.github.io/BowTieBench/site/).
+
+The documentation site (`docs/site/`) is generated from these scripts and
+their exports, and `tests/test_site.py` checks that it still matches them.
+See the site's [Contributing page](https://q-bot2021.github.io/BowTieBench/site/contributing.html).
 
 ## Build or re-export
 
-1. In Fusion, open **Utilities ? Scripts and Add-Ins** and click **+ ?
+1. In Fusion, open **Utilities → Scripts and Add-Ins** and click **+ →
    Script or add-in from device**. Select a module folder (or
    `tools/export_all`).
 2. Run it. The module is built in a new design called
@@ -56,10 +61,14 @@ geometry is in each module. The interface contract is in the
 ## Printing
 
 - Print the tiles and covers flat, without supports, in PLA or PETG with
-  at least 4 perimeters.
-- The key has **0.5 mm total interference** in its socket, so it must be
-  pressed in. If it is too tight on your printer, lower
-  `key_interference` in `lib/bench.py` and re-export `dovetail_key`.
+  your slicer's default settings.
+- The key is **0.5 mm larger than its socket pair on every side** (0.25 mm
+  per face, flanks and ends), so it must be pressed in. Its bottom edges have
+  a 1.44 × 0.72 mm lead-in chamfer; print it chamfer down. If it is too
+  tight on your printer, lower `key_interference` in `lib/bench.py` and
+  re-export `dovetail_key`.
+- Cover markings are debossed 0.01 mm: enough for a second colour on a
+  multi-material printer, too shallow to see on a single-colour print.
 - Heat-set inserts (M2 and M3) and screws are listed in each module's
   `hardware_kit`.
 - The ELEGOO tile is not yet trial-fitted. Measure your board first (see

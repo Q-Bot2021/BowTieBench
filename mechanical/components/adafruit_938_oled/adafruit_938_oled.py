@@ -66,7 +66,7 @@ OLED_PIN1_SIDE = 'right'
 def oled_frame():
     """Place the stand so its whole plan footprint sits between the side sockets (where it is wider than them)."""
     global O_YB
-    hw = DT.half_w(DT.depth + DT.end_clr, DT.clr) + 0.3
+    hw = DT.half_w(DT.key_half_len, DT.clr + DT.key_interference / 2) + 0.3   # clear of the key, not just the socket
     lo, hi = 0.5 * G + hw, 1.5 * G - hw
     front = (O_BEZ_V[0]) * O_C - (O_BEZ_W0 + O_BEZ_T) * O_S
     back = O_V_ETOP * O_C + O_T * O_S

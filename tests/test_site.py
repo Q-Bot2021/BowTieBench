@@ -1,0 +1,202 @@
+"""Keep the documentation site in step with the CAD scripts and their exports.
+
+    python -m unittest discover -s tests          (needs numpy; no Fusion, no Blender)
+
+What fails, and what to do:
+- ModelMatchesExports: an exported STL no longer matches the CAD code. Re-run mechanical/tools/export_all in Fusion.
+- DrawingsMatchExports: a value the drawings print differs from the same value measured on the STL. Fix the code or
+  re-export.
+- SiteIsCurrent: the committed HTML differs from what build_site.py makes now, or the renders show older STLs.
+  Re-run the commands on the site's Contributing page and commit the result.
+"""
+import html.parser
+import json
+import math
+import os
+import sys
+import tempfile
+import unittest
+
+import numpy as np
+
+ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+SITE = os.path.join(ROOT, 'docs', 'site')
+COMP = os.path.join(ROOT, 'mechanical', 'components')
+sys.path.insert(0, os.path.join(SITE, 'tools'))
+
+import cadgeom as C  # noqa: E402
+import drawings as DW  # noqa: E402
+import build_site as BS  # noqa: E402
+
+F = DW.F
+KEY_STL = os.path.join(COMP, 'dovetail_key', 'dovetail_key_key.stl')
+
+
+def read(path):
+    with open(path, encoding='utf-8') as fh:
+        return fh.read()
+
+
+def tile_modules():
+    return [(m, *BS.MODS[m]['cells']) for m in BS.D.MODULE_ORDER if BS.MODS[m]['cells'][0]]
+
+
+def tile_stl(m):
+    return os.path.join(COMP, m, f'{m}_tile.stl')
+
+
+def crossings(segs, axis, value):
+    """Where a mesh slice crosses the line axis = value ('y': a horizontal line, returns x; 'x': returns y)."""
+    i, j = (1, 0) if axis == 'y' else (0, 1)
+    a, b = segs[:, 0], segs[:, 1]
+    hit = (a[:, i] - value) * (b[:, i] - value) < 0
+    a, b = a[hit], b[hit]
+    t = (value - a[:, i]) / (b[:, i] - a[:, i])
+    return np.sort(a[:, j] + t * (b[:, j] - a[:, j]))
+
+
+class ModelMatchesExports(unittest.TestCase):
+    """The geometry recorded from the CAD code (cadgeom) equals the exported STL files."""
+
+    def test_key(self):
+        tris = C.load_stl(KEY_STL)
+        X, Y = np.meshgrid(np.arange(-8, 8, 0.1), np.arange(-9, 9, 0.1))
+        pts = np.column_stack([X.ravel(), Y.ravel()])
+        for z in (0.02, 0.7, 1.43, 2.4, 4.7):     # inside the chamfer, at its top, and above it
+            n, bad, far = C.compare(C.key(), z, tris, pts)
+            self.assertEqual(far, 0, f'key slice z={z}: {far} of {n} points disagree with the code')
+
+    def test_tile_sockets_and_edges(self):
+        for m, nx, ny in tile_modules():
+            tris = C.load_stl(tile_stl(m))
+            pts = C.socket_zone_points(nx, ny)
+            for z in (0.5, 3.0, 6.5):     # bumper recess level, socket floor zone, just under the tile top
+                n, bad, far = C.compare(C.tile(nx, ny), z, tris, pts)
+                with self.subTest(module=m, z=z):
+                    self.assertEqual(far, 0, f'{m} z={z}: {far} of {n} socket-zone points disagree with the code')
+
+
+class DrawingsMatchExports(unittest.TestCase):
+    """The numbers printed on the drawings, measured again on the STL files."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.key = C.load_stl(KEY_STL)
+
+    def test_key_size(self):
+        lo, hi = self.key.reshape(-1, 3).min(0), self.key.reshape(-1, 3).max(0)
+        self.assertAlmostEqual(hi[0] - lo[0], F['key_len'], places=3)
+        self.assertAlmostEqual(hi[2] - lo[2], F['key_h'], places=3)
+
+    def test_key_chamfer_bottom_only(self):
+        hk = F['key_len'] / 2
+        bottom = crossings(C.slice_segments(self.key, 0.001), 'y', 0.0)
+        self.assertAlmostEqual(bottom[-1], hk - F['ch_run'], delta=0.01)
+        above = crossings(C.slice_segments(self.key, F['ch_rise'] + 0.01), 'y', 0.0)
+        self.assertAlmostEqual(above[-1], hk, delta=0.01)
+        top = crossings(C.slice_segments(self.key, F['key_h'] - 0.001), 'y', 0.0)
+        self.assertAlmostEqual(top[-1], hk, delta=0.01, msg='the top edges must stay sharp')
+        self.assertAlmostEqual(F['ch_rise'], 0.30 * F['key_h'], places=6)
+        self.assertAlmostEqual(F['ch_rise'], 2 * F['ch_run'], places=6)
+
+    def test_key_flank_and_virtual_sharp(self):
+        segs = C.slice_segments(self.key, 3.0)
+        d = segs[:, 1] - segs[:, 0]
+        mid = segs.mean(1)
+        flank = (np.hypot(d[:, 0], d[:, 1]) > 1.0) & (np.abs(d[:, 1]) < np.abs(d[:, 0])) & (mid[:, 0] > 0.5) & \
+            (mid[:, 1] > 0)     # pieces of the planar upper flank on the +x lobe
+        self.assertGreater(int(flank.sum()), 0)
+        p = segs[flank].reshape(-1, 2)
+        slope, icpt = np.polyfit(p[:, 0], p[:, 1], 1)
+        self.assertLess(np.abs(p[:, 1] - (slope * p[:, 0] + icpt)).max(), 0.005)
+        self.assertAlmostEqual(math.degrees(math.atan(slope)), F['key_angle'], delta=0.05)
+        self.assertAlmostEqual(2 * (icpt + slope * F['key_len'] / 2), F['key_end_w'], delta=0.02)
+        self.assertAlmostEqual(2 * icpt, F['key_waist'], delta=0.02)
+
+    def test_interference_every_face(self):
+        self.assertAlmostEqual(F['end_int'], BS.DT.key_interference / 2, places=6)
+        self.assertAlmostEqual(F['flank_int'], BS.DT.key_interference / 2, places=6)
+
+    def test_tile_sizes(self):
+        for m, nx, ny in tile_modules():
+            v = C.load_stl(tile_stl(m)).reshape(-1, 3)
+            lo, hi = v.min(0), v.max(0)
+            with self.subTest(module=m):
+                self.assertAlmostEqual(lo[0], F['inset'], places=3)
+                self.assertAlmostEqual(lo[1], F['inset'], places=3)
+                self.assertAlmostEqual(hi[0] - lo[0], nx * BS.G - 2 * F['inset'], places=3)
+                self.assertAlmostEqual(hi[1] - lo[1], ny * BS.G - 2 * F['inset'], places=3)
+
+    def test_socket_and_recess(self):
+        m = 'esp32_devkitc_32e'
+        tris = C.load_stl(tile_stl(m))
+        g = BS.G
+        # west socket, on its axis, above the floor: the pocket ends at the socket reach
+        x = crossings(C.slice_segments(tris, 4.0), 'y', g / 2)
+        self.assertAlmostEqual(x[0], F['sock_reach'], delta=0.01)
+        # pocket width halfway in, against the flank line through the virtual sharps
+        t = F['sock_reach'] / 2
+        y = crossings(C.slice_segments(tris, 4.0), 'x', t)
+        y = y[np.abs(y - g / 2) < 10]
+        half = F['sock_in_w'] / 2 - (F['sock_reach'] - t) * math.tan(math.radians(F['sock_angle']))
+        self.assertAlmostEqual(y[-1] - y[0], 2 * half, delta=0.02)
+        # socket floor: material from the tile edge just below it
+        below = crossings(C.slice_segments(tris, F['sock_floor'] - 0.05), 'y', g / 2)
+        self.assertAlmostEqual(below[0], F['inset'], delta=0.01)
+        # bumper recess: diameter and position on the underside, and its depth
+        x = crossings(C.slice_segments(tris, F['rec_h'] / 2), 'y', F['rec_pos'])
+        self.assertAlmostEqual(x[2] - x[1], F['rec_d'], delta=0.05)
+        self.assertAlmostEqual((x[1] + x[2]) / 2, F['rec_pos'], delta=0.02)
+        above = crossings(C.slice_segments(tris, F['rec_h'] + 0.05), 'y', F['rec_pos'])
+        self.assertFalse(np.any((above > F['rec_pos'] - 4) & (above < F['rec_pos'] + 4)))
+
+
+class _Links(html.parser.HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.refs = []
+
+    def handle_starttag(self, tag, attrs):
+        for k, v in attrs:
+            if k in ('href', 'src') and v and not v.startswith(('http', '#', 'data:', 'mailto:')):
+                self.refs.append(v.split('#')[0])
+
+
+class SiteIsCurrent(unittest.TestCase):
+
+    def test_pages_regenerate_identically(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            BS.main(['--out', tmp])
+            made = sorted(f for f in os.listdir(tmp) if f.endswith('.html'))
+            have = sorted(f for f in os.listdir(SITE) if f.endswith('.html'))
+            self.assertEqual(made, have, 'page list differs: run python docs/site/tools/build_site.py')
+            for f in made:
+                new = read(os.path.join(tmp, f))
+                old = read(os.path.join(SITE, f)).replace('\r\n', '\n')
+                with self.subTest(page=f):
+                    self.assertTrue(new == old, f'{f} is out of date: run python docs/site/tools/build_site.py')
+
+    def test_renders_show_current_stls(self):
+        manifest = json.loads(read(os.path.join(SITE, 'img', 'manifest.json')))
+        stale = sorted(k for k, v in BS.stl_hashes().items() if manifest.get(k) != v)
+        self.assertEqual(stale, [], 'renders are older than these STLs: re-render with render_cad.py, then run '
+                                    'build_site.py --images')
+
+    def test_links_and_pages(self):
+        for f in os.listdir(SITE):
+            if not f.endswith('.html'):
+                continue
+            p = _Links()
+            p.feed(read(os.path.join(SITE, f)))
+            for ref in p.refs:
+                with self.subTest(page=f, ref=ref):
+                    self.assertTrue(os.path.exists(os.path.normpath(os.path.join(SITE, ref))), f'{f}: broken link {ref}')
+        for m in os.listdir(COMP):
+            if os.path.isdir(os.path.join(COMP, m)) and not m.startswith(('_', '.')):
+                with self.subTest(module=m):
+                    self.assertTrue(os.path.exists(os.path.join(SITE, f'module-{m}.html')),
+                                    f'{m} has no module page: add it to docs/site/tools/site_data.py')
+
+
+if __name__ == '__main__':
+    unittest.main()

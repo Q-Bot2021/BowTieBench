@@ -10,7 +10,7 @@ FILE_DESCRIPTION(
 
 FILE_NAME(
 /* name */ 'adafruit_938_oled_tile.stp',
-/* time_stamp */ '2026-12-29T16:09:53-08:00',
+/* time_stamp */ '2026-12-29T16:50:48-08:00',
 /* author */ (''),
 /* organization */ (''),
 /* preprocessor_version */ 'ST-DEVELOPER v20.2',
@@ -3779,7 +3779,7 @@ SOLID_ANGLE_UNIT()
 #3711=PRODUCT_DEFINITION_SHAPE('',$,#3714);
 #3712=SHAPE_REPRESENTATION('',(#2194),#3704);
 #3713=PRODUCT_DEFINITION_CONTEXT('part definition',#3718,'design');
-#3714=PRODUCT_DEFINITION('2026-12-29-16-09-53-911',
+#3714=PRODUCT_DEFINITION('2026-12-29-16-50-48-426',
 'adafruit_938_oled_tile',#3715,#3713);
 #3715=PRODUCT_DEFINITION_FORMATION('',$,#3720);
 #3716=PRODUCT_RELATED_PRODUCT_CATEGORY('adafruit_938_oled_tile',
@@ -3789,7 +3789,7 @@ SOLID_ANGLE_UNIT()
 #3718=APPLICATION_CONTEXT(
 'Core Data for Automotive Mechanical Design Process');
 #3719=PRODUCT_CONTEXT('part definition',#3718,'mechanical');
-#3720=PRODUCT('2026-12-29-16-09-53-911','adafruit_938_oled_tile',$,(#3719));
+#3720=PRODUCT('2026-12-29-16-50-48-426','adafruit_938_oled_tile',$,(#3719));
 #3721=PRESENTATION_STYLE_ASSIGNMENT((#3723));
 #3722=PRESENTATION_STYLE_ASSIGNMENT((#3724));
 #3723=SURFACE_STYLE_USAGE(.BOTH.,#3725);

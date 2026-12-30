@@ -13,7 +13,7 @@
    "solid_bodies": 1,
    "volume_cm3": 2.25,
    ".stl": 238084,
-   ".stp": 282013,
+   ".stp": 282065,
    "ok": true
   },
   "ok": true
@@ -35,9 +35,9 @@
   "label_issues": [],
   "key": {
    "solid_bodies": 1,
-   "volume_cm3": 0.82,
-   ".stl": 56084,
-   ".stp": 36670,
+   "volume_cm3": 0.88,
+   ".stl": 41684,
+   ".stp": 36364,
    "ok": true
   },
   "ok": true
@@ -68,7 +68,7 @@
    "solid_bodies": 1,
    "volume_cm3": 18.5,
    ".stl": 830384,
-   ".stp": 1454085,
+   ".stp": 1460909,
    "ok": true
   },
   "ok": true
@@ -85,9 +85,9 @@
   },
   "cover": {
    "solid_bodies": 1,
-   "volume_cm3": 40.08,
+   "volume_cm3": 40.21,
    ".stl": 2042984,
-   ".stp": 5034671,
+   ".stp": 5068082,
    "ok": true
   },
   "ok": true

@@ -1,0 +1,184 @@
+"""Editable content for the BowTieBench documentation site. build_site.py reads this file.
+
+Mechanical numbers are not repeated here: build_site.py reads them from mechanical/lib/bench.py, each module's
+MODULE dict and mechanical/tools/export_all/export_report.txt, so the drawings follow the CAD.
+
+To record a board that has been physically trial-fitted, add an entry to that module's 'fits' list:
+    dict(board='...', print='printer, material, layer height', result='pass' | 'fail', date='YYYY-MM-DD',
+         ref='https://github.com/Q-Bot2021/BowTieBench/issues/NN', note='...')
+"""
+
+REPO = 'https://github.com/Q-Bot2021/BowTieBench'
+SITE = 'https://q-bot2021.github.io/BowTieBench/site/'
+
+# Order of the module pages in the navigation tree and the catalogue.
+MODULE_ORDER = ['dovetail_key', 'esp32_devkitc_32e', 'nucleo_h723zg', 'arduino_uno_r3', 'adafruit_938_oled',
+                'sparkfun_prt12615_breadboard', 'elegoo_30row_breadboard']
+
+MODULES = {
+    'dovetail_key': dict(
+        nav='Bowtie key',
+        short='Bowtie key',
+        kind='Joint',
+        headline='One bowtie key joins any two tiles',
+        lead='Every tile edge has a female socket at each cell. The key drops in from above, with covers fitted, '
+             'and <b>presses in: it is 0.5 mm larger than its socket pair on every side</b>.',
+        features=[
+            'One key per shared cell edge. Any tile joins any other tile on the 45 mm grid.',
+            'Every key face sits 0.25 mm outside its socket face: both flanks and both ends. The key is 14.1 mm '
+            'long in a 13.6 mm socket pair, and 0.5 mm wider than the sockets across the flanks.',
+            'The key is 4.8 mm tall and sits 0.2 mm below the tile top. Cover notches leave every socket open.',
+            'Its bottom edges carry a lead-in chamfer: 1.44 mm up the side (30% of the height) and 0.72 mm in '
+            '(1:2). It also clears elephant\'s foot. The top edges stay sharp.',
+        ],
+        boards=[],
+        fits=[],
+        print_notes=[
+            'Print flat, with the chamfered face on the bed, and no supports.',
+            'Tap the key home with a soft mallet or press it in with a flat block.',
+            'If the key is too tight or too loose, change <code>key_interference</code> in '
+            '<code>mechanical/lib/bench.py</code> and re-export <code>dovetail_key</code>. The sockets do not change.',
+        ],
+        history='A key printed with 0.4 mm total clearance fell out. A later reprint was also too small, so the key '
+                'was made 0.5 mm larger than the socket pair, first across the flanks and then on every side, with a '
+                '1:2 lead-in chamfer on the bottom edges.',
+    ),
+    'esp32_devkitc_32e': dict(
+        nav='ESP32-DevKitC-32E',
+        short='ESP32 radio',
+        kind='Tile + cover',
+        headline='A radio tile that takes the DevKitC either way up',
+        lead='The same tile and cover hold an <b>ESP32-DevKitC-32E</b> pins-down, into Dupont housings, or pins-up '
+             'for jumper wires.',
+        features=[
+            'Reversible: one tile and one cover fit both orientations. The board datum (pad A) is the same either way.',
+            'Pins-down: a 28 mm gallery under the board fits the header plastic, a 14.5 mm Dupont housing and the '
+            'wire bend.',
+            'Pins-up: a shield pocket and a USB pad carry the module and the micro-USB shell.',
+            'The cover has open access lanes along both pin rows, so you can rewire it without removing the cover.',
+            'Connector designators and corner pin numbers are debossed 0.01 mm into the cover, ready for a second '
+            'colour.',
+            'The two south cover screws sit low, more than 15 mm from the antenna.',
+        ],
+        boards=[dict(board='Espressif ESP32-DevKitC-32E', pn='ESP32-DEVKITC-32E',
+                     size='27.94 x 48.26 mm PCB (54.30 mm over the antenna), 38 pins',
+                     source='Espressif board outline (DXF)',
+                     link='https://www.espressif.com/en/products/devkits/esp32-devkitc')],
+        fits=[],
+        print_notes=['Print the tile flat on its underside.', 'Print the cover top face down.'],
+    ),
+    'nucleo_h723zg': dict(
+        nav='NUCLEO-H723ZG',
+        short='Nucleo-144',
+        kind='Tile + cover',
+        headline='A 2 x 4 tile and labelled cover for the NUCLEO-H723ZG',
+        lead='The board stands <b>10 mm</b> above the tile so the Zio connector tails clear the floor. The cover '
+             'labels every connector.',
+        features=[
+            'Four printed columns support the board on M2 screws. Each M2 insert is pressed into the floor from '
+            'below, because no hole has room for an insert boss.',
+            'H3 is a locating pin with no screw: solder bridge SB64 limits that support to 4.0 mm.',
+            'The cover clears the tallest top-side part (8.56 mm) by 10 mm and screws to four M3 floor bosses.',
+            'The cover footprint stays clear of every dovetail socket, so keys fit with the cover on.',
+            'Connector and jumper designators are debossed into the cover.',
+        ],
+        boards=[dict(board='ST NUCLEO-H723ZG', pn='NUCLEO-H723ZG (MB1364 E01)', size='70.00 x 133.34 mm PCB',
+                     source='ST CAD resources (pick-and-place, ODB++, STEP)',
+                     link='https://www.st.com/en/evaluation-tools/nucleo-h723zg.html')],
+        fits=[],
+        print_notes=['Print the tile flat on its underside.', 'Print the cover top face down.',
+                     'Press the M2 inserts in from the underside of the floor.'],
+    ),
+    'arduino_uno_r3': dict(
+        nav='Arduino UNO R3',
+        short='Arduino UNO',
+        kind='Tile',
+        headline='An open tile for the Arduino UNO R3',
+        lead='The board is turned so the <b>USB-B and DC jack face east</b>, out of the bench. It has no cover: '
+             'wire it from its headers.',
+        features=[
+            'Four printed columns support the board on M2 x 14 screws into inserts pressed in from below.',
+            'The columns are relieved 0.3 mm around the DC-jack tails. The assembly check found the tails '
+            'intersecting a column in the original BAH design.',
+            'The board uses its four mounting holes.',
+        ],
+        boards=[dict(board='Arduino UNO R3', pn='A000066', size='68.58 x 53.34 mm PCB',
+                     source='Arduino A000066 CAD files (UNO-TH_Rev3e.brd)',
+                     link='https://store.arduino.cc/products/arduino-uno-rev3')],
+        fits=[],
+        print_notes=['Print flat on its underside.', 'Press the M2 inserts in from the underside of the floor.'],
+    ),
+    'adafruit_938_oled': dict(
+        nav='Adafruit 938 OLED',
+        short='OLED stand',
+        kind='Tile + bezel',
+        headline='An inclined stand and bezel for the Adafruit 938 OLED',
+        lead='The display leans back at <b>72&deg;</b> and faces the viewer. The bezel frames the glass and labels '
+             'the header pins.',
+        features=[
+            'A 6 mm plate is inclined 72&deg; from horizontal, with the display facing south.',
+            'The board sits 4 mm off the plate, which clears the 2.9 mm STEMMA QT sockets.',
+            'Four M2 screws pass through the bezel and the board into inserts pressed into the back of the plate.',
+            'The bezel stops below the header and carries the JP2, pin 1 and pin 8 markings.',
+        ],
+        boards=[dict(board='Adafruit monochrome 1.3" 128x64 OLED', pn='Adafruit 938', size='35.56 x 33.02 mm PCB',
+                     source='Adafruit board file', link='https://www.adafruit.com/product/938')],
+        fits=[],
+        print_notes=['Print the tile flat on its underside. The inclined plate needs no supports.',
+                     'Print the bezel face down.'],
+    ),
+    'sparkfun_prt12615_breadboard': dict(
+        nav='SparkFun breadboard',
+        short='Full breadboard',
+        kind='Tile',
+        headline='A 4 x 2 pocket for a full-size breadboard',
+        lead='A <b>SparkFun PRT-12615</b> drops into an open-top pocket. Every row and rail stays reachable.',
+        features=[
+            'The pocket is 166.5 x 56.0 mm for a 165.1 x 54.29 mm board. Vendors vary from 53.3 to 56.5 mm wide, '
+            'so measure your board and edit <code>BB_POCKET</code>.',
+            'A 3 mm rim rises 5 mm above the tile top.',
+            'The 6.5 mm dovetail lobes keep every key path clear of the board. The 165.1 mm body leaves 7.45 mm.',
+            'The adhesive backing is optional.',
+        ],
+        boards=[dict(board='SparkFun full-size breadboard', pn='PRT-12615', size='165.10 x 54.29 x 9.68 mm',
+                     source='SparkFun product dimensions', link='https://www.sparkfun.com/products/12615')],
+        fits=[],
+        print_notes=['Print flat on its underside.',
+                     'The tile is 179.6 mm long, which fits a 180 mm bed with no margin. Check the print area '
+                     'first.'],
+    ),
+    'elegoo_30row_breadboard': dict(
+        nav='ELEGOO breadboard',
+        short='Half breadboard',
+        kind='Tile',
+        headline='A 3 x 2 pocket for the ELEGOO 30-row A-J breadboard',
+        lead='The <b>ELEGOO 400-point</b> half-size breadboard drops into an open pocket with finger notches to '
+             'lift it out.',
+        features=[
+            'The pocket is 85.0 x 56.0 mm: the published 84 x 55 mm board plus 0.5 mm per side.',
+            'A 4 mm rim rises 5 mm above the tile top. The board stands 3 mm proud of the rim.',
+            'Clip reliefs 1.5 mm deep and 70 mm long in the long rims are for the joining clips. They are not '
+            'yet checked against a real board.',
+            'Two R9 finger notches in the long rims let you lift the board out.',
+            'It uses 3 x 2 cells, not 2 x 2. An 84 mm board would cross the socket key paths in a 90 mm tile, '
+            'which leaves a 76 mm free band.',
+        ],
+        boards=[dict(board='ELEGOO 400 tie-point breadboard (30 rows A-J, 2 rail pairs)', pn='ELEGOO 400-point',
+                     size='84 x 55 x 8 mm (published)', source='ELEGOO listing; not yet measured',
+                     link=None)],
+        fits=[],
+        print_notes=['Measure your board with callipers before a long print, then edit <code>ELG_POCKET</code> '
+                     'if needed.', 'Print flat on its underside.'],
+        research='docs/research/elegoo-400-breadboard.md',
+    ),
+}
+
+# Navigation tree: (slug, title, children). Module pages are added under 'catalogue' by build_site.py.
+NAV = [
+    ('index', 'Home', []),
+    ('spec', 'Specification', [('interface', 'Script interface', [])]),
+    ('catalogue', 'Module catalogue', []),
+    ('tray', 'Reference tray', []),
+    ('printing', 'Printing and assembly', []),
+    ('contributing', 'Contributing', [('checks', 'Release checks', [])]),
+]

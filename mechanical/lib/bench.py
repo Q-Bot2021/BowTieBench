@@ -40,12 +40,14 @@ COLORS = {
 }
 
 # The one dovetail interface shared by every tile and the key. 6.5 mm lobes (21 deg flank) keep every key path
-# clear of a full-size breadboard, whose 165.1 mm body leaves 7.45 mm. key_interference: the key is 0.5 mm wider
-# than its socket (0.25 mm per flank) for a press fit; 0.4 mm total clearance printed too loose.
+# clear of a full-size breadboard, whose 165.1 mm body leaves 7.45 mm. key_interference: the key is 0.5 mm larger
+# than its socket pair on every side (0.25 mm per face: flanks and ends) for a press fit; 0.4 mm total clearance
+# printed too loose. The key's bottom edges carry a lead-in chamfer rising 30% of its height at a 1:2 run:rise.
 # Reference hardware shared by modules (not printed)
 DUPONT_L, DUPONT_W, DUPONT_WIRE = 14.5, 2.5, 6.0   # female Dupont housing length/width; straight wire before the bend
 
-DT = L.Dovetail(neck=10.0, wide=15.0, depth=6.5, clr=0.20, end_clr=0.30, sock_z=5.0, key_h=4.8, key_interference=0.5)
+DT = L.Dovetail(neck=10.0, wide=15.0, depth=6.5, clr=0.20, end_clr=0.30, sock_z=5.0, key_h=4.8, key_interference=0.5,
+                key_chamfer_frac=0.30, key_chamfer_ratio=0.5)
 
 # ------------------------------------------------------------------ common builders
 
@@ -96,10 +98,10 @@ def cover_mounts(comp, body, blocks, pts, z_top):
 
 
 # Markings on the cover top faces: every connector and button by its board designator (and function), and the
-# pin numbers at the corner (extreme) pins of every connector. Debossed 0.1 mm so a multi-material printer
+# pin numbers at the corner (extreme) pins of every connector. Debossed 0.01 mm so a multi-material printer
 # shows them in a second colour. Every stroke must be >= 1.0 mm (two 0.5 mm lines from a 0.4 mm nozzle):
 # measured in Fusion, Impact at 5.5 mm has its thinnest stroke at 1.04 mm (E middle bar) and 1.43 mm stems.
-LABEL = dict(height=5.5, depth=0.1, font='Impact', mode='deboss')   # mode 'emboss' raises the text
+LABEL = dict(height=5.5, depth=0.01, font='Impact', mode='deboss')   # mode 'emboss' raises the text
 
 
 def _label_extent():
@@ -154,8 +156,8 @@ def floor_insert_columns(comp, body, pts, z_top, col_od=4.0, size='M2', name='PC
 def socket_notches(nx, ny, margin=0.3):
     """Rectangles over every socket of an nx x ny tile: covers cut these so keys drop in with covers fitted."""
     W, H = nx * G, ny * G
-    hw = DT.half_w(DT.depth + DT.end_clr, DT.clr + DT.key_interference / 2) + margin
-    t = DT.depth + DT.end_clr + margin
+    hw = DT.half_w(DT.key_half_len, DT.clr + DT.key_interference / 2) + margin
+    t = DT.key_half_len + margin
     out = []
     for i in range(nx):
         u = (i + 0.5) * G
@@ -180,12 +182,12 @@ def place_inserts(comp, seats, insert_comps, size):
 # ------------------------------------------------------------------ standard parts
 
 def build_key(parent, m):
-    """The universal bowtie key (press fit: DT.key_interference wider than its socket)."""
+    """The universal bowtie key (press fit: DT.key_interference larger than its socket pair on every side)."""
     occ = L.new_component(parent, 'Dovetail Key (bowtie)', m)
     c = occ.component
     pts, radii = DT.key_shape()
     b = L.prism(c, [('rpoly', pts, radii)], 0, DT.key_h, 'new', name='bowtie key')
-    L.chamfer_bottom_edges(c, b, DT.key_chamfer)
+    L.chamfer_bottom_edges(c, b, DT.key_chamfer_rise, DT.key_chamfer_run)
     L.color(b, COLORS['key'], 'Bench key')
     return c
 
