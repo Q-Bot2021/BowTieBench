@@ -3,6 +3,9 @@
 Mechanical numbers are not repeated here: build_site.py reads them from mechanical/lib/bench.py, each module's
 MODULE dict and mechanical/tools/export_all/export_report.txt, so the drawings follow the CAD.
 
+To link a module's Bambu MakerWorld model page, add makerworld='https://makerworld.com/en/models/...' to its entry;
+the module page then shows the link under Download and rebuild.
+
 To record a board that has been physically trial-fitted, add an entry to that module's 'fits' list:
     dict(board='...', print='printer, material, layer height', result='pass' | 'fail', date='YYYY-MM-DD',
          ref='https://github.com/Q-Bot2021/BowTieBench/issues/NN', note='...')
@@ -70,7 +73,7 @@ MODULES = {
         boards=[dict(board='Espressif ESP32-DevKitC-32E', pn='ESP32-DEVKITC-32E',
                      size='27.94 x 48.26 mm PCB (54.30 mm over the antenna), 38 pins',
                      source='Espressif board outline (DXF)',
-                     link='https://www.espressif.com/en/products/devkits/esp32-devkitc')],
+                     link='https://www.espressif.com/en/products/devkits/esp32-devkitc', digikey='1965-ESP32-DEVKITC-32E-ND')],
         fits=[dict(FIT_2026_12_29, board='Espressif ESP32-DevKitC-32E')],
         print_notes=['Print the tile flat on its underside.', 'Print the cover top face down.'],
     ),
@@ -91,7 +94,7 @@ MODULES = {
         ],
         boards=[dict(board='ST NUCLEO-H723ZG', pn='NUCLEO-H723ZG (MB1364 E01)', size='70.00 x 133.34 mm PCB',
                      source='ST CAD resources (pick-and-place, ODB++, STEP)',
-                     link='https://www.st.com/en/evaluation-tools/nucleo-h723zg.html')],
+                     link='https://www.st.com/en/evaluation-tools/nucleo-h723zg.html', digikey='497-NUCLEO-H723ZG-ND')],
         fits=[dict(FIT_2026_12_29, board='ST NUCLEO-H723ZG')],
         print_notes=['Print the tile flat on its underside.', 'Print the cover top face down.',
                      'Press the M2 inserts in from the underside of the floor.'],
@@ -111,7 +114,7 @@ MODULES = {
         ],
         boards=[dict(board='Arduino UNO R3', pn='A000066', size='68.58 x 53.34 mm PCB',
                      source='Arduino A000066 CAD files (UNO-TH_Rev3e.brd)',
-                     link='https://store.arduino.cc/products/arduino-uno-rev3')],
+                     link='https://store.arduino.cc/products/arduino-uno-rev3', digikey='A000066')],
         fits=[dict(FIT_2026_12_29, board='Arduino UNO R3')],
         print_notes=['Print flat on its underside.', 'Press the M2 inserts in from the underside of the floor.'],
     ),
@@ -129,13 +132,13 @@ MODULES = {
             'The bezel stops below the header and carries the JP2, pin 1 and pin 8 markings.',
         ],
         boards=[dict(board='Adafruit monochrome 1.3" 128x64 OLED', pn='Adafruit 938', size='35.56 x 33.02 mm PCB',
-                     source='Adafruit board file', link='https://www.adafruit.com/product/938')],
+                     source='Adafruit board file', link='https://www.adafruit.com/product/938', digikey='1528-1512-ND')],
         fits=[dict(FIT_2026_12_29, board='Adafruit monochrome 1.3" 128x64 OLED')],
         print_notes=['Print the tile flat on its underside. The inclined plate needs no supports.',
                      'Print the bezel face down.'],
     ),
     'sparkfun_prt12615_breadboard': dict(
-        nav='SparkFun breadboard',
+        nav='Breadboard 830 position 63x10 SparkFun',
         short='Full breadboard',
         kind='Tile',
         headline='A 4 x 2 pocket for a full-size breadboard',
@@ -147,15 +150,16 @@ MODULES = {
             'The 6.5 mm dovetail lobes keep every key path clear of the board. The 165.1 mm body leaves 7.45 mm.',
             'The adhesive backing is optional.',
         ],
-        boards=[dict(board='SparkFun full-size breadboard', pn='PRT-12615', size='165.10 x 54.29 x 9.68 mm',
-                     source='SparkFun product dimensions', link='https://www.sparkfun.com/products/12615')],
-        fits=[dict(FIT_2026_12_29, board='SparkFun full-size breadboard')],
+        boards=[dict(board='Breadboard 830 position 63x10 SparkFun', pn='PRT-12615', size='165.10 x 54.29 x 9.68 mm',
+                     positions='63 rows x 10 columns (630) + 4 rails x 50 (200)',
+                     source='SparkFun product dimensions', link='https://www.sparkfun.com/products/12615', digikey='1568-12615-ND')],
+        fits=[dict(FIT_2026_12_29, board='Breadboard 830 position 63x10 SparkFun')],
         print_notes=['Print flat on its underside.',
                      'The tile is 179.6 mm long, which fits a 180 mm bed with no margin. Check the print area '
                      'first.'],
     ),
     'elegoo_30row_breadboard': dict(
-        nav='ELEGOO breadboard',
+        nav='Breadboard 400 position 30x10 ELEGOO',
         short='Half breadboard',
         kind='Tile',
         headline='A 3 x 2 pocket for the ELEGOO 30-row A-J breadboard',
@@ -170,10 +174,11 @@ MODULES = {
             'It uses 3 x 2 cells, not 2 x 2. An 84 mm board would cross the socket key paths in a 90 mm tile, '
             'which leaves a 76 mm free band.',
         ],
-        boards=[dict(board='ELEGOO 400 tie-point breadboard (30 rows A-J, 2 rail pairs)', pn='ELEGOO 400-point',
+        boards=[dict(board='Breadboard 400 position 30x10 ELEGOO', pn='ELEGOO 400-point',
+                     positions='30 rows x 10 columns (300) + 4 rails x 25 (100)',
                      size='84 x 55 x 8 mm (published)', source='ELEGOO listing; not yet measured',
                      link=None)],
-        fits=[dict(FIT_2026_12_29, board='ELEGOO 400 tie-point breadboard (30 rows A-J, 2 rail pairs)')],
+        fits=[dict(FIT_2026_12_29, board='Breadboard 400 position 30x10 ELEGOO')],
         print_notes=['Measure your board with callipers before a long print, then edit <code>ELG_POCKET</code> '
                      'if needed.', 'Print flat on its underside.'],
         research='docs/research/elegoo-400-breadboard.md',
@@ -185,7 +190,6 @@ NAV = [
     ('index', 'Home', []),
     ('spec', 'Specification', [('interface', 'Script interface', [])]),
     ('catalogue', 'Module catalogue', []),
-    ('tray', 'Reference tray', []),
     ('printing', 'Printing and assembly', []),
     ('contributing', 'Contributing', [('checks', 'Release checks', [])]),
 ]

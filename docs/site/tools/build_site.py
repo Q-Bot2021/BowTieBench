@@ -20,6 +20,7 @@ import json
 import math
 import os
 import sys
+from urllib.parse import quote_plus
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SITE_DIR = os.path.normpath(os.path.join(HERE, '..'))
@@ -416,6 +417,23 @@ def p_interface():
     return page('interface', body, 'BowTieBench module script interface.')
 
 
+DIGIKEY_SEARCH = 'https://www.digikey.com/en/products/result?keywords='
+
+
+def digikey(keywords, text=None):
+    """DigiKey keyword search. A DigiKey or manufacturer part number lands on that product."""
+    return f'<a href="{DIGIKEY_SEARCH}{quote_plus(keywords)}">{text or E(keywords)}</a>'
+
+
+def makerworld(m):
+    """Link to the module's Bambu MakerWorld model page, once site_data.py records one."""
+    url = D.MODULES[m].get('makerworld')
+    if not url:
+        return ''
+    return (f'<p><a class="chip ok" href="{E(url)}">Bambu MakerWorld</a> Print-ready model with plate settings. '
+            'The STL and STP files above are the source.</p>')
+
+
 def buy_list(m):
     """Hardware to buy for one module: MODULE['hardware_kit'] plus the bumpers every tile takes.
     Insert and bumper sizes come from mechanical/lib/bench.py, so the list follows the geometry."""
@@ -425,28 +443,34 @@ def buy_list(m):
             ins = P['INSERT'][k['thread']]
             rows.append(dict(qty=k['qty'], item='Brass heat-set insert',
                              size=f'{k["thread"]}, {f1(ins["od"])} OD &times; {f1(ins["length"])} long',
-                             note=f'CNC Kitchen style; printed hole &Oslash;{f1(ins["hole"])}', use=k['use']))
+                             note=f'CNC Kitchen style; printed hole &Oslash;{f1(ins["hole"])}', use=k['use'],
+                             search=f'{k["thread"]} heat set insert brass'))
         elif k['kind'] == 'screw':
             rows.append(dict(qty=k['qty'], item='Socket-head cap screw (ISO 4762)',
-                             size=f'{k["thread"]} &times; {k["length"]}', note='steel or stainless', use=k['use']))
+                             size=f'{k["thread"]} &times; {k["length"]}', note='steel or stainless', use=k['use'],
+                             search=f'{k["thread"]} x {k["length"]}mm socket head cap screw'))
         else:
             raise ValueError(f'{m}: unknown hardware kind {k["kind"]!r}')
     if MODS[m]['cells'][0]:
+        d = P['FOOT_D'] - 0.5
         rows.append(dict(qty=4, item='Self-adhesive rubber bumper',
-                         size=f'&Oslash;{P["FOOT_D"] - 0.5:.0f} mm, taller than {f1(P["FOOT_H"])} mm',
+                         size=f'&Oslash;{d:.0f} mm, taller than {f1(P["FOOT_H"])} mm',
                          note=f'sits in a &Oslash;{f1(P["FOOT_D"])} &times; {f1(P["FOOT_H"])} mm recess',
-                         use='underside corners, optional'))
+                         use='underside corners, optional', search=f'bumper {d:.0f}mm self adhesive'))
     return rows
 
 
 def buy_table(m):
-    rows = [[f'<b>{r["qty"]}</b>', f'{r["item"]}<small>{r["note"]}</small>', r['size'], E(r['use'])]
+    rows = [[f'<b>{r["qty"]}</b>', f'{r["item"]}<small>{r["note"]}</small>', r['size'], E(r['use']),
+             digikey(r['search'], 'DigiKey search')]
             for r in buy_list(m)]
     if not rows:
         rows = [['<b>0</b>', 'Nothing to buy<small>printed part only</small>', '&mdash;',
-                 'print one key per shared tile edge cell']]
+                 'print one key per shared tile edge cell', '&mdash;']]
     return ('<p class="ve-label caps" id="buy">Hardware to buy</p>'
-            + table(['Qty', 'Item', 'Size', 'Where it goes'], rows, 'buy'))
+            + table(['Qty', 'Item', 'Size', 'Where it goes', 'Buy'], rows, 'buy')
+            + '<p class="note">Fasteners and bumpers are generic: the DigiKey links search by size. Pick any brand '
+              'that matches the size column.</p>')
 
 
 def kit_summary(m):
@@ -564,9 +588,12 @@ def p_module(m):
         brows = []
         for b in dd['boards']:
             name = f'<a href="{b["link"]}">{E(b["board"])}</a>' if b.get('link') else E(b['board'])
-            brows.append([f'{name}<small>{E(b["pn"])}</small>', E(b['size']), E(b['source']), chip('ok', 'pass'),
+            size = E(b['size']) + (f'<small>{E(b["positions"])}</small>' if b.get('positions') else '')
+            dk = (digikey(b['digikey']) if b.get('digikey')
+                  else '<span class="note">no DigiKey part recorded</span>')
+            brows.append([f'{name}<small>{E(b["pn"])}</small>', size, E(b['source']), dk, chip('ok', 'pass'),
                           chip('ok', 'proven') if b['board'] in proven_set else chip('warn', 'not yet proven')])
-        hw = table(['Board', 'Size', 'Dimension source', 'CAD fit', 'Proven to work'], brows)
+        hw = table(['Board', 'Size', 'Dimension source', 'DigiKey', 'CAD fit', 'Proven to work'], brows)
     else:
         hw = ('<p>The key holds no board. It is checked in every joint of the reference tray: '
               + chip('ok', '0 blocked key paths') + ' ' + chip('warn', 'press fit not yet proven') + '</p>')
@@ -609,7 +636,7 @@ def p_module(m):
             + section('Hardware', 'Hardware proven to work' if proven_set else 'Hardware: designed for, not yet proven',
                       hw + '<p class="note">Screws, inserts and bumpers are listed under <a href="#buy">Hardware to '
                       'buy</a>.</p>', 'hardware')
-            + section('Files', 'Download and rebuild', files + buy_table(m)
+            + section('Files', 'Download and rebuild', files + makerworld(m) + buy_table(m)
                       + f'<p>Script: {repo(script)}. In Fusion, open <b>Utilities &rarr; Scripts and Add-Ins</b>, add the '
                         'module folder and run it. It builds the module in a new design and rewrites the STL and STP files '
                         'beside the script.</p>')
@@ -618,38 +645,6 @@ def p_module(m):
             + sources(repo(script, 'Module script'), repo('mechanical/tools/export_all/export_report.txt', 'Export report'),
                       repo('mechanical/assembly/bench_tray/bench_tray.py', 'Assembly validation')))
     return page('module-' + m, body, f'BowTieBench module {m}: {mod["title"]}.')
-
-
-def p_tray(tray_svg, nkeys, nprinted):
-    rows = [['Interferences between parts and boards', '0', chip('ok', 'pass')],
-            ['Key paths (every joint, incl. the power placeholder)', '23 checked, 0 blocked', chip('ok', 'pass')],
-            ['Groups at their home position', 'none off home', chip('ok', 'pass')],
-            ['Printed parts with more than one body', 'none', chip('ok', 'pass')],
-            ['Cover label issues', 'none', chip('ok', 'pass')],
-            ['Cover mount points', '4 per cover', chip('ok', 'pass')],
-            ['Uno DC-jack tails to tile', '0.3 mm clearance', chip('ok', 'pass')],
-            ['ELEGOO board to tile', 'seated on the floor', chip('ok', 'pass')],
-            ['Key press-fit contacts', '48 (expected with interference)', chip('ok', 'expected')]]
-    body = (header('The reference tray: <span class="num">8</span> tiles, one rigid bench',
-                   'The assembly script places every module on the grid with its reference board and keys, then '
-                   '<b>checks every interference and key path</b>.')
-            + figure(tray_svg, 1, f'Layout in grid cells. Orange marks are keys: {nprinted} between printed tiles and '
-                     f'{nkeys - nprinted} into the future power-module placeholder (the CAD check counts all 23 paths, '
-                     'including both sides of shared corners).')
-            + figure(f'<div class="gallery g2">{img("bench_tray_iso", "Reference tray from the south-east")}'
-                     f'{img("bench_tray_rear", "Reference tray from the north-west")}</div>', 2,
-                     'Rendered from the exported STL files, with the reference boards.', frame=False)
-            + section('Validation', 'Last CAD validation: all checks pass', table(['Check', 'Result', ''], rows)
-                      + '<p class="note">From the Fusion run of <code>bench_tray.py</code> recorded in '
-                      f'{repo("docs/tickets/ticket02.md", "ticket 02")}. CAD checks do not prove a physical fit.</p>')
-            + section('Run it', 'Rebuild the reference tray',
-                      '<ol class="steps"><li>In Fusion, add <code>mechanical/assembly/bench_tray</code> in <b>Scripts and '
-                      'Add-Ins</b>.</li><li>Run it. It opens a new design, builds every module, places keys at every '
-                      'shared cell edge, then reports the checks above.</li><li>Use the exploded view to lift the covers, '
-                      'keys and boards.</li></ol>')
-            + sources(repo('mechanical/assembly/bench_tray/bench_tray.py', 'Assembly script'),
-                      repo('docs/tickets/ticket02.md', 'Ticket 02 breadcrumb')))
-    return page('tray', body, 'BowTieBench reference tray layout and CAD validation.')
 
 
 def p_printing():
@@ -673,7 +668,13 @@ def p_printing():
                       'Uno). Screw tension pulls them into the floor. The OLED\'s go into the back of its stand plate.</li>'
                       '<li>Let them cool before you load them.</li></ol>')
             + section('Keys', 'Join the tiles',
-                      '<ol class="steps"><li>Lay the tiles on a flat surface with the sockets facing.</li>'
+                      figure(f'<a class="render" href="img/{JOIN_GIF}"><img src="img/{JOIN_GIF}" alt="Two generic 2 by 2 '
+                             'tiles slide together, then a bowtie key drops into each pair of facing sockets." '
+                             'loading="lazy" width="960" height="600"></a>', 1,
+                             'Two generic 2 &times; 2 tiles, rendered from the same <code>bench.py</code> builders every '
+                             'module starts from, and two keys from the exported key STL. One key per shared cell edge.',
+                             frame=False)
+                      + '<ol class="steps"><li>Lay the tiles on a flat surface with the sockets facing.</li>'
                       '<li>Place a key over each pair of sockets, with the chamfer down.</li>'
                       '<li>Press it flush with a flat block, or tap it with a soft mallet. Covers can stay on.</li></ol>'
                       f'<p>The key has <b>{f2(DT.key_interference)} mm total interference</b>. If it is too tight or '
@@ -768,10 +769,34 @@ def convert_images():
             im = Image.open(os.path.join(src, f))
             im.save(os.path.join(dst, f[:-4] + '.webp'), 'WEBP', quality=86, method=6)
             n += 1
+    n += make_join_gif(os.path.join(src, 'anim'), os.path.join(dst, JOIN_GIF))
     with open(os.path.join(dst, 'manifest.json'), 'w', encoding='utf-8', newline='\n') as fh:
         json.dump(stl_hashes(), fh, indent=1, sort_keys=True)
         fh.write('\n')
     return n
+
+
+JOIN_GIF = 'join_tiles.gif'
+
+
+def make_join_gif(src, dst, bg=(238, 242, 246)):
+    """Animated GIF from the render_cad.py animation frames, on a flat background, one shared palette."""
+    from PIL import Image
+    if not os.path.isdir(src):
+        return 0
+    files = sorted(f for f in os.listdir(src) if f.endswith('.png'))
+    frames = []
+    for f in files:
+        im = Image.open(os.path.join(src, f)).convert('RGBA')
+        flat = Image.new('RGBA', im.size, bg + (255,))
+        flat.alpha_composite(im)
+        frames.append(flat.convert('RGB'))
+    pal = frames[-1].quantize(colors=128, method=Image.Quantize.MEDIANCUT)
+    q = [fr.quantize(palette=pal, dither=Image.Dither.NONE) for fr in frames]
+    durations = [80] * len(q)
+    durations[0], durations[-1] = 700, 1800
+    q[0].save(dst, save_all=True, append_images=q[1:], duration=durations, loop=0, optimize=True, disposal=1)
+    return 1
 
 
 def stl_hashes():
@@ -789,10 +814,11 @@ def stl_hashes():
 
 def build_pages():
     DW.Sheet._uid = 0       # deterministic SVG ids, so a rebuild is byte-identical
-    tray_svg, nkeys, nprinted = DW.fig_tray(LAYOUT, {m: D.MODULES[m]['short'] for m in D.MODULE_ORDER})
+    js = DW.joints(LAYOUT)
+    nkeys, nprinted = len(js), len([j for j in js if not j[3]])
     pages = {
         'index': p_index(nkeys, nprinted), 'spec': p_spec(None), 'interface': p_interface(),
-        'catalogue': p_catalogue(), 'tray': p_tray(tray_svg, nkeys, nprinted), 'printing': p_printing(),
+        'catalogue': p_catalogue(), 'printing': p_printing(),
         'contributing': p_contributing(), 'checks': p_checks()}
     for m in D.MODULE_ORDER:
         pages['module-' + m] = p_module(m)

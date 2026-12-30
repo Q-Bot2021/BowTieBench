@@ -214,7 +214,37 @@ class SiteIsCurrent(unittest.TestCase):
                 for r in BS.buy_list(m):
                     self.assertIn(f'<b>{r["qty"]}</b>', page)
                     self.assertIn(r['size'], page)
+                    self.assertIn(BS.digikey(r['search'], 'DigiKey search'), page)
+                for b in BS.D.MODULES[m]['boards']:
+                    if b.get('digikey'):
+                        self.assertIn(BS.digikey(b['digikey']), page)
                 self.assertEqual(len(BS.buy_list(m)) > 0, bool(BS.MODS[m]['cells'][0]))
+
+    def test_join_animation(self):
+        """Printing and assembly shows the key-joining animation, and the GIF really animates."""
+        from PIL import Image
+        gif = os.path.join(SITE, 'img', BS.JOIN_GIF)
+        self.assertIn(f'img/{BS.JOIN_GIF}', read(os.path.join(SITE, 'printing.html')))
+        with Image.open(gif) as im:
+            self.assertGreater(getattr(im, 'n_frames', 1), 20)
+
+    def test_breadboard_names(self):
+        """Breadboards are named 'Breadboard <total> position <rows>x<columns> <maker>', and the total adds up."""
+        import re
+        n = 0
+        for m in BS.D.MODULE_ORDER:
+            for b in BS.D.MODULES[m]['boards']:
+                if 'breadboard' not in m:
+                    continue
+                n += 1
+                with self.subTest(board=b['board']):
+                    g = re.fullmatch(r'Breadboard (\d+) position (\d+)x(\d+) \S+', b['board'])
+                    self.assertIsNotNone(g, 'use "Breadboard [total] position [length]x[width] [Manufacturer]"')
+                    parts = [int(a) * int(c) for a, c in re.findall(r'(\d+) \w+ x (\d+)', b['positions'])]
+                    self.assertEqual(int(g[2]) * int(g[3]), parts[0])
+                    self.assertEqual(int(g[1]), sum(parts))
+                    self.assertEqual(BS.D.MODULES[m]['nav'], b['board'])
+        self.assertEqual(n, 2)
 
     def test_proven_hardware_matches_fit_records(self):
         """A page may call hardware proven only when site_data.py records a passing trial fit for it."""

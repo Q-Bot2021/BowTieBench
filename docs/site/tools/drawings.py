@@ -522,32 +522,6 @@ def fig_example_join(layout):
     return sh.svg(), len(js)
 
 
-def fig_tray(layout, short):
-    s = 1.7
-    nx, ny = 10, 6
-    sh = Sheet(int(nx * G * s + 60), int(ny * G * s + 90), 'Reference tray layout on the 45 mm grid with every key.',
-               'PLAN, REFERENCE TRAY')
-    v = sh.view(s, 30, 30 + ny * G * s)
-    for i in range(nx + 1):
-        v.line((i * G, 0), (i * G, ny * G), 'dw-grid')
-    for j in range(ny + 1):
-        v.line((0, j * G), (nx * G, j * G), 'dw-grid')
-    for name, mid, gx, gy, tnx, tny in layout:
-        v.tile_plan(tnx, tny, gx * G, gy * G, 'dw-tile' if mid else 'dw-future')
-    for name, mid, gx, gy, tnx, tny in layout:
-        cx, cy = gx * G + tnx * G / 2, gy * G + tny * G / 2
-        if mid is None:     # the label goes in the part of the placeholder no module overlaps
-            v.text((cx, (gy + 1) * G + 4), 'FUTURE POWER MODULE', 'dw-vl')
-            v.text((cx, (gy + 1) * G - 6), '(placeholder, not printed)', 'dw-note')
-            continue
-        v.text((cx, cy), E(short[mid] if not name.startswith('radio') else name), 'dw-t dw-sm' if tnx == 1 else 'dw-t',
-               dy=5)
-    js = joints(layout)
-    for x, y, across_x, _ in js:
-        v.key_plan(x, y, 0 if across_x else 90)
-    return sh.svg(), len(js), len([j for j in js if not j[3]])
-
-
 def fig_footprint(nx, ny, label):
     W, H = nx * G, ny * G
     s = min(3.0, 640.0 / W, 420.0 / H)
