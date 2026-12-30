@@ -63,9 +63,9 @@ geometry is in each module. The interface contract is in the
 
 - Print the tiles and covers flat, without supports, in PLA or PETG with
   your slicer's default settings.
-- The key is **0.1 mm larger than its socket pair on every side** (0.05 mm
+- The key is **0.05 mm larger than its socket pair on every side** (0.025 mm
   per face, flanks and ends), so it presses in lightly. A 0.5 mm key printed
-  a little too tight. Its bottom edges have
+  a little too tight; a 0.1 mm key fitted, but a little less was wanted. Its bottom edges have
   a 1.44 × 0.72 mm lead-in chamfer; print it chamfer down. If it is too
   tight on your printer, lower `key_interference` in `lib/bench.py` and
   re-export `dovetail_key`.
@@ -77,4 +77,4 @@ geometry is in each module. The interface contract is in the
   `INSERT` and four bumpers per tile.
 - Every board module except `usb_logic_analyzer_8ch` has a recorded passing
   trial fit ([#9](https://github.com/Q-Bot2021/BowTieBench/issues/9#issuecomment-8207813244)).
-  The logic-analyzer tile and the 0.1 mm bowtie key have not been printed yet.
+  The logic-analyzer tile and the 0.05 mm bowtie key have not been printed yet.

@@ -36,11 +36,12 @@
   "key": {
    "solid_bodies": 1,
    "volume_cm3": 0.82,
-   ".stl": 43284,
-   ".stp": 36693,
+   ".stl": 284884,
+   ".stp": 84086,
    "ok": true
   },
-  "ok": true
+  "ok": true,
+  "exporter": "OpenCascade stand-in (replayed bench.py ops); re-export in Fusion with tools/export_all"
  },
  {
   "module": "elegoo_30row_breadboard",

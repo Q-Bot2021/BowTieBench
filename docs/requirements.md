@@ -80,14 +80,14 @@ insert, mount, label and export plumbing).
 | Grid pitch `G` | 45 mm; tiles are `nx×G − 2×GAP` square cells, `GAP` = 0.20 mm |
 | Tile base `TB` | 7 mm thick |
 | Socket | Dovetail neck 10 mm, wide end 15 mm, depth 6.5 mm per side, clearance 0.20 mm per flank, end clearance 0.30 mm (reaches 6.8 mm from the joint line); 5 mm deep from the tile top; R0.8 mouth and R1.0 inner corners |
-| Key | 4.8 mm high double dovetail, 13.7 mm long. **Every face sits 0.05 mm outside its socket face** (flanks and ends), so the key is 0.1 mm larger than the socket pair across and along. Bottom edges only: lead-in chamfer rising 1.44 mm (30% of the height) and cutting in 0.72 mm (1:2 run:rise). R1.2 end and R1.0 waist corners |
+| Key | 4.8 mm high double dovetail, 13.65 mm long. **Every face sits 0.025 mm outside its socket face** (flanks and ends), so the key is 0.05 mm larger than the socket pair across and along. Bottom edges only: lead-in chamfer rising 1.44 mm (30% of the height) and cutting in 0.72 mm (1:2 run:rise). R1.2 end and R1.0 waist corners |
 | Labels | Cover markings debossed 0.01 mm (Impact, 5.5 mm), for an optional second colour |
 | Inserts | M2/M3 heat-set bores from `bench.INSERT` |
 
 The key interference replaces the earlier 0.4 mm total clearance after a
 re-printed key was found to be loose; it now applies to the key ends as well
 as the flanks. It is a module-library constant
-(`Dovetail(key_interference=0.1, key_chamfer_frac=0.30, key_chamfer_ratio=0.5)`).
+(`Dovetail(key_interference=0.05, key_chamfer_frac=0.30, key_chamfer_ratio=0.5)`).
 Tune it for your printer instead of editing the socket. The dimensioned
 drawings are on the site's
 [specification page](https://q-bot2021.github.io/BowTieBench/site/spec.html#joint);

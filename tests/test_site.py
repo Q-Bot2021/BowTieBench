@@ -247,7 +247,8 @@ class SiteIsCurrent(unittest.TestCase):
         self.assertEqual(n, 2)
 
     def test_proven_hardware_matches_fit_records(self):
-        """A page may call hardware proven only when site_data.py records a passing trial fit for it."""
+        """A page may call hardware proven only when site_data.py records a passing trial fit of the current
+        geometry for it (fits marked superseded tested an earlier version of the part)."""
         n_proven = 0
         for m in BS.D.MODULE_ORDER:
             fits = BS.D.MODULES[m]['fits']
@@ -255,7 +256,7 @@ class SiteIsCurrent(unittest.TestCase):
                 with self.subTest(module=m, fit=f.get('board')):
                     self.assertIn(f['result'], ('pass', 'fail'))
                     self.assertTrue(f['ref'].startswith(BS.D.REPO + '/issues/'), 'a fit must link its issue record')
-            proven = any(f['result'] == 'pass' for f in fits)
+            proven = any(f['result'] == 'pass' and not f.get('superseded') for f in fits)
             n_proven += proven
             page = read(os.path.join(SITE, f'module-{m}.html'))
             with self.subTest(module=m):
