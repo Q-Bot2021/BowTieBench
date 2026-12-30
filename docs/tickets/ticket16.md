@@ -41,3 +41,8 @@
   `python docs/site/tools/build_site.py --images`, then
   `python -m unittest discover -s tests`: 15 tests pass. They include the
   new tile's STL against the code and its page.
+
+## Resolution
+
+- PR #17 merged (bfe1ef0); issue closed.
+- [Resolution comment](https://github.com/Q-Bot2021/BowTieBench/issues/16#issuecomment-8209634162)
