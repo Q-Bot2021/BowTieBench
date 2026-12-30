@@ -35,3 +35,8 @@
 - `blender -b --factory-startup --python docs/site/tools/render_cad.py`,
   `python docs/site/tools/build_site.py --images`, then
   `python -m unittest discover -s tests`: 15 tests pass.
+
+## Resolution
+
+- PR #13 merged (bf6adeb); issue closed.
+- [Resolution comment](https://github.com/Q-Bot2021/BowTieBench/issues/12#issuecomment-8208346634)
