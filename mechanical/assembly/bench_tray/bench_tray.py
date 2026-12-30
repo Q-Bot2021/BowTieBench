@@ -21,13 +21,14 @@ if _LIB not in sys.path:
     sys.path.insert(0, _LIB)
 
 MODULE_IDS = ['nucleo_h723zg', 'sparkfun_prt12615_breadboard', 'esp32_devkitc_32e', 'adafruit_938_oled',
-              'arduino_uno_r3', 'elegoo_30row_breadboard', 'dovetail_key']
+              'arduino_uno_r3', 'elegoo_30row_breadboard', 'usb_logic_analyzer_8ch', 'dovetail_key']
 
 # layout in grid cells: name -> (module id, gx, gy, nx, ny)
 LAYOUT = {
     'nucleo': ('nucleo_h723zg', 0, 0, 2, 4),
     'breadboard': ('sparkfun_prt12615_breadboard', 2, 2, 4, 2),
     'elegoo': ('elegoo_30row_breadboard', 2, 4, 3, 2),
+    'logic': ('usb_logic_analyzer_8ch', 5, 4, 2, 1),
     'radioA': ('esp32_devkitc_32e', 2, 0, 1, 2),
     'radioB': ('esp32_devkitc_32e', 3, 0, 1, 2),
     'radioC': ('esp32_devkitc_32e', 4, 0, 1, 2),
@@ -284,6 +285,9 @@ def validate():
     eg = MODS['elegoo_30row_breadboard']
     out['elegoo_board_to_tile'] = od(occs.get('REF - Breadboard ELEGOO 400 (30 rows A-J)', []),
                                      occs.get(eg.MODULE['parts']['tile'], []))
+    la = MODS['usb_logic_analyzer_8ch']
+    out['logic_analyzer_to_tile'] = od(occs.get('REF - USB logic analyzer 24 MHz 8CH', []),
+                                       occs.get(la.MODULE['parts']['tile'], []))
 
     out['cover_mount_points'] = {n: v[0].component.occurrences.count for n, v in occs.items() if n.startswith('Cover')}
     out['cover_mount_points'][oc] = len(MODS['adafruit_938_oled'].OLED['holes'])

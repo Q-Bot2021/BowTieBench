@@ -35,6 +35,7 @@ MODULES = {
     'adafruit_938_oled': (1, 2, ['tile', 'cover']),
     'nucleo_h723zg': (2, 4, ['tile', 'cover']),
     'arduino_uno_r3': (2, 2, ['tile']),
+    'usb_logic_analyzer_8ch': (2, 1, ['tile']),
     'dovetail_key': (0, 0, ['key']),
 }
 _TRAY = os.path.join(ROOT, 'mechanical', 'assembly', 'bench_tray', 'bench_tray.py')
