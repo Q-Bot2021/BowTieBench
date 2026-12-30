@@ -2,8 +2,10 @@
 
     blender -b --factory-startup --python docs/site/tools/render_cad.py
 
-Writes docs/site/tools/_render/<module>_{iso,rear[,exploded,boards]}.png and bench_tray_{iso,rear}.png. Parts are placed
-from the exports' own tile frames (south-west grid corner at the origin) and the layout in mechanical/assembly/bench_tray.
+Writes docs/site/tools/_render/<module>_{iso,rear[,exploded,boards]}.png, bench_tray_iso.png and the frames of the
+key-joining animation in _render/anim/ (build_site.py --images makes img/join_tiles.gif from them). Parts are placed from
+the exports' own tile frames (south-west grid corner at the origin) and the layout in mechanical/assembly/bench_tray.
+The two generic tiles in the animation are built from the real bench.tile_base and bench.tile_sockets via cadgeom.py.
 
 The reference boards come from docs/site/tools/_refs/ (ref_*.stl in tray coordinates, one file per appearance, and
 colors.json), written by the bench_tray.py Fusion run. Without them the renders show the printed parts only.
@@ -12,6 +14,8 @@ import ast
 import json
 import math
 import os
+import sys
+
 import bmesh
 import bpy
 from mathutils import Euler, Vector
@@ -138,6 +142,82 @@ def load_refs(region=None, shift=(0.0, 0.0)):
     return n
 
 
+def generic_tile(nx, ny, name):
+    """The generic tile (base, bumper recesses, sockets) as a Blender mesh, from the ops the real bench.py records."""
+    sys.path.insert(0, HERE)
+    import cadgeom as C
+    base = None
+    for op in C.tile(nx, ny).ops:
+        z0, z1 = sorted((op.z0, op.z1))
+        if op.op == 'cut':
+            z0, z1 = z0 - 0.02, z1 + 0.02
+        for lp in op.loops:
+            bm = bmesh.new()
+            pts = C.sample(lp, step=0.3)
+            vs = [bm.verts.new((x, y, z0)) for x, y in pts]
+            f = bm.faces.new(vs)
+            ext = bmesh.ops.extrude_face_region(bm, geom=[f])
+            bmesh.ops.translate(bm, vec=(0, 0, z1 - z0),
+                                verts=[v for v in ext['geom'] if isinstance(v, bmesh.types.BMVert)])
+            bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+            me = bpy.data.meshes.new(name)
+            bm.to_mesh(me)
+            bm.free()
+            o = bpy.data.objects.new(name, me)
+            bpy.context.scene.collection.objects.link(o)
+            if base is None:
+                base = o
+                continue
+            mod = base.modifiers.new('b', 'BOOLEAN')
+            mod.operation = 'DIFFERENCE' if op.op == 'cut' else 'UNION'
+            mod.solver = 'EXACT'
+            mod.object = o
+            bpy.context.view_layer.objects.active = base
+            bpy.ops.object.modifier_apply(modifier=mod.name)
+            bpy.data.objects.remove(o, do_unlink=True)
+    base.color = lin(RGB['tile'])
+    return base
+
+
+def ease(t):
+    t = min(1.0, max(0.0, t))
+    return t * t * (3 - 2 * t)
+
+
+def join_animation(w=960, h=600):
+    """Two generic 2 x 2 tiles slide together, then a bowtie key drops into each pair of facing sockets."""
+    reset()
+    d = os.path.join(OUT, 'anim')
+    os.makedirs(d, exist_ok=True)
+    for f in os.listdir(d):
+        os.remove(os.path.join(d, f))
+    a = generic_tile(2, 2, 'tile A')
+    b = generic_tile(2, 2, 'tile B')
+    keys = [load('dovetail_key', 'key', (2 * G, (j + 0.5) * G, TB - SOCK_Z)) for j in range(2)]
+    gap, lift = 40.0, 70.0
+
+    def pose(slide, drops):
+        dx = gap * (1 - ease(slide))
+        b.location = (2 * G + dx, 0, 0)
+        for k, dz in zip(keys, drops):
+            k.location = (2 * G + dx, k.location.y, TB - SOCK_Z + lift * (1 - ease(dz)))
+
+    setup_scene(w, h)
+    pose(0, (0, 0))
+    frame(ISO, w, h, 1.06)
+    n = 0
+    timeline = [(0, 0, 0)] * 6 + [(i / 14, 0, 0) for i in range(15)] + \
+        [(1, i / 10, max(0, (i - 5) / 10)) for i in range(16)] + [(1, 1, 1)] * 10
+    for slide, k1, k2 in timeline:
+        pose(slide, (k1, k2))
+        bpy.context.scene.render.filepath = os.path.join(d, f'join_{n:03d}.png')
+        bpy.ops.render.render(write_still=True)
+        n += 1
+    for o in [o for o in bpy.context.scene.objects if o.type == 'CAMERA']:
+        bpy.data.objects.remove(o, do_unlink=True)
+    print('wrote', n, 'animation frames')
+
+
 def joints():
     """Shared grid-edge cell centres between placed tiles -> key placements (x, y, rot); as bench_tray.joints."""
     pts = {}
@@ -175,7 +255,7 @@ def main():
         load('dovetail_key', 'key', (x, y, TB - SOCK_Z), rot)
     print('keys', len(keys), 'reference files', load_refs())
     shot('bench_tray_iso', ISO, 2000, 1300)
-    shot('bench_tray_rear', REAR, 2000, 1300)
+    join_animation()
 
 
 main()
