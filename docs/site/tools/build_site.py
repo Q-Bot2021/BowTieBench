@@ -254,6 +254,7 @@ def p_index(tray_keys, tray_printed):
                      'rendered from the exported STL files, with the reference board models from the CAD assembly '
                      'check.', frame=False)
             + kpis
+            + proof_summary()
             + section('Start', 'Four steps from board to bench', steps)
             + section('Pages', 'Where to go next', f'<div class="cards">{cards}</div>')
             + sources(repo('mechanical/README.md', 'Mechanical catalog'), repo('docs/requirements.md', 'Module specification'),
@@ -416,12 +417,51 @@ def module_card(m):
             f'{cells_txt(m)}</p><h3>{E(D.MODULES[m]["nav"])}</h3><p>{E(D.MODULES[m]["short"])}</p></a>')
 
 
+def proven_boards(m):
+    """Boards with at least one recorded passing trial fit. Only these count as proven to work."""
+    return sorted({f['board'] for f in D.MODULES[m]['fits'] if f['result'] == 'pass'})
+
+
 def fit_cells(m):
     fits = D.MODULES[m]['fits']
     if not fits:
-        return chip('warn', 'not recorded')
-    ok = all(f['result'] == 'pass' for f in fits)
-    return chip('ok' if ok else 'risk', f'{len(fits)} recorded')
+        return chip('warn', 'not proven')
+    if proven_boards(m):
+        return chip('ok', f'proven ({len(fits)} recorded)')
+    return chip('risk', f'failed ({len(fits)} recorded)')
+
+
+def proof_banner(m):
+    """State plainly whether any real hardware is proven to work with this module."""
+    dd = D.MODULES[m]
+    proven = proven_boards(m)
+    if proven:
+        return (f'<div class="proof ok" data-proof="proven"><p class="ve-label caps">Proven hardware</p>'
+                f'<p><b>{", ".join(E(b) for b in proven)}</b>: trial-fitted in a print and recorded below.</p></div>')
+    if dd['boards']:
+        designed = ', '.join(E(b['board']) for b in dd['boards'])
+        what = (f'It is designed for the <b>{designed}</b> and passes the CAD fit check only: the reference board '
+                'model sits in the tile with no interference.')
+    else:
+        what = ('The key passes the CAD checks only: it enters all 23 joints of the reference tray with no blocked '
+                'path.')
+    return ('<div class="proof warn" data-proof="none"><p class="ve-label caps">Proven hardware: none yet</p>'
+            f'<p>No real board has been trial-fitted in a print of this module and recorded. {what} '
+            f'{dd.get("proof_note", "")}<a href="contributing.html#record">Record a trial fit</a> to make it proven.'
+            '</p></div>')
+
+
+def proof_summary():
+    proven = [m for m in D.MODULE_ORDER if proven_boards(m)]
+    missing = [m for m in D.MODULE_ORDER if m not in proven]
+    links = ', '.join(f'<a href="module-{m}.html">{E(D.MODULES[m]["nav"])}</a>' for m in missing)
+    kind = 'ok' if not missing else 'warn'
+    return (f'<div class="proof {kind}" data-proof-summary="{len(proven)}/{len(D.MODULE_ORDER)}">'
+            f'<p class="ve-label caps">Proven hardware: {len(proven)} of {len(D.MODULE_ORDER)} modules</p>'
+            + (f'<p><b>Not yet proven with real hardware:</b> {links}. These modules pass the CAD checks; no trial fit '
+               'of a real board in a print has been recorded.</p>' if missing else
+               '<p>Every module has a recorded trial fit.</p>')
+            + '</div>')
 
 
 def p_catalogue():
@@ -438,9 +478,10 @@ def p_catalogue():
                    'part</b>. Click a module for drawings, renders and hardware.')
             + f'<div class="cards mods">{"".join(module_card(m) for m in D.MODULE_ORDER)}</div>'
             + section('Summary', 'Cells, parts and fit status',
-                      table(['Module', 'Cells', 'Printed parts', 'Volume (cm&sup3;)', 'CAD fit', 'Physical fit'], rows)
+                      proof_summary()
+                      + table(['Module', 'Cells', 'Printed parts', 'Volume (cm&sup3;)', 'CAD fit', 'Proven hardware'], rows)
                       + '<p class="note"><b>CAD fit</b>: the reference tray places the board model on the tile and finds '
-                        '0 interferences. <b>Physical fit</b>: a real board in a real print, recorded with the printer '
+                        '0 interferences. <b>Proven hardware</b>: a real board in a real print, recorded with the printer '
                         'and material. See <a href="checks.html">Release checks</a>.</p>')
             + sources(repo('mechanical/components/', 'Module folders'),
                       repo('mechanical/tools/export_all/export_report.txt', 'Export report')))
@@ -473,27 +514,23 @@ def p_module(m):
                           f'{repo(base + ".stp", "STP", raw=True)}'])
     files = table(['Part', 'Volume (cm&sup3;)', 'Solids', 'Download'], part_rows)
     # hardware
+    proven_set = set(proven_boards(m))
+    fits = dd['fits']
     if dd['boards']:
         brows = []
         for b in dd['boards']:
             name = f'<a href="{b["link"]}">{E(b["board"])}</a>' if b.get('link') else E(b['board'])
             brows.append([f'{name}<small>{E(b["pn"])}</small>', E(b['size']), E(b['source']), chip('ok', 'pass'),
-                          fit_cells(m)])
-        hw = table(['Board', 'Size', 'Dimension source', 'CAD fit', 'Physical fit'], brows)
-        fits = dd['fits']
-        if fits:
-            hw += table(['Board', 'Print', 'Result', 'Date', 'Record'],
-                        [[E(f['board']), E(f['print']), chip('ok' if f['result'] == 'pass' else 'risk', f['result']),
-                          E(f['date']), f'<a href="{f["ref"]}">record</a>'] for f in fits])
-            proven = '<p>These boards have been trial-fitted in a print and recorded.</p>'
-        else:
-            proven = ('<p><b>Proven</b> means a real board was trial-fitted in a real print and the result was recorded. '
-                      '<b>No physical fit has been recorded for this module yet.</b> The table shows the board the '
-                      'module is designed and CAD-checked against. <a href="contributing.html#record">Record a fit</a>.</p>')
-        hw = proven + hw
+                          chip('ok', 'proven') if b['board'] in proven_set else chip('warn', 'not yet proven')])
+        hw = table(['Board', 'Size', 'Dimension source', 'CAD fit', 'Proven to work'], brows)
     else:
         hw = ('<p>The key holds no board. It is checked in every joint of the reference tray: '
-              + chip('ok', '0 blocked key paths') + ' ' + chip('warn', 'press fit not recorded') + '</p>')
+              + chip('ok', '0 blocked key paths') + ' ' + chip('warn', 'press fit not yet proven') + '</p>')
+    if fits:
+        hw += table(['Board', 'Print', 'Result', 'Date', 'Record'],
+                    [[E(f['board']), E(f['print']), chip('ok' if f['result'] == 'pass' else 'risk', f['result']),
+                      E(f['date']), f'<a href="{f["ref"]}">record</a>'] for f in fits])
+    hw = proof_banner(m) + hw
     kit = f'<p><b>Hardware kit:</b> {E(mod["hardware_kit"])}.</p>'
     pn = '<ul class="rules">' + ''.join(f'<li>{x}</li>' for x in dd['print_notes']) + '</ul>'
     drawing = ''
@@ -520,11 +557,13 @@ def p_module(m):
             + f'<div class="kpis"><div class="kpi"><p class="ve-label caps">Cells</p><p class="val">{cells_txt(m)}</p>'
               f'<p class="meta">{f1(nx * G - 2 * GAP) + " &times; " + f1(ny * G - 2 * GAP) + " mm" if nx else "joins two tiles"}'
               f'</p></div><div class="kpi"><p class="ve-label caps">Printed parts</p><p class="val">{len(parts)}</p>'
-              f'<p class="meta">{", ".join(parts)}</p></div><div class="kpi"><p class="ve-label caps">Physical fit</p>'
-              f'<p class="val">{len(dd["fits"])}</p><p class="meta">recorded trial fits</p></div></div>'
+              f'<p class="meta">{", ".join(parts)}</p></div><div class="kpi"><p class="ve-label caps">Proven hardware</p>'
+              f'<p class="val">{len(proven_set)}</p><p class="meta">'
+              f'{"boards trial-fitted and recorded" if proven_set else "none yet: CAD fit only"}</p></div></div>'
             + section('Design', 'What the module does', feat)
             + section('Drawing', 'Footprint and sockets' if nx else 'Key dimensions', drawing)
-            + section('Hardware', 'Boards it holds' if dd['boards'] else 'Hardware', hw + kit, 'hardware')
+            + section('Hardware', 'Hardware proven to work' if proven_set else 'Hardware: designed for, not yet proven',
+                      hw + kit, 'hardware')
             + section('Files', 'Download and rebuild', files
                       + f'<p>Script: {repo(script)}. In Fusion, open <b>Utilities &rarr; Scripts and Add-Ins</b>, add the '
                         'module folder and run it. It builds the module in a new design and rewrites the STL and STP files '
@@ -626,8 +665,8 @@ def p_contributing():
             + section('Record a fit', 'Turn a designed module into a proven one',
                       '<p>When you trial-fit a real board in a print, comment on the module\'s issue with the board, '
                       'printer, material, layer height and result. Then add an entry to the module\'s <code>fits</code> '
-                      f'list in {repo("docs/site/tools/site_data.py")} and rebuild the site. The module page then lists '
-                      'it under <b>Boards it holds</b>.</p>', 'record')
+                      f'list in {repo("docs/site/tools/site_data.py")} and rebuild the site. A passing entry moves the '
+                      'board to <b>Hardware proven to work</b> on the module page and counts it on the catalogue.</p>', 'record')
             + section('Site', 'Rebuild this site, then test it',
                       '<pre class="tree-code">blender -b --factory-startup --python docs/site/tools/render_cad.py\n'
                       'python docs/site/tools/build_site.py --images\n'

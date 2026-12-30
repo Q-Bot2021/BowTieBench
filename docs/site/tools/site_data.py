@@ -33,6 +33,9 @@ MODULES = {
         ],
         boards=[],
         fits=[],
+        proof_note='The only physical result so far is negative: a reprint of the previous key geometry was too '
+                   'small, which is why the key was enlarged (<a href="https://github.com/Q-Bot2021/BowTieBench/issues/6">'
+                   '#6</a>). The enlarged key has not been printed yet. ',
         print_notes=[
             'Print flat, with the chamfered face on the bed, and no supports.',
             'Tap the key home with a soft mallet or press it in with a flat block.',
