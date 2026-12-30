@@ -32,3 +32,8 @@
   `python docs/site/tools/build_site.py --images`, then
   `python -m unittest discover -s tests`: 15 tests pass. Before the
   re-export, four key tests failed against the old STL, as intended.
+
+## Resolution
+
+- PR #15 merged (cb62d29); issue closed.
+- [Resolution comment](https://github.com/Q-Bot2021/BowTieBench/issues/14#issuecomment-8208572809)
