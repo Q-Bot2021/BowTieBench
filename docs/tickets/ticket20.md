@@ -38,3 +38,8 @@
 - Re-rendered, rebuilt the site, then
   `python -m unittest discover -s tests`: 15 tests pass. The key tests
   measure the new STL against the code.
+
+## Resolution
+
+- PR #21 merged (05253fe); issue closed.
+- [Resolution comment](https://github.com/Q-Bot2021/BowTieBench/issues/20#issuecomment-8237093688)
