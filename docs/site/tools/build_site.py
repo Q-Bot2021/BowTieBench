@@ -237,7 +237,7 @@ def p_index(tray_keys, tray_printed):
             f'<p class="meta">one Fusion 360 script each</p></div>'
             f'<div class="kpi"><p class="ve-label caps">Grid pitch</p><p class="val">{G:.0f}<span class="unit"> mm</span></p>'
             f'<p class="meta">every tile is whole cells</p></div>'
-            f'<div class="kpi"><p class="ve-label caps">Key fit</p><p class="val">{DT.key_interference:.1f}<span class="unit"> mm</span></p>'
+            f'<div class="kpi"><p class="ve-label caps">Key fit</p><p class="val">{f2(DT.key_interference)}<span class="unit"> mm</span></p>'
             f'<p class="meta">interference, press fit</p></div>'
             f'<div class="kpi"><p class="ve-label caps">CAD interferences</p><p class="val">0</p>'
             f'<p class="meta">reference tray, every board</p></div></div>')

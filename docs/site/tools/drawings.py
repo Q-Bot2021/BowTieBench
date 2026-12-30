@@ -667,8 +667,8 @@ def fig_details(plan_letter='B', sec_letter='C'):
     xs = 5.3                    # both flanks are straight here (the key end fillet starts further out)
     yk = F['key_waist'] / 2 + xs * tan
     ys = yk - F['flank_int']
-    v.dim((sr, 6.1), (F['key_len'] / 2, 6.1), 6.1, n(F['end_int']), key=True, ext=(False, False))
-    v.dim((xs, ys), (xs, yk), xs - 0.45, n(F['flank_int']), axis='y', key=True)
+    v.dim((sr, 6.1), (F['key_len'] / 2, 6.1), 6.1, n(F['end_int'], 3), key=True, ext=(False, False))
+    v.dim((xs, ys), (xs, yk), xs - 0.45, n(F['flank_int'], 3), axis='y', key=True)
     v.text((5.7, 6.7), 'KEY', 'dw-t', 'middle')
     v.text((6.0, 8.5), 'TILE B', 'dw-t', 'middle')
     sh.text(215, 384, lab)
@@ -693,7 +693,7 @@ def fig_details(plan_letter='B', sec_letter='C'):
     v.dim((hk - F['ch_run'], fl), (hk, fl + F['ch_rise']), fl - 0.55, n(F['ch_run']), key=True)
     v.dim((hk - F['ch_run'], fl), (hk, fl + F['ch_rise']), hk + 0.55, n(F['ch_rise']), axis='y', key=True,
           ext=(False, True))
-    v.dim((sr, 3.9), (hk, 3.9), 3.9, n(F['end_int']), key=True, ext=(False, False))
+    v.dim((sr, 3.9), (hk, 3.9), 3.9, n(F['end_int'], 3), key=True, ext=(False, False))
     v.text((5.85, 3.3), 'KEY', 'dw-t', 'middle')
     sh.text(215, 384, lab)
     out.append(f'<div class="frame">{sh.svg()}</div>')
