@@ -1,9 +1,9 @@
 """BowTieBench module dovetail_key: the universal bowtie key that joins any two tiles.
 
 Every tile edge has all-female sockets at each 45 mm cell centre; one key drops in from above across the joint.
-The key is DT.key_interference (0.5 mm) wider than its socket, 0.25 mm per flank, for a press fit; its length
-keeps the socket end clearance so it pulls tiles together without pushing them apart. Print flat, chamfered
-face down. Tune bench.DT if your printer needs a different fit.
+The key is DT.key_interference (0.5 mm) larger than its socket pair on every side, 0.25 mm per face (flanks and
+ends), for a press fit. Its bottom edges carry a lead-in chamfer that rises 30% of the key height and cuts in half
+that (1:2 run:rise). Print flat, chamfered face down. Tune bench.DT if your printer needs a different fit.
 Run from Fusion to build the key in a new design and export dovetail_key_key.stl/.stp beside this file.
 """
 import os

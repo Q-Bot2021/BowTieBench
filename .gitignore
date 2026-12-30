@@ -1,2 +1,5 @@
 __pycache__/
 *.pyc
+docs/site/tools/_render/
+docs/site/tools/_refs/
+mechanical/assembly/bench_tray/bench_tray_result.txt

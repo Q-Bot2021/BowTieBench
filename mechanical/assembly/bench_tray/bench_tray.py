@@ -2,8 +2,9 @@
 
 Run inside Autodesk Fusion (Utilities > Scripts and Add-Ins). The script opens a NEW design, builds every module
 through its component script's build_parts()/build_refs() interface, places one key per shared grid edge cell,
-and runs the validation checks (interference, key drop-in paths, clearances, single-solid parts). It exports
-nothing: each component script (or tools/export_all) writes the STL and STP files.
+and runs the validation checks (interference, key drop-in paths, clearances, single-solid parts). It exports no
+printable parts (each component script or tools/export_all writes those); it only writes the reference boards to
+docs/site/tools/_refs/ for the documentation renders. The result is also written to bench_tray_result.txt here.
 
 Coordinate convention: +X east, +Y north, +Z up; Z = 0 is the bench surface. Dimensions are millimetres.
 """
@@ -301,6 +302,65 @@ def validate():
     return out
 
 
+REFS_OUT = os.path.join(MECH, '..', 'docs', 'site', 'tools', '_refs')   # render input only (git-ignored)
+
+
+def _appearance_rgb(a):
+    for i in range(a.appearanceProperties.count):
+        p = a.appearanceProperties.item(i)
+        if p.objectType == adsk.core.ColorProperty.classType() and p.id in ('opaque_albedo', 'generic_diffuse',
+                                                                             'surface_albedo') and p.value:
+            return [p.value.red, p.value.green, p.value.blue]
+    return [128, 128, 128]
+
+
+def export_refs(out_dir=REFS_OUT):
+    """Write the reference boards (not printed) as world-positioned STLs, one per appearance colour, plus
+    colors.json, so the documentation renders can show the bench with its boards. Run with the groups at home."""
+    import json
+    os.makedirs(out_dir, exist_ok=True)
+    for f in os.listdir(out_dir):
+        if f.endswith(('.stl', '.json')):
+            os.remove(os.path.join(out_dir, f))
+    d = L.design()
+    root = d.rootComponent
+    refs = next(o for o in root.occurrences if o.component.name == GROUPS[3])
+    groups = {}
+
+    def walk(occ):
+        for b in occ.component.bRepBodies:
+            if b.isSolid and b.isVisible:
+                a = b.appearance
+                groups.setdefault(a.name if a else 'none', (a, []))[1].append(b.createForAssemblyContext(occ))
+        for c in occ.childOccurrences:
+            walk(c)
+    walk(refs)
+    tbm = adsk.fusion.TemporaryBRepManager.get()
+    colors = {}
+    for i, (name, (a, bodies)) in enumerate(sorted(groups.items())):
+        occ = root.occurrences.addNewComponent(adsk.core.Matrix3D.create())
+        tmp = occ.component
+        try:
+            bf = tmp.features.baseFeatures.add()
+            bf.startEdit()
+            for b in bodies:
+                tmp.bRepBodies.add(tbm.copy(b), bf)
+            bf.finishEdit()
+            fn = f'ref_{i:02d}.stl'
+            em = d.exportManager
+            opt = em.createSTLExportOptions(tmp, os.path.join(out_dir, fn))
+            opt.meshRefinement = adsk.fusion.MeshRefinementSettings.MeshRefinementMedium
+            opt.isBinaryFormat = True
+            em.execute(opt)
+            colors[fn] = {'appearance': name, 'rgb': _appearance_rgb(a) if a else [128, 128, 128],
+                          'bodies': len(bodies)}
+        finally:
+            occ.deleteMe()
+    with open(os.path.join(out_dir, 'colors.json'), 'w', encoding='utf-8') as fh:
+        json.dump(colors, fh, indent=1)
+    return {'ref_files': len(colors), 'ref_bodies': sum(v['bodies'] for v in colors.values())}
+
+
 def run(_context: str = ''):
     import traceback
     ui = adsk.core.Application.get().userInterface
@@ -311,6 +371,9 @@ def run(_context: str = ''):
         print(built)
         checked = validate()
         print(checked)
+        checked['refs_export'] = export_refs()
+        with open(os.path.join(HERE, 'bench_tray_result.txt'), 'w', encoding='utf-8') as fh:
+            fh.write(repr({'build': built, 'validate': checked}))
         ui.messageBox(f'build(): {built}\n\nvalidate():\n{checked}', 'BowTieBench assembly: done')
     except Exception:
         ui.messageBox('BowTieBench assembly failed:\n' + traceback.format_exc(), 'BowTieBench assembly: error')
