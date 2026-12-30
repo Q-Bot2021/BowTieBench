@@ -88,7 +88,12 @@ The key interference replaces the earlier 0.4 mm total clearance after a
 re-printed key was found to be loose; it now applies to the key ends as well
 as the flanks. It is a module-library constant
 (`Dovetail(key_interference=0.05, key_chamfer_frac=0.30, key_chamfer_ratio=0.5)`).
-Tune it for your printer instead of editing the socket. The dimensioned
+Tune it for your printer instead of editing the socket. **`key_interference`
+changes the key and nothing else**: sockets, tiles and covers are sized from
+the socket outline. Cover key-access notches (`bench.socket_notches`) reach
+0.35 mm past the socket end and 0.37 mm past its sides (`NOTCH_END`,
+`NOTCH_SIDE`). A test changes the interference and checks that no tile,
+socket or notch moves. The dimensioned
 drawings are on the site's
 [specification page](https://q-bot2021.github.io/BowTieBench/site/spec.html#joint);
 `tests/test_site.py` checks them against the exported STL files.

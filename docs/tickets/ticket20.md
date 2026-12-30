@@ -23,13 +23,11 @@
   chamfer, built from the recorded `bench.py` ops. Validation: the same
   method at 0.1 mm reproduces Fusion's key STL (0.8221 cm³, extents equal to
   0.001 mm). The new key is 0.8152 cm³.
-- [ ] Fusion re-export: **Not run**. Fusion could not be driven unattended
-  and the maintainer was away.
-  - Key: the OpenCascade stand-in above.
-  - ESP32 cover: still the 0.1 mm export. Its key notches are the key
-    outline plus 0.3 mm, so with the smaller key they now leave 0.325 mm per
-    face instead of 0.3 mm. The cover is still safe; re-export to make it
-    exact.
+- [ ] Fusion re-export of the key: **Not run**. The key is the OpenCascade
+  stand-in above. Correction (#22): the ESP32 cover's key notches were sized
+  from the key, so this change also moved them in code. #22 sizes them from
+  the socket, which makes the exported cover current again. The interference
+  now changes only the key.
 - [ ] Assembly validation (`bench_tray`): **Not run**.
 - [ ] Trial fit of the 0.05 mm key: **Not run**.
 
