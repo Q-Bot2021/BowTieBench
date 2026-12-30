@@ -20,7 +20,7 @@ SITE = 'https://q-bot2021.github.io/BowTieBench/site/'
 
 # Order of the module pages in the navigation tree and the catalogue.
 MODULE_ORDER = ['dovetail_key', 'esp32_devkitc_32e', 'nucleo_h723zg', 'arduino_uno_r3', 'adafruit_938_oled',
-                'sparkfun_prt12615_breadboard', 'elegoo_30row_breadboard']
+                'sparkfun_prt12615_breadboard', 'elegoo_30row_breadboard', 'usb_logic_analyzer_8ch']
 
 MODULES = {
     'dovetail_key': dict(
@@ -185,6 +185,32 @@ MODULES = {
         print_notes=['Measure your board with callipers before a long print, then edit <code>ELG_POCKET</code> '
                      'if needed.', 'Print flat on its underside.'],
         research='docs/research/elegoo-400-breadboard.md',
+    ),
+    'usb_logic_analyzer_8ch': dict(
+        nav='USB logic analyzer 24MHz 8CH',
+        short='Logic analyzer',
+        kind='Tile',
+        headline='A 2 x 1 cradle for a USB logic analyzer',
+        lead='The common <b>24 MHz 8-channel USB logic analyzer</b>, a Saleae Logic clone in a black case, drops '
+             'into an open-ended cradle. The USB plug and the probe cable stay connected.',
+        features=[
+            'The cradle is 55.8 x 28.8 mm: the published 55 x 28 x 14 mm case plus 0.4 mm per side. The listing '
+            'gives no size, so measure your case and edit <code>LA_POCKET</code>.',
+            'Two 3 mm side walls, 6 mm tall, sit between the north and south sockets. Four corner posts stop the '
+            'case sliding.',
+            'Both ends stay open: the mini-USB cable leaves one end, the 2 x 5 Dupont probe cable the other. The '
+            '21 mm gap between the posts clears a 20.3 mm boxed header.',
+            'No screws and no cover. Lift the case out from the open sides near the ends.',
+        ],
+        boards=[dict(board='USB logic analyzer 24MHz 8CH', pn='Saleae Logic clone (CY7C68013A)',
+                     size='55 x 28 x 14 mm (published for a matching listing)',
+                     source='Ferwooh listing B0CYZG4WN4; the B0HFG89V92 listing gives no size; not yet measured',
+                     link='https://www.amazon.com/dp/B0HFG89V92')],
+        fits=[],
+        print_notes=['Measure your case with callipers, then edit <code>LA_POCKET</code> if needed.',
+                     'Print flat on its underside.',
+                     'These STL and STP files were exported with OpenCascade from the same build operations as the '
+                     'Fusion script, which reproduces Fusion\'s volumes. A Fusion re-export is still pending.'],
     ),
 }
 

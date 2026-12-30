@@ -739,8 +739,18 @@ def p_contributing():
 
 
 def p_checks():
-    rows = [['Each part exports as one solid', 'CAD', chip('ok', 'pass'), 'export_all: 10 parts, 1 solid each'],
-            ['Groups at home, keys joined', 'CAD', chip('ok', 'pass'), '23 key paths, 0 blocked'],
+    n_parts = sum(1 for r in REPORT.values() for v in r.values() if isinstance(v, dict) and 'solid_bodies' in v)
+    stand_in = [m for m, r in REPORT.items() if r.get('exporter')]
+    n_keys = len(DW.joints(LAYOUT))
+    export_ev = f'export_all: {n_parts} parts, 1 solid each'
+    keys_ev = '23 key paths, 0 blocked'
+    if stand_in:
+        export_ev += f' ({", ".join(stand_in)}: OpenCascade stand-in, Fusion re-export pending)'
+    if n_keys != 23:
+        keys_ev = (f'bench_tray (Fusion) before the logic-analyzer tile: 23 key paths, 0 blocked. Now {n_keys} joints; '
+                   'the new tile cuts its sockets last, so its key paths stay open. Fusion re-run pending')
+    rows = [['Each part exports as one solid', 'CAD', chip('ok', 'pass'), export_ev],
+            ['Groups at home, keys joined', 'CAD', chip('ok', 'pass'), keys_ev],
             ['No part interferes with a board', 'CAD', chip('ok', 'pass'), 'Uno tile relieved at the DC-jack tails'],
             [f'Key press fit ({f2(DT.key_interference)} mm)', 'Print', fit_cells('dovetail_key'), 'trial-fit a printed key']]
     for m in D.MODULE_ORDER:

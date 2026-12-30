@@ -17,6 +17,7 @@ its exported STL (for slicing) and STP (for CAD) files beside it.
 | [adafruit_938_oled](components/adafruit_938_oled/) | Adafruit 938 128×64 OLED, inclined stand | 1×2 | tile, bezel cover |
 | [nucleo_h723zg](components/nucleo_h723zg/) | ST NUCLEO-H723ZG | 2×4 | tile, cover |
 | [arduino_uno_r3](components/arduino_uno_r3/) | Arduino UNO R3 (A000066) | 2×2 | tile |
+| [usb_logic_analyzer_8ch](components/usb_logic_analyzer_8ch/) | USB logic analyzer, 24 MHz 8 channels | 2×1 | tile |
 | [dovetail_key](components/dovetail_key/) | Bowtie key joining two tiles | — | key |
 
 Each module folder contains:
@@ -74,5 +75,6 @@ geometry is in each module. The interface contract is in the
   `hardware_kit`, a list of `dict(qty, kind, thread, length, use)`. The
   site turns it into a buy list on each module page, with insert sizes from
   `INSERT` and four bumpers per tile.
-- Every board module has a recorded passing trial fit ([#9](https://github.com/Q-Bot2021/BowTieBench/issues/9#issuecomment-8207813244)).
-  The enlarged bowtie key has not been printed yet.
+- Every board module except `usb_logic_analyzer_8ch` has a recorded passing
+  trial fit ([#9](https://github.com/Q-Bot2021/BowTieBench/issues/9#issuecomment-8207813244)).
+  The logic-analyzer tile and the 0.1 mm bowtie key have not been printed yet.

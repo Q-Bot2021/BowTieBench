@@ -8,5 +8,6 @@
  "mechanical/components/esp32_devkitc_32e/esp32_devkitc_32e_tile.stl": "da14560505367f5f9a212f8d98677861a9de008e03c60edf589afdd1d8e3b75d",
  "mechanical/components/nucleo_h723zg/nucleo_h723zg_cover.stl": "29e7008ad477126f753b900df716fec8752d68f18aa082929e452b93dcc5c04a",
  "mechanical/components/nucleo_h723zg/nucleo_h723zg_tile.stl": "16c6de85cbe7ecb76e9749171371c61c0e2c484c9890a36a00ea2e884961767f",
- "mechanical/components/sparkfun_prt12615_breadboard/sparkfun_prt12615_breadboard_tile.stl": "16694cc4e118b69ac3d41a6004a9c9d789e987391b1abdd75eb13d6db92e7473"
+ "mechanical/components/sparkfun_prt12615_breadboard/sparkfun_prt12615_breadboard_tile.stl": "16694cc4e118b69ac3d41a6004a9c9d789e987391b1abdd75eb13d6db92e7473",
+ "mechanical/components/usb_logic_analyzer_8ch/usb_logic_analyzer_8ch_tile.stl": "3cd679b4d133abd825eb02cd8baf804e25e84b041f1ed9e322222d7494b0a984"
 }

@@ -119,6 +119,7 @@ drawings are on the site's
 | `nucleo_h723zg` | 2×4 | tile, cover |
 | `arduino_uno_r3` | 2×2 | tile |
 | `elegoo_30row_breadboard` | 3×2 | tile ([research](research/elegoo-400-breadboard.md)) |
+| `usb_logic_analyzer_8ch` | 2×1 | tile |
 | `dovetail_key` | — | key |
 
 ## Testing decisions
