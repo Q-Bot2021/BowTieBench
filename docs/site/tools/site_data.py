@@ -29,20 +29,23 @@ MODULES = {
         kind='Joint',
         headline='One bowtie key joins any two tiles',
         lead='Every tile edge has a female socket at each cell. The key drops in from above, with covers fitted, '
-             'and <b>presses in: it is 0.5 mm larger than its socket pair on every side</b>.',
+             'and <b>presses in: it is 0.1 mm larger than its socket pair on every side</b>.',
         features=[
             'One key per shared cell edge. Any tile joins any other tile on the 45 mm grid.',
-            'Every key face sits 0.25 mm outside its socket face: both flanks and both ends. The key is 14.1 mm '
-            'long in a 13.6 mm socket pair, and 0.5 mm wider than the sockets across the flanks.',
+            'Every key face sits 0.05 mm outside its socket face: both flanks and both ends. The key is 13.7 mm '
+            'long in a 13.6 mm socket pair, and 0.1 mm wider than the sockets across the flanks.',
             'The key is 4.8 mm tall and sits 0.2 mm below the tile top. Cover notches leave every socket open.',
             'Its bottom edges carry a lead-in chamfer: 1.44 mm up the side (30% of the height) and 0.72 mm in '
             '(1:2). It also clears elephant\'s foot. The top edges stay sharp.',
         ],
         boards=[],
-        fits=[],
-        proof_note='The only physical result so far is negative: a reprint of the previous key geometry was too '
-                   'small, which is why the key was enlarged (<a href="https://github.com/Q-Bot2021/BowTieBench/issues/6">'
-                   '#6</a>). The enlarged key has not been printed yet. ',
+        fits=[dict(board='Bowtie key, 0.5 mm interference (earlier geometry)',
+                   print='printed key and tiles; printer and material not recorded', result='fail',
+                   date='2026-12-29', ref='https://github.com/Q-Bot2021/BowTieBench/issues/14#issuecomment-8208394085',
+                   note='a little too much interference', superseded=True)],
+        proof_note='The 0.5 mm interference key was a little too tight in print, so the interference is now 0.1 mm '
+                   '(<a href="https://github.com/Q-Bot2021/BowTieBench/issues/14">#14</a>). The 0.1 mm key has not '
+                   'been printed yet. ',
         print_notes=[
             'Print flat, with the chamfered face on the bed, and no supports.',
             'Tap the key home with a soft mallet or press it in with a flat block.',
@@ -50,8 +53,8 @@ MODULES = {
             '<code>mechanical/lib/bench.py</code> and re-export <code>dovetail_key</code>. The sockets do not change.',
         ],
         history='A key printed with 0.4 mm total clearance fell out. A later reprint was also too small, so the key '
-                'was made 0.5 mm larger than the socket pair, first across the flanks and then on every side, with a '
-                '1:2 lead-in chamfer on the bottom edges.',
+                'was made 0.5 mm larger than the socket pair on every side, with a 1:2 lead-in chamfer on the bottom '
+                'edges. That key printed a little too tight, so the interference is now 0.1 mm (0.05 mm per face).',
     ),
     'esp32_devkitc_32e': dict(
         nav='ESP32-DevKitC-32E',

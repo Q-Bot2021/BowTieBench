@@ -485,13 +485,18 @@ def module_card(m):
             f'{cells_txt(m)}</p><h3>{E(D.MODULES[m]["nav"])}</h3><p>{E(D.MODULES[m]["short"])}</p></a>')
 
 
+def current_fits(m):
+    """Trial fits of the current geometry: records marked superseded tested an earlier version of the part."""
+    return [f for f in D.MODULES[m]['fits'] if not f.get('superseded')]
+
+
 def proven_boards(m):
     """Boards with at least one recorded passing trial fit. Only these count as proven to work."""
-    return sorted({f['board'] for f in D.MODULES[m]['fits'] if f['result'] == 'pass'})
+    return sorted({f['board'] for f in current_fits(m) if f['result'] == 'pass'})
 
 
 def fit_cells(m):
-    fits = D.MODULES[m]['fits']
+    fits = current_fits(m)
     if not fits:
         return chip('warn', 'not proven')
     if proven_boards(m):
@@ -599,7 +604,8 @@ def p_module(m):
               + chip('ok', '0 blocked key paths') + ' ' + chip('warn', 'press fit not yet proven') + '</p>')
     if fits:
         hw += table(['Board', 'Print', 'Result', 'Date', 'Record'],
-                    [[E(f['board']), E(f['print']), chip('ok' if f['result'] == 'pass' else 'risk', f['result']),
+                    [[E(f['board']) + ('<small>earlier geometry, superseded</small>' if f.get('superseded') else ''),
+                      E(f['print']), chip('ok' if f['result'] == 'pass' else 'risk', f['result']),
                       E(f['date']), f'<a href="{f["ref"]}">record</a>'] for f in fits])
     hw = proof_banner(m) + hw
     pn = '<ul class="rules">' + ''.join(f'<li>{x}</li>' for x in dd['print_notes']) + '</ul>'
@@ -736,7 +742,7 @@ def p_checks():
     rows = [['Each part exports as one solid', 'CAD', chip('ok', 'pass'), 'export_all: 10 parts, 1 solid each'],
             ['Groups at home, keys joined', 'CAD', chip('ok', 'pass'), '23 key paths, 0 blocked'],
             ['No part interferes with a board', 'CAD', chip('ok', 'pass'), 'Uno tile relieved at the DC-jack tails'],
-            ['Key press fit (0.5 mm)', 'Print', fit_cells('dovetail_key'), 'trial-fit a printed key']]
+            [f'Key press fit ({f2(DT.key_interference)} mm)', 'Print', fit_cells('dovetail_key'), 'trial-fit a printed key']]
     for m in D.MODULE_ORDER:
         if m == 'dovetail_key':
             continue

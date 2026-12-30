@@ -40,13 +40,14 @@ COLORS = {
 }
 
 # The one dovetail interface shared by every tile and the key. 6.5 mm lobes (21 deg flank) keep every key path
-# clear of a full-size breadboard, whose 165.1 mm body leaves 7.45 mm. key_interference: the key is 0.5 mm larger
-# than its socket pair on every side (0.25 mm per face: flanks and ends) for a press fit; 0.4 mm total clearance
-# printed too loose. The key's bottom edges carry a lead-in chamfer rising 30% of its height at a 1:2 run:rise.
+# clear of a full-size breadboard, whose 165.1 mm body leaves 7.45 mm. key_interference: the key is 0.1 mm larger
+# than its socket pair on every side (0.05 mm per face: flanks and ends) for a light press fit. Printed trials:
+# 0.4 mm total clearance fell out; 0.5 mm interference was a little too tight (issue #14). The key's bottom edges
+# carry a lead-in chamfer rising 30% of its height at a 1:2 run:rise.
 # Reference hardware shared by modules (not printed)
 DUPONT_L, DUPONT_W, DUPONT_WIRE = 14.5, 2.5, 6.0   # female Dupont housing length/width; straight wire before the bend
 
-DT = L.Dovetail(neck=10.0, wide=15.0, depth=6.5, clr=0.20, end_clr=0.30, sock_z=5.0, key_h=4.8, key_interference=0.5,
+DT = L.Dovetail(neck=10.0, wide=15.0, depth=6.5, clr=0.20, end_clr=0.30, sock_z=5.0, key_h=4.8, key_interference=0.1,
                 key_chamfer_frac=0.30, key_chamfer_ratio=0.5)
 
 # ------------------------------------------------------------------ common builders
