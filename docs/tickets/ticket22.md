@@ -51,3 +51,7 @@ cover notches sit above the sockets and never touch a fitted key.
 ## Validation evidence
 
 - `python -m unittest discover -s tests`: 16 tests pass, including the new one.
+
+## Resolution
+
+Merged in PR #23 (3176c7b). Cover notches are socket-based; `test_interference_changes_only_the_key` guards that `key_interference` changes only the key. Audit posted on issue #22.
