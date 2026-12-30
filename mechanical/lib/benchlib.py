@@ -385,7 +385,7 @@ class Dovetail:
     """All-female edge sockets joined by one universal bowtie key (drop-in from above)."""
 
     def __init__(self, neck=10.0, wide=16.0, depth=8.0, clr=0.20, end_clr=0.30, sock_z=5.0, key_h=4.8,
-                 r_sock_in=1.0, r_mouth=0.8, r_key_end=1.2, r_key_waist=1.0, key_interference=0.5,
+                 r_sock_in=1.0, r_mouth=0.8, r_key_end=1.2, r_key_waist=1.0, key_interference=0.1,
                  key_chamfer_frac=0.30, key_chamfer_ratio=0.5):
         self.neck, self.wide, self.depth = neck, wide, depth
         self.clr, self.end_clr = clr, end_clr

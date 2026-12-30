@@ -62,8 +62,9 @@ geometry is in each module. The interface contract is in the
 
 - Print the tiles and covers flat, without supports, in PLA or PETG with
   your slicer's default settings.
-- The key is **0.5 mm larger than its socket pair on every side** (0.25 mm
-  per face, flanks and ends), so it must be pressed in. Its bottom edges have
+- The key is **0.1 mm larger than its socket pair on every side** (0.05 mm
+  per face, flanks and ends), so it presses in lightly. A 0.5 mm key printed
+  a little too tight. Its bottom edges have
   a 1.44 × 0.72 mm lead-in chamfer; print it chamfer down. If it is too
   tight on your printer, lower `key_interference` in `lib/bench.py` and
   re-export `dovetail_key`.

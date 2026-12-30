@@ -10,7 +10,7 @@ FILE_DESCRIPTION(
 
 FILE_NAME(
 /* name */ 'esp32_devkitc_32e_tile.stp',
-/* time_stamp */ '2026-12-29T16:51:08-08:00',
+/* time_stamp */ '2026-12-29T19:20:05-08:00',
 /* author */ (''),
 /* organization */ (''),
 /* preprocessor_version */ 'ST-DEVELOPER v20.2',
@@ -5276,7 +5276,7 @@ SOLID_ANGLE_UNIT()
 #5199=PRODUCT_DEFINITION_SHAPE('',$,#5202);
 #5200=SHAPE_REPRESENTATION('',(#3080),#5192);
 #5201=PRODUCT_DEFINITION_CONTEXT('part definition',#5206,'design');
-#5202=PRODUCT_DEFINITION('2026-12-29-16-51-07-972',
+#5202=PRODUCT_DEFINITION('2026-12-29-19-20-05-870',
 'esp32_devkitc_32e_tile',#5203,#5201);
 #5203=PRODUCT_DEFINITION_FORMATION('',$,#5208);
 #5204=PRODUCT_RELATED_PRODUCT_CATEGORY('esp32_devkitc_32e_tile',
@@ -5286,7 +5286,7 @@ SOLID_ANGLE_UNIT()
 #5206=APPLICATION_CONTEXT(
 'Core Data for Automotive Mechanical Design Process');
 #5207=PRODUCT_CONTEXT('part definition',#5206,'mechanical');
-#5208=PRODUCT('2026-12-29-16-51-07-972','esp32_devkitc_32e_tile',$,(#5207));
+#5208=PRODUCT('2026-12-29-19-20-05-870','esp32_devkitc_32e_tile',$,(#5207));
 #5209=PRESENTATION_STYLE_ASSIGNMENT((#5211));
 #5210=PRESENTATION_STYLE_ASSIGNMENT((#5212));
 #5211=SURFACE_STYLE_USAGE(.BOTH.,#5213);

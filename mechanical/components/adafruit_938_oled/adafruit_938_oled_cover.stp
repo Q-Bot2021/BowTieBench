@@ -10,7 +10,7 @@ FILE_DESCRIPTION(
 
 FILE_NAME(
 /* name */ 'adafruit_938_oled_cover.stp',
-/* time_stamp */ '2026-12-29T16:50:49-08:00',
+/* time_stamp */ '2026-12-29T19:19:47-08:00',
 /* author */ (''),
 /* organization */ (''),
 /* preprocessor_version */ 'ST-DEVELOPER v20.2',
@@ -5006,7 +5006,7 @@ SOLID_ANGLE_UNIT()
 #4639=PRODUCT_DEFINITION_SHAPE('',$,#4642);
 #4640=SHAPE_REPRESENTATION('',(#2634),#4632);
 #4641=PRODUCT_DEFINITION_CONTEXT('part definition',#4646,'design');
-#4642=PRODUCT_DEFINITION('2026-12-29-16-50-48-937',
+#4642=PRODUCT_DEFINITION('2026-12-29-19-19-47-205',
 'adafruit_938_oled_cover',#4643,#4641);
 #4643=PRODUCT_DEFINITION_FORMATION('',$,#4648);
 #4644=PRODUCT_RELATED_PRODUCT_CATEGORY('adafruit_938_oled_cover',
@@ -5016,7 +5016,7 @@ SOLID_ANGLE_UNIT()
 #4646=APPLICATION_CONTEXT(
 'Core Data for Automotive Mechanical Design Process');
 #4647=PRODUCT_CONTEXT('part definition',#4646,'mechanical');
-#4648=PRODUCT('2026-12-29-16-50-48-937','adafruit_938_oled_cover',$,(#4647));
+#4648=PRODUCT('2026-12-29-19-19-47-205','adafruit_938_oled_cover',$,(#4647));
 #4649=PRESENTATION_STYLE_ASSIGNMENT((#4651));
 #4650=PRESENTATION_STYLE_ASSIGNMENT((#4652));
 #4651=SURFACE_STYLE_USAGE(.BOTH.,#4653);
