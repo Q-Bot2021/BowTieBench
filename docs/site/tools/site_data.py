@@ -191,24 +191,27 @@ MODULES = {
         short='Logic analyzer',
         kind='Tile',
         headline='A 2 x 1 cradle for a USB logic analyzer',
-        lead='The common <b>24 MHz 8-channel USB logic analyzer</b>, a Saleae Logic clone in a black case, drops '
-             'into an open-ended cradle. The USB plug and the probe cable stay connected.',
+        lead='The common <b>24 MHz 8-channel USB logic analyzer</b>, a Saleae Logic clone in a black case, sits '
+             'on 2 mm foam tape in an open-ended cradle. The USB plug and the probe cable stay connected.',
         features=[
-            'The cradle is 55.8 x 28.8 mm: the published 55 x 28 x 14 mm case plus 0.4 mm per side. The listing '
-            'gives no size, so measure your case and edit <code>LA_POCKET</code>.',
-            'Two 3 mm side walls, 6 mm tall, sit between the north and south sockets. Four corner posts stop the '
-            'case sliding.',
-            'Both ends stay open: the mini-USB cable leaves one end, the 2 x 5 Dupont probe cable the other. The '
-            '21 mm gap between the posts clears a 20.3 mm boxed header.',
-            'No screws and no cover. Lift the case out from the open sides near the ends.',
+            'Sized from the measured case: 49 x 27.65 x 14.2 mm, plus a 2 x 5 box header 20.3 mm wide and 8.8 mm '
+            'thick that protrudes 7.2 mm. The cradle is 49.8 x 28.45 mm: 0.4 mm clearance per side '
+            '(<code>LA_CLR</code>). Case plus header is centred on the tile.',
+            'Stick the case down with 2 mm double-sided foam tape (<code>LA_TAPE</code>). The case then sits '
+            '2 mm above the floor and the 6 mm walls still cover 4 mm of its sides.',
+            'Two 3 mm side walls sit between the north and south sockets. Four corner posts stop the case '
+            'sliding. They reach only 2.2 mm in from the case sides.',
+            'Both ends stay open. In CAD the header shroud clears the posts by 1.5 mm each side, a mated IDC plug '
+            'by 3.5 mm and a mini-USB plug overmold by 5.3 mm.',
+            'No screws and no cover.',
         ],
         boards=[dict(board='USB logic analyzer 24MHz 8CH', pn='Saleae Logic clone (CY7C68013A)',
-                     size='55 x 28 x 14 mm (published for a matching listing)',
-                     source='Ferwooh listing B0CYZG4WN4; the B0HFG89V92 listing gives no size; not yet measured',
+                     size='49 x 27.65 x 14.2 mm + 7.2 mm box header',
+                     source='maintainer measurement, 2026-12-30 (issue #18)',
                      link='https://www.amazon.com/dp/B0HFG89V92')],
         fits=[],
-        print_notes=['Measure your case with callipers, then edit <code>LA_POCKET</code> if needed.',
-                     'Print flat on its underside.',
+        print_notes=['Print flat on its underside.',
+                     'Cut the foam tape a little smaller than the case floor so it does not touch the walls.',
                      'These STL and STP files were exported with OpenCascade from the same build operations as the '
                      'Fusion script, which reproduces Fusion\'s volumes. A Fusion re-export is still pending.'],
     ),

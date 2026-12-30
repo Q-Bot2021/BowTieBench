@@ -110,9 +110,9 @@
   "exporter": "OpenCascade stand-in (replayed bench.py ops); re-export in Fusion with tools/export_all",
   "tile": {
    "solid_bodies": 1,
-   "volume_cm3": 26.38,
+   "volume_cm3": 26.26,
    ".stl": 477484,
-   ".stp": 450932,
+   ".stp": 451978,
    "ok": true
   },
   "ok": true
