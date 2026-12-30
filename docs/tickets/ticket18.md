@@ -31,3 +31,8 @@
 
 - Re-rendered, rebuilt the site, then `python -m unittest discover -s tests`:
   15 tests pass.
+
+## Resolution
+
+- PR #19 merged (b8a3543); issue closed.
+- [Resolution comment](https://github.com/Q-Bot2021/BowTieBench/issues/18#issuecomment-8236257532)
