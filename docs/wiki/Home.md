@@ -1,17 +1,20 @@
 # BowTieBench
 
-Find a mount by board, then use its module to build the tile and its
-matching cover when present. The standalone catalog is planned, not a
-downloadable CAD release.
+BowTieBench is a modular, 3D-printed electronics bench. Each board sits
+on a tile built on a 45 mm grid, and bowtie keys join neighbouring tiles.
 
-- [Module catalog](Module-Catalog.md)
-- [Contributing and verification](Contributing.md)
+![Assembled bench](https://raw.githubusercontent.com/Q-Bot2021/BowTieBench/main/mechanical/images/bench-tray-assembled-iso.png)
 
-Visual Explainer editions (download and open in a browser):
+1. Find your board in the [Module catalog](Module-Catalog).
+2. Print its STL files, and one key per joint.
+3. Press the keys in. The key is 0.5 mm wider than its socket; see
+   [Key fit](Key-Fit).
 
-- [Module map](bowtiebench-module-map.html)
-- [Release checks](bowtiebench-release-checks.html)
+- [Contributing and verification](Contributing)
+- [Source repository](https://github.com/Q-Bot2021/BowTieBench/)
 
-This directory stages the wiki pages until the GitHub Wiki has a home
-page. Keep the Markdown pages and their HTML companions together when
-publishing.
+Visual Explainer editions:
+
+- [Module map](https://q-bot2021.github.io/BowTieBench/wiki/bowtiebench-module-map.html)
+- [Release checks](https://q-bot2021.github.io/BowTieBench/wiki/bowtiebench-release-checks.html)
+- [Key fit](https://q-bot2021.github.io/BowTieBench/wiki/bowtiebench-key-fit.html)

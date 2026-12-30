@@ -1,0 +1,107 @@
+[
+ {
+  "module": "adafruit_938_oled",
+  "label_issues": [],
+  "tile": {
+   "solid_bodies": 1,
+   "volume_cm3": 36.22,
+   ".stl": 299884,
+   ".stp": 166585,
+   "ok": true
+  },
+  "cover": {
+   "solid_bodies": 1,
+   "volume_cm3": 2.25,
+   ".stl": 238084,
+   ".stp": 282013,
+   "ok": true
+  },
+  "ok": true
+ },
+ {
+  "module": "arduino_uno_r3",
+  "label_issues": [],
+  "tile": {
+   "solid_bodies": 1,
+   "volume_cm3": 52.38,
+   ".stl": 283684,
+   ".stp": 147099,
+   "ok": true
+  },
+  "ok": true
+ },
+ {
+  "module": "dovetail_key",
+  "label_issues": [],
+  "key": {
+   "solid_bodies": 1,
+   "volume_cm3": 0.82,
+   ".stl": 56084,
+   ".stp": 36670,
+   "ok": true
+  },
+  "ok": true
+ },
+ {
+  "module": "elegoo_30row_breadboard",
+  "label_issues": [],
+  "tile": {
+   "solid_bodies": 1,
+   "volume_cm3": 83.8,
+   ".stl": 243084,
+   ".stp": 201189,
+   "ok": true
+  },
+  "ok": true
+ },
+ {
+  "module": "esp32_devkitc_32e",
+  "label_issues": [],
+  "tile": {
+   "solid_bodies": 1,
+   "volume_cm3": 35.72,
+   ".stl": 354684,
+   ".stp": 220153,
+   "ok": true
+  },
+  "cover": {
+   "solid_bodies": 1,
+   "volume_cm3": 18.5,
+   ".stl": 830384,
+   ".stp": 1454085,
+   "ok": true
+  },
+  "ok": true
+ },
+ {
+  "module": "nucleo_h723zg",
+  "label_issues": [],
+  "tile": {
+   "solid_bodies": 1,
+   "volume_cm3": 107.85,
+   ".stl": 471684,
+   ".stp": 219625,
+   "ok": true
+  },
+  "cover": {
+   "solid_bodies": 1,
+   "volume_cm3": 40.08,
+   ".stl": 2042984,
+   ".stp": 5034671,
+   "ok": true
+  },
+  "ok": true
+ },
+ {
+  "module": "sparkfun_prt12615_breadboard",
+  "label_issues": [],
+  "tile": {
+   "solid_bodies": 1,
+   "volume_cm3": 112.09,
+   ".stl": 257484,
+   ".stp": 228529,
+   "ok": true
+  },
+  "ok": true
+ }
+]

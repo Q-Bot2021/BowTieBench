@@ -1,0 +1,10 @@
+{
+	"autodeskProduct": "Fusion",
+	"type": "script",
+	"author": "BowTieBench",
+	"description": {
+		"": "BowTieBench reference assembly: builds every module, bowtie keys and reference boards in a new design and validates fit and clearances."
+	},
+	"supportedOS": "windows|mac",
+	"editEnabled": true
+}

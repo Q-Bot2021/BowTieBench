@@ -1,0 +1,10 @@
+{
+	"autodeskProduct": "Fusion",
+	"type": "script",
+	"author": "BowTieBench",
+	"description": {
+		"": "BowTieBench: rebuilds every component module in its own new design and exports all STL and STP files."
+	},
+	"supportedOS": "windows|mac",
+	"editEnabled": true
+}

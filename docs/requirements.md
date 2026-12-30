@@ -57,6 +57,65 @@ tile.
   rails and use the common mating geometry. Do not infer fit from another
   board's dimensions.
 
+## Module interface (as implemented)
+
+Each module is a Fusion 360 script folder
+`mechanical/components/<module_id>/` that contains `<module_id>.py`,
+`<module_id>.manifest`, and the exported `<module_id>_<part_id>.stl/.stp`.
+The shared library in `mechanical/lib/` provides `benchlib.py` (CAD
+primitives, `Dovetail`, appearances) and `bench.py` (grid, tile, key,
+insert, mount, label and export plumbing).
+
+| Symbol | Contract |
+|---|---|
+| `MODULE` | `dict(id, title, hardware, cells=(nx, ny), parts={part_id: component_name}, hardware_kit)`. `id` equals the folder name. |
+| `build_parts(parent, m=None, inserts=None, hw=None)` | Builds every printable part in the module frame and returns `{part_id: component}`. `parent` is either a component or a `{part_id: component}` mapping, which is resolved by `bench.part_parent`. `m` is an optional placement matrix. `inserts`/`hw` are optional reference-hardware components; when omitted, no hardware is placed. |
+| `build_refs(parent, ox=0, oy=0)` | Optional. Places non-printable reference hardware for a tile whose origin is at `(ox, oy)` mm. |
+| `run(context)` | Fusion entry point: `bench.run_module` builds the module in a new design named `BowTieBench - <id>`, exports each part, then leaves the design open for inspection. |
+
+### Shared mechanical interface
+
+| Parameter | Value |
+|---|---|
+| Grid pitch `G` | 45 mm; tiles are `nx?G ? 2?GAP` square cells, `GAP` = 0.20 mm |
+| Tile base `TB` | 7 mm thick |
+| Socket | Dovetail neck 10 mm, wide end 15 mm, depth 6.5 mm per side, clearance 0.20 mm per flank, end clearance 0.30 mm; the socket is 5 mm deep from the tile top |
+| Key | 4.8 mm high double dovetail, **0.5 mm total interference** across the flanks (0.25 mm per side over the nominal socket); length and end clearance unchanged |
+| Inserts | M2/M3 heat-set bores from `bench.INSERT` |
+
+The key interference replaces the earlier 0.4 mm total clearance after a
+re-printed key was found to be loose. It is a module-library constant
+(`Dovetail(key_interference=0.5)`). Tune it for your printer instead of
+editing the socket.
+
+### Export and validation
+
+- `bench.build_and_export(mod, out_dir, close)` builds the module and
+  checks that each part has exactly one solid body. It writes binary STL
+  (high refinement) and STP, then returns a per-part report with body
+  count, volume, file sizes and `ok`. It closes the design in a `finally`
+  block when `close` is set, so a failed build cannot leave a stray
+  document behind.
+- `mechanical/tools/export_all/export_all.py` runs every module with
+  `close=True` and writes `export_report.txt`.
+- `mechanical/assembly/bench_tray/bench_tray.py` places every module on
+  the grid with reference hardware and keys, then runs interference
+  validation. It is optional and adds no printable geometry.
+- Fusion appearances belong to one document. Look them up per design and
+  do not cache them across documents.
+
+### Catalog
+
+| Module | Cells | Parts |
+|---|---|---|
+| `esp32_devkitc_32e` | 1?2 | tile, cover |
+| `sparkfun_prt12615_breadboard` | 4?2 | tile |
+| `adafruit_938_oled` | 1?2 | tile, cover |
+| `nucleo_h723zg` | 2?4 | tile, cover |
+| `arduino_uno_r3` | 2?2 | tile |
+| `elegoo_30row_breadboard` | 3?2 | tile ([research](research/elegoo-400-breadboard.md)) |
+| `dovetail_key` | ? | key |
+
 ## Testing decisions
 
 - Drive the public single-module export entry and check exact filenames,
