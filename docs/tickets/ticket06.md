@@ -37,6 +37,13 @@
 
 ## Validation evidence
 
-- `python -m unittest discover -s tests`: 11 tests pass locally.
+- `python -m unittest discover -s tests`: 11 tests pass locally and in the
+  `site` CI workflow on PR #7.
 - Fusion `BTB_ExportAll`: 7 of 7 modules ok. `BTB_Assembly`: 0
   interferences, 0 blocked key paths.
+
+## Resolution
+
+- PR #7 merged (7424ed5). Pages serves the site from `main` `/docs`; it is
+  the repo homepage and the wiki is disabled.
+- [Resolution comment](https://github.com/Q-Bot2021/BowTieBench/issues/6#issuecomment-8205990454)
