@@ -29,7 +29,10 @@ MODULE = dict(
     hardware='ST NUCLEO-H723ZG (MB1364 E01), 70 x 133.34 mm',
     cells=(2, 4),
     parts={'tile': 'Tile - Nucleo (NUCLEO-H723ZG)', 'cover': 'Cover - Nucleo (NUCLEO-H723ZG)'},
-    hardware_kit='4 x M2 insert + 4 x M2 x 18 socket-head (board), 4 x M3 insert + 4 x M3 x 10 socket-head (cover)',
+    hardware_kit=[dict(qty=4, kind='insert', thread='M2', use='board columns, pressed in from below'),
+                  dict(qty=4, kind='screw', thread='M2', length=18, use='board to tile (holes H1, H2, H4, H5)'),
+                  dict(qty=4, kind='insert', thread='M3', use='cover bosses, pressed in from above'),
+                  dict(qty=4, kind='screw', thread='M3', length=10, use='cover to tile')],
 )
 
 M = bench

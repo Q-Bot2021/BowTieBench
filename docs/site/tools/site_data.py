@@ -8,6 +8,10 @@ To record a board that has been physically trial-fitted, add an entry to that mo
          ref='https://github.com/Q-Bot2021/BowTieBench/issues/NN', note='...')
 """
 
+FIT_2026_12_29 = dict(print='printed tile; printer and material not recorded', result='pass', date='2026-12-29',
+                      ref='https://github.com/Q-Bot2021/BowTieBench/issues/9#issuecomment-8207813244',
+                      note='Maintainer report: the board fits with mechanical correctness.')
+
 REPO = 'https://github.com/Q-Bot2021/BowTieBench'
 SITE = 'https://q-bot2021.github.io/BowTieBench/site/'
 
@@ -67,7 +71,7 @@ MODULES = {
                      size='27.94 x 48.26 mm PCB (54.30 mm over the antenna), 38 pins',
                      source='Espressif board outline (DXF)',
                      link='https://www.espressif.com/en/products/devkits/esp32-devkitc')],
-        fits=[],
+        fits=[dict(FIT_2026_12_29, board='Espressif ESP32-DevKitC-32E')],
         print_notes=['Print the tile flat on its underside.', 'Print the cover top face down.'],
     ),
     'nucleo_h723zg': dict(
@@ -88,7 +92,7 @@ MODULES = {
         boards=[dict(board='ST NUCLEO-H723ZG', pn='NUCLEO-H723ZG (MB1364 E01)', size='70.00 x 133.34 mm PCB',
                      source='ST CAD resources (pick-and-place, ODB++, STEP)',
                      link='https://www.st.com/en/evaluation-tools/nucleo-h723zg.html')],
-        fits=[],
+        fits=[dict(FIT_2026_12_29, board='ST NUCLEO-H723ZG')],
         print_notes=['Print the tile flat on its underside.', 'Print the cover top face down.',
                      'Press the M2 inserts in from the underside of the floor.'],
     ),
@@ -108,7 +112,7 @@ MODULES = {
         boards=[dict(board='Arduino UNO R3', pn='A000066', size='68.58 x 53.34 mm PCB',
                      source='Arduino A000066 CAD files (UNO-TH_Rev3e.brd)',
                      link='https://store.arduino.cc/products/arduino-uno-rev3')],
-        fits=[],
+        fits=[dict(FIT_2026_12_29, board='Arduino UNO R3')],
         print_notes=['Print flat on its underside.', 'Press the M2 inserts in from the underside of the floor.'],
     ),
     'adafruit_938_oled': dict(
@@ -126,7 +130,7 @@ MODULES = {
         ],
         boards=[dict(board='Adafruit monochrome 1.3" 128x64 OLED', pn='Adafruit 938', size='35.56 x 33.02 mm PCB',
                      source='Adafruit board file', link='https://www.adafruit.com/product/938')],
-        fits=[],
+        fits=[dict(FIT_2026_12_29, board='Adafruit monochrome 1.3" 128x64 OLED')],
         print_notes=['Print the tile flat on its underside. The inclined plate needs no supports.',
                      'Print the bezel face down.'],
     ),
@@ -145,7 +149,7 @@ MODULES = {
         ],
         boards=[dict(board='SparkFun full-size breadboard', pn='PRT-12615', size='165.10 x 54.29 x 9.68 mm',
                      source='SparkFun product dimensions', link='https://www.sparkfun.com/products/12615')],
-        fits=[],
+        fits=[dict(FIT_2026_12_29, board='SparkFun full-size breadboard')],
         print_notes=['Print flat on its underside.',
                      'The tile is 179.6 mm long, which fits a 180 mm bed with no margin. Check the print area '
                      'first.'],
@@ -169,7 +173,7 @@ MODULES = {
         boards=[dict(board='ELEGOO 400 tie-point breadboard (30 rows A-J, 2 rail pairs)', pn='ELEGOO 400-point',
                      size='84 x 55 x 8 mm (published)', source='ELEGOO listing; not yet measured',
                      link=None)],
-        fits=[],
+        fits=[dict(FIT_2026_12_29, board='ELEGOO 400 tie-point breadboard (30 rows A-J, 2 rail pairs)')],
         print_notes=['Measure your board with callipers before a long print, then edit <code>ELG_POCKET</code> '
                      'if needed.', 'Print flat on its underside.'],
         research='docs/research/elegoo-400-breadboard.md',

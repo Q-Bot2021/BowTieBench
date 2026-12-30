@@ -31,7 +31,8 @@ MODULE = dict(
     hardware='Arduino UNO R3 A000066, 68.58 x 53.34 mm',
     cells=(2, 2),
     parts={'tile': 'Tile - Arduino UNO R3'},
-    hardware_kit='4 x M2 heat-set insert (3.6 x 3.0) pressed from below, 4 x M2 x 14 socket-head screw',
+    hardware_kit=[dict(qty=4, kind='insert', thread='M2', use='board columns, pressed in from below'),
+                  dict(qty=4, kind='screw', thread='M2', length=14, use='board to tile')],
 )
 
 M = bench
