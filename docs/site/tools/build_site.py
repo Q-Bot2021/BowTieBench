@@ -440,13 +440,13 @@ def buy_list(m):
 
 
 def buy_table(m):
-    rows = buy_list(m)
+    rows = [[f'<b>{r["qty"]}</b>', f'{r["item"]}<small>{r["note"]}</small>', r['size'], E(r['use'])]
+            for r in buy_list(m)]
     if not rows:
-        return '<p id="buy"><b>Hardware to buy:</b> none. Print one key per shared tile edge cell.</p>'
+        rows = [['<b>0</b>', 'Nothing to buy<small>printed part only</small>', '&mdash;',
+                 'print one key per shared tile edge cell']]
     return ('<p class="ve-label caps" id="buy">Hardware to buy</p>'
-            + table(['Qty', 'Item', 'Size', 'Where it goes'],
-                    [[f'<b>{r["qty"]}</b>', f'{r["item"]}<small>{r["note"]}</small>', r['size'], E(r['use'])]
-                     for r in rows], 'buy'))
+            + table(['Qty', 'Item', 'Size', 'Where it goes'], rows, 'buy'))
 
 
 def kit_summary(m):

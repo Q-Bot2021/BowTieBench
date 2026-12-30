@@ -209,6 +209,8 @@ class SiteIsCurrent(unittest.TestCase):
                         self.assertGreater(k['length'], BS.P['INSERT'][k['thread']]['length'])
                         self.assertEqual(ins.get(k['thread'], 0) >= k['qty'], True, f'{k["thread"]} screws without inserts')
                 page = read(os.path.join(SITE, f'module-{m}.html'))
+                self.assertIn('id="buy"', page)
+                self.assertIn('class="ve-table buy"', page)
                 for r in BS.buy_list(m):
                     self.assertIn(f'<b>{r["qty"]}</b>', page)
                     self.assertIn(r['size'], page)
