@@ -70,6 +70,8 @@ geometry is in each module. The interface contract is in the
 - Cover markings are debossed 0.01 mm: enough for a second colour on a
   multi-material printer, too shallow to see on a single-colour print.
 - Heat-set inserts (M2 and M3) and screws are listed in each module's
-  `hardware_kit`.
-- The ELEGOO tile is not yet trial-fitted. Measure your board first (see
-  the [research note](../docs/research/elegoo-400-breadboard.md)).
+  `hardware_kit`, a list of `dict(qty, kind, thread, length, use)`. The
+  site turns it into a buy list on each module page, with insert sizes from
+  `INSERT` and four bumpers per tile.
+- Every board module has a recorded passing trial fit ([#9](https://github.com/Q-Bot2021/BowTieBench/issues/9#issuecomment-8207813244)).
+  The enlarged bowtie key has not been printed yet.

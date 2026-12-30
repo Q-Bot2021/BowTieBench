@@ -27,7 +27,7 @@ MODULE = dict(
     hardware='none',
     cells=(0, 0),
     parts={'key': 'Dovetail Key (bowtie)'},
-    hardware_kit='none; print one per shared tile edge cell',
+    hardware_kit=[],   # print one key per shared tile edge cell
 )
 
 

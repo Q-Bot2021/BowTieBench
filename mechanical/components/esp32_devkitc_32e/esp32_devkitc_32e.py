@@ -27,7 +27,8 @@ MODULE = dict(
     cells=(1, 2),
     parts={'tile': 'Tile - Radio (ESP32-DevKitC-32E, reversible)',
            'cover': 'Cover - Radio (ESP32-DevKitC-32E, reversible)'},
-    hardware_kit='4 x M3 heat-set insert (4.6 x 5.7), 4 x M3 x 10 socket-head screw',
+    hardware_kit=[dict(qty=4, kind='insert', thread='M3', use='cover bosses, pressed in from above'),
+                  dict(qty=4, kind='screw', thread='M3', length=10, use='cover to tile')],
 )
 
 # ------------------------------------------------------------------ ESP32-DevKitC-32E radio module (1 x 2 cells)

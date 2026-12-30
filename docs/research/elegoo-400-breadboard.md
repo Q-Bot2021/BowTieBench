@@ -46,7 +46,7 @@ after measurement.
 | CAD: one closed solid; STL and STP exported | Pass (Fusion, 83.8 cm³) |
 | CAD: tile sockets clear of pocket and notches | Pass (by construction; see module docstring) |
 | CAD: assembly placement at cells (2,4) without interference | See the [ticket 03 breadcrumb](../tickets/ticket03.md) |
-| Physical trial fit | **Not run** |
+| Physical trial fit | Pass, 2026-12-29 ([record](https://github.com/Q-Bot2021/BowTieBench/issues/9#issuecomment-8207813244)) |
 
 Measure your board and compare it with the values above. If it is
 larger, increase `ELG_POCKET` before you print the full tile.

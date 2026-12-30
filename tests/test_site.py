@@ -197,6 +197,23 @@ class SiteIsCurrent(unittest.TestCase):
                     self.assertTrue(os.path.exists(os.path.join(SITE, f'module-{m}.html')),
                                     f'{m} has no module page: add it to docs/site/tools/site_data.py')
 
+    def test_buy_list_matches_kit(self):
+        """Every module page lists what to buy; every screw has an insert of the same thread to bite into."""
+        for m in BS.D.MODULE_ORDER:
+            kit = BS.MODS[m]['hardware_kit']
+            with self.subTest(module=m):
+                ins = {k['thread']: k['qty'] for k in kit if k['kind'] == 'insert'}
+                for k in kit:
+                    self.assertIn(k['thread'], BS.P['INSERT'])
+                    if k['kind'] == 'screw':
+                        self.assertGreater(k['length'], BS.P['INSERT'][k['thread']]['length'])
+                        self.assertEqual(ins.get(k['thread'], 0) >= k['qty'], True, f'{k["thread"]} screws without inserts')
+                page = read(os.path.join(SITE, f'module-{m}.html'))
+                for r in BS.buy_list(m):
+                    self.assertIn(f'<b>{r["qty"]}</b>', page)
+                    self.assertIn(r['size'], page)
+                self.assertEqual(len(BS.buy_list(m)) > 0, bool(BS.MODS[m]['cells'][0]))
+
     def test_proven_hardware_matches_fit_records(self):
         """A page may call hardware proven only when site_data.py records a passing trial fit for it."""
         n_proven = 0

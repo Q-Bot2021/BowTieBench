@@ -24,7 +24,7 @@ MODULE = dict(
     hardware='SparkFun PRT-12615 830-point breadboard, 165.1 x 54.29 x 9.68 mm',
     cells=(4, 2),
     parts={'tile': 'Tile - Breadboard (PRT-12615)'},
-    hardware_kit='none (board drops into the pocket; adhesive backing optional)',
+    hardware_kit=[],   # the board drops into its pocket; its adhesive backing is optional
 )
 
 # ------------------------------------------------------------------ Breadboard module (4 x 2 cells), SparkFun PRT-12615

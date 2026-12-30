@@ -55,6 +55,10 @@ def lit(node):
         return _call_kwargs(node)
     if isinstance(node, ast.Dict):
         return {lit(k): lit(v) for k, v in zip(node.keys, node.values)}
+    if isinstance(node, ast.List):
+        return [lit(e) for e in node.elts]
+    if isinstance(node, ast.Tuple):
+        return tuple(lit(e) for e in node.elts)
     return ast.literal_eval(node)
 
 
@@ -360,7 +364,9 @@ def p_spec(n_example_keys):
 def p_interface():
     rows = [
         ['<code>MODULE</code>', '<code>dict(id, title, hardware, cells=(nx, ny), parts={part_id: component_name}, '
-         'hardware_kit)</code>. <code>id</code> equals the folder name.'],
+         'hardware_kit=[dict(qty, kind, thread, length, use)])</code>. <code>id</code> equals the folder name. '
+         '<code>kind</code> is <code>insert</code> (size from <code>bench.INSERT</code>) or <code>screw</code> '
+         '(<code>length</code> in mm). The site adds four bumpers to every tile.'],
         ['<code>build_parts(parent, m=None, inserts=None, hw=None)</code>', 'Builds every printable part in the module '
          'frame and returns <code>{part_id: component}</code>. <code>parent</code> is a component or a '
          '<code>{part_id: component}</code> map (resolved by <code>bench.part_parent</code>). <code>m</code> is an '
@@ -408,6 +414,44 @@ def p_interface():
             + sources(repo('docs/requirements.md', 'Module specification'), repo('mechanical/lib/bench.py'),
                       repo('mechanical/tools/export_all/export_all.py')))
     return page('interface', body, 'BowTieBench module script interface.')
+
+
+def buy_list(m):
+    """Hardware to buy for one module: MODULE['hardware_kit'] plus the bumpers every tile takes.
+    Insert and bumper sizes come from mechanical/lib/bench.py, so the list follows the geometry."""
+    rows = []
+    for k in MODS[m]['hardware_kit']:
+        if k['kind'] == 'insert':
+            ins = P['INSERT'][k['thread']]
+            rows.append(dict(qty=k['qty'], item='Brass heat-set insert',
+                             size=f'{k["thread"]}, {f1(ins["od"])} OD &times; {f1(ins["length"])} long',
+                             note=f'CNC Kitchen style; printed hole &Oslash;{f1(ins["hole"])}', use=k['use']))
+        elif k['kind'] == 'screw':
+            rows.append(dict(qty=k['qty'], item='Socket-head cap screw (ISO 4762)',
+                             size=f'{k["thread"]} &times; {k["length"]}', note='steel or stainless', use=k['use']))
+        else:
+            raise ValueError(f'{m}: unknown hardware kind {k["kind"]!r}')
+    if MODS[m]['cells'][0]:
+        rows.append(dict(qty=4, item='Self-adhesive rubber bumper',
+                         size=f'&Oslash;{P["FOOT_D"] - 0.5:.0f} mm, taller than {f1(P["FOOT_H"])} mm',
+                         note=f'sits in a &Oslash;{f1(P["FOOT_D"])} &times; {f1(P["FOOT_H"])} mm recess',
+                         use='underside corners, optional'))
+    return rows
+
+
+def buy_table(m):
+    rows = buy_list(m)
+    if not rows:
+        return '<p id="buy"><b>Hardware to buy:</b> none. Print one key per shared tile edge cell.</p>'
+    return ('<p class="ve-label caps" id="buy">Hardware to buy</p>'
+            + table(['Qty', 'Item', 'Size', 'Where it goes'],
+                    [[f'<b>{r["qty"]}</b>', f'{r["item"]}<small>{r["note"]}</small>', r['size'], E(r['use'])]
+                     for r in rows], 'buy'))
+
+
+def kit_summary(m):
+    rows = buy_list(m)
+    return ', '.join(f'{r["qty"]} &times; {r["item"].split(" (")[0].lower()} {r["size"]}' for r in rows) or 'none'
 
 
 def module_card(m):
@@ -458,8 +502,8 @@ def proof_summary():
     kind = 'ok' if not missing else 'warn'
     return (f'<div class="proof {kind}" data-proof-summary="{len(proven)}/{len(D.MODULE_ORDER)}">'
             f'<p class="ve-label caps">Proven hardware: {len(proven)} of {len(D.MODULE_ORDER)} modules</p>'
-            + (f'<p><b>Not yet proven with real hardware:</b> {links}. These modules pass the CAD checks; no trial fit '
-               'of a real board in a print has been recorded.</p>' if missing else
+            + (f'<p><b>Not yet proven with real hardware:</b> {links}. These pass the CAD checks but have no recorded '
+               'passing trial fit in a print.</p>' if missing else
                '<p>Every module has a recorded trial fit.</p>')
             + '</div>')
 
@@ -531,7 +575,6 @@ def p_module(m):
                     [[E(f['board']), E(f['print']), chip('ok' if f['result'] == 'pass' else 'risk', f['result']),
                       E(f['date']), f'<a href="{f["ref"]}">record</a>'] for f in fits])
     hw = proof_banner(m) + hw
-    kit = f'<p><b>Hardware kit:</b> {E(mod["hardware_kit"])}.</p>'
     pn = '<ul class="rules">' + ''.join(f'<li>{x}</li>' for x in dd['print_notes']) + '</ul>'
     drawing = ''
     fign = 2
@@ -548,7 +591,8 @@ def p_module(m):
     if dd.get('history'):
         extra += section('History', 'Why the key is a press fit', f'<p>{dd["history"]}</p>')
     if dd.get('research'):
-        extra += section('Research', 'Board size is published, not measured',
+        extra += section('Research', 'Pocket sized from the published board, then proven in print' if proven_set
+                         else 'Board size is published, not measured',
                          f'<p>See the {repo(dd["research"], "research note")} for the listing, the derived pocket and '
                          'the open checks.</p>')
     script = f'mechanical/components/{m}/{m}.py'
@@ -563,8 +607,9 @@ def p_module(m):
             + section('Design', 'What the module does', feat)
             + section('Drawing', 'Footprint and sockets' if nx else 'Key dimensions', drawing)
             + section('Hardware', 'Hardware proven to work' if proven_set else 'Hardware: designed for, not yet proven',
-                      hw + kit, 'hardware')
-            + section('Files', 'Download and rebuild', files
+                      hw + '<p class="note">Screws, inserts and bumpers are listed under <a href="#buy">Hardware to '
+                      'buy</a>.</p>', 'hardware')
+            + section('Files', 'Download and rebuild', files + buy_table(m)
                       + f'<p>Script: {repo(script)}. In Fusion, open <b>Utilities &rarr; Scripts and Add-Ins</b>, add the '
                         'module folder and run it. It builds the module in a new design and rewrites the STL and STP files '
                         'beside the script.</p>')
@@ -610,7 +655,7 @@ def p_tray(tray_svg, nkeys, nprinted):
 def p_printing():
     kit_rows = []
     for m in D.MODULE_ORDER:
-        kit_rows.append([f'<a href="module-{m}.html">{E(D.MODULES[m]["nav"])}</a>', E(MODS[m]['hardware_kit'])])
+        kit_rows.append([f'<a href="module-{m}.html#buy">{E(D.MODULES[m]["nav"])}</a>', kit_summary(m)])
     body = (header('Print flat, press inserts, <span class="num">press</span> keys',
                    'Every part prints flat with default slicer settings and no supports. Brass inserts take the screws, and the keys press in.')
             + section('Print', 'Slicer settings',
@@ -625,7 +670,8 @@ def p_printing():
                       '<ol class="steps"><li>Set the iron to the insert maker\'s temperature for your material.</li>'
                       '<li>Press each M3 insert into a cover boss from above until it is flush.</li>'
                       '<li>Press the M2 board inserts into the floor <b>from below</b> where a module says so (Nucleo, '
-                      'Uno). Screw tension pulls them into the floor.</li><li>Let them cool before you load them.</li></ol>')
+                      'Uno). Screw tension pulls them into the floor. The OLED\'s go into the back of its stand plate.</li>'
+                      '<li>Let them cool before you load them.</li></ol>')
             + section('Keys', 'Join the tiles',
                       '<ol class="steps"><li>Lay the tiles on a flat surface with the sockets facing.</li>'
                       '<li>Place a key over each pair of sockets, with the chamfer down.</li>'
@@ -634,7 +680,8 @@ def p_printing():
                       'too loose on your printer, change <code>key_interference</code> in '
                       '<code>mechanical/lib/bench.py</code> and re-export only the key. '
                       '<a href="module-dovetail_key.html">Key details</a>.</p>')
-            + section('Hardware', 'Hardware kit per module', table(['Module', 'Hardware kit'], kit_rows))
+            + section('Hardware', 'Hardware kit per module', table(['Module', 'Hardware kit'], kit_rows)
+                      + '<p class="note">Each module page has the full buy list, with where every part goes.</p>')
             + sources(repo('mechanical/README.md', 'Mechanical catalog'), repo('mechanical/lib/bench.py')))
     return page('printing', body, 'Printing and assembling BowTieBench tiles.')
 
@@ -688,13 +735,15 @@ def p_checks():
     rows = [['Each part exports as one solid', 'CAD', chip('ok', 'pass'), 'export_all: 10 parts, 1 solid each'],
             ['Groups at home, keys joined', 'CAD', chip('ok', 'pass'), '23 key paths, 0 blocked'],
             ['No part interferes with a board', 'CAD', chip('ok', 'pass'), 'Uno tile relieved at the DC-jack tails'],
-            ['Key press fit (0.5 mm)', 'Print', chip('warn', 'not recorded'), 'trial-fit a printed key'],
-            ['ELEGOO board fit', 'Print', chip('warn', 'not recorded'), 'measure the board, trial-fit the tile']]
+            ['Key press fit (0.5 mm)', 'Print', fit_cells('dovetail_key'), 'trial-fit a printed key']]
     for m in D.MODULE_ORDER:
-        if m in ('dovetail_key', 'elegoo_30row_breadboard'):
+        if m == 'dovetail_key':
             continue
-        rows.append([f'{E(D.MODULES[m]["nav"])} board fit', 'Print', fit_cells(m), 'no trial fit recorded yet'])
-    body = (header('CAD checks <span class="num">pass</span>; physical fits are not recorded',
+        fits = D.MODULES[m]['fits']
+        ev = (f'<a href="{fits[-1]["ref"]}">trial fit {E(fits[-1]["date"])}</a>' if fits else 'no trial fit recorded yet')
+        rows.append([f'{E(D.MODULES[m]["nav"])} board fit', 'Print', fit_cells(m), ev])
+    n_proven = sum(bool(proven_boards(m)) for m in D.MODULE_ORDER)
+    body = (header(f'CAD checks <span class="num">pass</span>; {n_proven} of {len(D.MODULE_ORDER)} modules proven in print',
                    'A valid CAD model does not prove that a print fits a real board. <b>Record each trial fit.</b>')
             + section('Status', 'Release checks', table(['Check', 'Kind', 'Result', 'Evidence'], rows)
                       + '<p class="note">Record the source revision, the export report, and the exact board and print you '

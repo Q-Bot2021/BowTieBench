@@ -24,7 +24,8 @@ MODULE = dict(
     hardware='Adafruit 938 monochrome 1.3" 128x64 OLED (35.56 x 33.02 mm)',
     cells=(1, 2),
     parts={'tile': 'Tile - OLED (Adafruit 938, inclined stand)', 'cover': 'Cover - OLED bezel (Adafruit 938)'},
-    hardware_kit='4 x M2 heat-set insert (3.6 x 3.0), 4 x M2 screw through bezel and board',
+    hardware_kit=[dict(qty=4, kind='insert', thread='M2', use='stand plate, pressed in from the back'),
+                  dict(qty=4, kind='screw', thread='M2', length=14, use='bezel and board to the stand')],
 )
 
 # ------------------------------------------------------------------ OLED module (1 x 2 cells), Adafruit 938

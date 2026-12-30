@@ -68,7 +68,7 @@ insert, mount, label and export plumbing).
 
 | Symbol | Contract |
 |---|---|
-| `MODULE` | `dict(id, title, hardware, cells=(nx, ny), parts={part_id: component_name}, hardware_kit)`. `id` equals the folder name. |
+| `MODULE` | `dict(id, title, hardware, cells=(nx, ny), parts={part_id: component_name}, hardware_kit=[dict(qty, kind, thread, length, use)])`. `id` equals the folder name. `kind` is `insert` (size from `bench.INSERT`) or `screw` (`length` in mm). |
 | `build_parts(parent, m=None, inserts=None, hw=None)` | Builds every printable part in the module frame and returns `{part_id: component}`. `parent` is either a component or a `{part_id: component}` mapping, which is resolved by `bench.part_parent`. `m` is an optional placement matrix. `inserts`/`hw` are optional reference-hardware components; when omitted, no hardware is placed. |
 | `build_refs(parent, ox=0, oy=0)` | Optional. Places non-printable reference hardware for a tile whose origin is at `(ox, oy)` mm. |
 | `run(context)` | Fusion entry point: `bench.run_module` builds the module in a new design named `BowTieBench - <id>`, exports each part, then leaves the design open for inspection. |

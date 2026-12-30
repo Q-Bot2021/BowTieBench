@@ -29,7 +29,8 @@
   page list the unproven modules. A passing entry in a module's `fits` list
   (`docs/site/tools/site_data.py`, linked to its issue) flips it to proven;
   `test_proven_hardware_matches_fit_records` keeps the pages and records in
-  step.
+  step. Superseded by #9: the six board modules now have recorded passing
+  fits; the key remains unproven.
 - [x] The specification page has tile sizes with examples, the joint in
   plan, section A–A and details B and C, and multi-cell tiles. The drawings
   follow drafting conventions: every radius is given, the chamfer is shown

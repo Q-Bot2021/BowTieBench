@@ -34,7 +34,7 @@ MODULE = dict(
     hardware='ELEGOO 400 tie-point half-size breadboard, 30 rows A-J + 2 rail pairs, 84 x 55 x 8 mm (published)',
     cells=(3, 2),
     parts={'tile': 'Tile - Breadboard (ELEGOO 400, 30 rows A-J)'},
-    hardware_kit='none (board drops into the pocket; its adhesive backing is optional)',
+    hardware_kit=[],   # the board drops into its pocket; its adhesive backing is optional
 )
 
 ELG = dict(l=84.0, w=55.0, h=8.0, pitch=2.54, rows=30, row_span=29 * 2.54, ef_gap=7.62)

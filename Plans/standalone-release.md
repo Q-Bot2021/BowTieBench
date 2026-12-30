@@ -20,6 +20,7 @@ the published modules.
 
 - CAD: each export pair has one solid, and the assembly validates. This is
   done; see the breadcrumbs.
-- Physical: trial-fit the new key interference and the ELEGOO tile. These
-  checks are **Not run**. Record them on the ticket when printed.
+- Physical: every board module has a recorded passing trial fit
+  ([#9](https://github.com/Q-Bot2021/BowTieBench/issues/9#issuecomment-8207813244)). The enlarged key's press fit is **Not run**; record it on
+  the ticket when printed.
 - Do not list a missing check as a pass.
