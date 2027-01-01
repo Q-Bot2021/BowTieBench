@@ -43,3 +43,7 @@ The published site had neither the cable streets nor the USB hub.
 
 - The hub envelope comes from the owner's measurements. The street clip
   slots are sized from Ravenex's clips and have not been printed yet.
+
+## Resolution
+
+Merged in [PR #29](https://github.com/Q-Bot2021/BowTieBench/pull/29) (b84c4e0), CI green.
