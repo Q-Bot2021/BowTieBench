@@ -1,0 +1,10 @@
+{
+	"autodeskProduct": "Fusion",
+	"type": "script",
+	"author": "BowTieBench",
+	"description": {
+		"": "BowTieBench esp32_s3_devkitc_1: ESP32-S3-DevKitC-1 header cradle. Builds the module in a new design and exports its STL and STP beside the script."
+	},
+	"supportedOS": "windows|mac",
+	"editEnabled": true
+}

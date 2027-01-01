@@ -18,9 +18,69 @@ FIT_2026_12_29 = dict(print='printed tile; printer and material not recorded', r
 REPO = 'https://github.com/Q-Bot2021/BowTieBench'
 SITE = 'https://q-bot2021.github.io/BowTieBench/site/'
 
+# The module catalogue as a tree: (slug, title, blurb, members). A member is a module id, or ('alias', module id,
+# title) to list a module a second time where another board family also fits it (it keeps one page).
+CATEGORIES = [
+    ('cat-joint', 'Joint', 'The bowtie key that joins any two tiles.', ['dovetail_key']),
+    ('cat-raspberry-pi', 'Raspberry Pi', 'Raspberry Pi boards from the Pi 3 on: Model B, A+, Zero and Pico.',
+     ['raspberry_pi_b', 'raspberry_pi_3a_plus', 'raspberry_pi_zero', 'raspberry_pi_pico']),
+    ('cat-arduino', 'Arduino', 'Arduino boards Arduino sells now, one tile per footprint.',
+     ['arduino_uno_r3', 'arduino_mega', 'arduino_nano', 'arduino_micro', 'arduino_mkr']),
+    ('cat-esp32', 'ESP32', 'Espressif DevKits and Adafruit ESP32 boards.',
+     ['esp32_devkitc_32e', 'esp32_s3_devkitc_1', 'esp32_c6_devkitc_1', 'esp32_c6_devkitm_1', 'esp32_c5_devkitc_1',
+      'esp32_c3_devkitm_1', 'esp32_devkitm_1', 'adafruit_feather', 'adafruit_qt_py',
+      ('alias', 'arduino_uno_r3', 'Adafruit Metro ESP32-S3 / S2 (UNO tile)')]),
+    ('cat-other-sbc', 'Other SBC', 'Single-board computers stocked by Micro Center, other than Raspberry Pi.',
+     ['beaglebone_black', 'lattepanda_3_delta', ('alias', 'raspberry_pi_b', 'Libre Computer boards (Pi B tile)')]),
+    ('cat-other-mcu', 'Other microcontrollers', 'Microcontroller boards from other makers.', ['nucleo_h723zg']),
+    ('cat-ui', 'UI and displays', 'Displays and controls.', ['adafruit_938_oled']),
+    ('cat-prototyping', 'Prototyping', 'Breadboards.', ['sparkfun_prt12615_breadboard', 'elegoo_30row_breadboard']),
+    ('cat-test', 'Test equipment', 'Bench instruments.', ['usb_logic_analyzer_8ch']),
+]
+
 # Order of the module pages in the navigation tree and the catalogue.
-MODULE_ORDER = ['dovetail_key', 'esp32_devkitc_32e', 'nucleo_h723zg', 'arduino_uno_r3', 'adafruit_938_oled',
-                'sparkfun_prt12615_breadboard', 'elegoo_30row_breadboard', 'usb_logic_analyzer_8ch']
+MODULE_ORDER = [m for _, _, _, ms in CATEGORIES for m in ms if isinstance(m, str)]
+
+# How far a listed board's fit is checked (the module page shows it per board):
+#   'pass'  the reference board model sits in the tile in CAD with no interference (the default)
+#   'holes' / 'rows'  its mounting holes / pin rows match the official CAD files; its parts are not modelled
+#   'form'  its maker states the form factor; its CAD files have not been compared
+CAD_CHECK = {'pass': ('ok', 'pass'), 'holes': ('ok', 'holes match'), 'rows': ('ok', 'pin rows match'),
+             'form': ('warn', 'form factor only')}
+
+
+def brd(board, pn, size, source, link=None, digikey=None, cad='pass', **kw):
+    """A board a module takes. digikey: a DigiKey or manufacturer part number (the page links a DigiKey search)."""
+    return dict(board=board, pn=pn, size=size, source=source, link=link, digikey=digikey, cad=cad, **kw)
+
+
+STANDOFF_FEATURES = [
+    'Printed &Oslash;4 mm columns carry the board on its mounting holes. M2 inserts press into the floor from below, '
+    'and M2 screws go down through the board into them.',
+    'The board and everything that overhangs it stay clear of every socket, so keys drop in from above.',
+    'Open tile with no cover: every connector stays reachable.',
+]
+CRADLE_FEATURES = [
+    'The board sits pins down on two rails 28 mm above the tile. Under every pin there is room for the header plastic, '
+    'a Dupont housing and the wire bend.',
+    'The rails touch the PCB underside beside the header strips and locate the strips sideways with 0.15 mm '
+    'clearance. Below the strips they step back, so a housing fits on every pin.',
+    'Posts at both ends stop the board sliding. It lifts straight off: no screws, no cover.',
+    'The board and its posts stay clear of every socket, so keys drop in from above.',
+]
+
+
+def family(nav, short, headline, lead, boards, style, extra=(), print_notes=None, **kw):
+    """A board-family module entry: the style's shared features follow the module's own. The first board is the
+    module's CAD reference model, so its check is a full pass unless its dimensions are only the maker's form factor."""
+    if boards[0]['cad'] != 'form':
+        boards[0]['cad'] = 'pass'
+    feats = list(extra) + (STANDOFF_FEATURES if style == 'standoff' else CRADLE_FEATURES)
+    notes = print_notes or (['Print flat on its underside, with no supports.',
+                             'Press the M2 inserts in from the underside of the floor.'] if style == 'standoff' else
+                            ['Print flat on its underside, with no supports. The rails and posts print upright.'])
+    return dict(nav=nav, short=short, kind='Tile' if style == 'standoff' else 'Cradle', headline=headline, lead=lead,
+                features=feats, boards=boards, fits=[], print_notes=notes, **kw)
 
 MODULES = {
     'dovetail_key': dict(
@@ -110,21 +170,45 @@ MODULES = {
                      'Press the M2 inserts in from the underside of the floor.'],
     ),
     'arduino_uno_r3': dict(
-        nav='Arduino UNO R3',
+        nav='Arduino UNO R3 / R4 (UNO footprint)',
         short='Arduino UNO',
         kind='Tile',
-        headline='An open tile for the Arduino UNO R3',
-        lead='The board is turned so the <b>USB-B and DC jack face east</b>, out of the bench. It has no cover: '
-             'wire it from its headers.',
+        headline='An open tile for every board on the Arduino UNO footprint',
+        lead='The board is turned so the <b>USB and DC jack face east</b>, out of the bench. It has no cover: '
+             'wire it from its headers. Any board with the UNO\'s four holes fits: UNO R3 and R4, Leonardo, Zero and '
+             'the Adafruit Metro ESP32-S3 and S2.',
         features=[
             'Four printed columns support the board on M2 x 14 screws into inserts pressed in from below.',
             'The columns are relieved 0.3 mm around the DC-jack tails. The assembly check found the tails '
             'intersecting a column in the original BAH design.',
-            'The board uses its four mounting holes.',
+            'The board uses its four mounting holes, on the UNO pattern every board below shares.',
         ],
         boards=[dict(board='Arduino UNO R3', pn='A000066', size='68.58 x 53.34 mm PCB',
                      source='Arduino A000066 CAD files (UNO-TH_Rev3e.brd)',
-                     link='https://store.arduino.cc/products/arduino-uno-rev3', digikey='A000066')],
+                     link='https://store.arduino.cc/products/arduino-uno-rev3', digikey='A000066'),
+                brd('Arduino UNO R4 Minima', 'ABX00080', '68.58 x 53.34 mm PCB, USB-C',
+                    'Arduino ABX00080 CAD files: holes match the UNO R3', 'https://docs.arduino.cc/hardware/uno-r4-minima/',
+                    'ABX00080', cad='holes'),
+                brd('Arduino UNO R4 WiFi', 'ABX00087', '68.58 x 53.34 mm PCB, USB-C', 'Arduino UNO form factor',
+                    'https://docs.arduino.cc/hardware/uno-r4-wifi/', 'ABX00087', cad='form'),
+                brd('Arduino UNO R3 SMD', 'A000073', '68.58 x 53.34 mm PCB',
+                    'Arduino A000073 CAD files: holes match the UNO R3', 'https://docs.arduino.cc/hardware/uno-rev3-smd/',
+                    'A000073', cad='holes'),
+                brd('Arduino Leonardo', 'A000057', '68.58 x 53.34 mm PCB',
+                    'Arduino A000057 CAD files: holes match the UNO R3', 'https://docs.arduino.cc/hardware/leonardo/',
+                    'A000057', cad='holes'),
+                brd('Arduino Zero', 'ABX00003', '68.58 x 53.34 mm PCB',
+                    'Arduino ABX00003 CAD files: holes match the UNO R3', 'https://docs.arduino.cc/hardware/zero/',
+                    'ABX00003', cad='holes'),
+                brd('Arduino UNO Q', 'ABX00162', '68.58 x 53.34 mm PCB, bottom-side connectors',
+                    'Arduino UNO form factor; its bottom connectors are not in the CAD check',
+                    'https://docs.arduino.cc/hardware/uno-q/', 'ABX00162', cad='form'),
+                brd('Adafruit Metro ESP32-S3', '5500', '68.58 x 53.34 mm PCB, USB-C',
+                    'Adafruit Eagle files: the UNO hole pattern, board turned 180 degrees',
+                    'https://www.adafruit.com/product/5500', 'Adafruit 5500', cad='holes'),
+                brd('Adafruit Metro ESP32-S2', '4775', '68.58 x 53.34 mm PCB, USB-C',
+                    'Adafruit Eagle files: the UNO hole pattern, board turned 180 degrees',
+                    'https://www.adafruit.com/product/4775', 'Adafruit 4775', cad='holes')],
         fits=[dict(FIT_2026_12_29, board='Arduino UNO R3')],
         print_notes=['Print flat on its underside.', 'Press the M2 inserts in from the underside of the floor.'],
     ),
@@ -218,17 +302,253 @@ MODULES = {
                      link='https://www.amazon.com/dp/B0HFG89V92')],
         fits=[],
         print_notes=['Print flat on its underside.',
-                     'Cut the foam tape a little smaller than the case floor so it does not touch the walls.',
-                     'These STL and STP files were exported with OpenCascade from the same build operations as the '
-                     'Fusion script, which reproduces Fusion\'s volumes. A Fusion re-export is still pending.'],
+                     'Cut the foam tape a little smaller than the case floor so it does not touch the walls.'],
     ),
 }
 
-# Navigation tree: (slug, title, children). Module pages are added under 'catalogue' by build_site.py.
+PI_DRAW = 'https://datasheets.raspberrypi.com/'
+ESP_GUIDE = 'https://docs.espressif.com/projects/esp-dev-kits/en/latest/'
+ARD = 'https://docs.arduino.cc/hardware/'
+
+MODULES.update({
+    'raspberry_pi_b': family(
+        'Raspberry Pi 5 / 4B / 3B+ / 3B', 'Pi Model B', 'One tile for every 85 x 56 mm Raspberry Pi Model B',
+        'The <b>Raspberry Pi 5, 4 Model B, 3 Model B+ and 3 Model B</b> share the 85 &times; 56 mm outline and the '
+        '58 &times; 49 mm hole pattern. So do the Libre Computer boards listed below. The USB and Ethernet end faces '
+        'east.',
+        [brd('Raspberry Pi 5', 'SC1111 (4 GB)', '85 x 56 mm PCB', 'Raspberry Pi 5 mechanical drawing',
+             PI_DRAW + 'rpi5/raspberry-pi-5-mechanical-drawing.pdf', 'SC1111'),
+         brd('Raspberry Pi 4 Model B', 'SC0193 (4 GB)', '85 x 56 mm PCB', 'Raspberry Pi 4 Model B mechanical drawing',
+             PI_DRAW + 'rpi4/raspberry-pi-4-mechanical-drawing.pdf', 'SC0193', cad='holes'),
+         brd('Raspberry Pi 3 Model B+', 'SC0073', '85 x 56 mm PCB', 'Raspberry Pi 3 Model B+ mechanical drawing',
+             PI_DRAW + 'rpi3/raspberry-pi-3-b-plus-mechanical-drawing.pdf', 'SC0073', cad='holes'),
+         brd('Raspberry Pi 3 Model B', 'SC0022', '85 x 56 mm PCB', 'Raspberry Pi 3 Model B mechanical drawing',
+             PI_DRAW + 'rpi3/raspberry-pi-3-b-mechanical-drawing.pdf', 'SC0022', cad='holes'),
+         brd('Libre Computer Le Potato', 'AML-S905X-CC', '84 x 56 mm PCB', 'Libre Computer STEP model: Pi B hole pattern',
+             'https://libre.computer/products/aml-s905x-cc/', 'AML-S905X-CC', cad='holes'),
+         brd('Libre Computer Sweet Potato', 'AML-S905X-CC-V2', '85 x 56 mm PCB',
+             'Libre Computer STEP model: Pi B hole pattern', 'https://libre.computer/products/aml-s905x-cc-v2/',
+             'AML-S905X-CC-V2', cad='holes'),
+         brd('Libre Computer Tritium', 'ALL-H3-CC', '84 x 56 mm PCB', 'Libre Computer STEP model: Pi B hole pattern',
+             'https://libre.computer/products/all-h3-cc/', 'ALL-H3-CC', cad='holes'),
+         brd('Libre Computer Renegade', 'ROC-RK3328-CC', '85 x 56 mm PCB',
+             'Libre Computer: Raspberry Pi 3 B+ form factor', 'https://libre.computer/products/roc-rk3328-cc/',
+             'ROC-RK3328-CC', cad='form'),
+         brd('Libre Computer Alta', 'AML-A311D-CC', '85 x 56 mm PCB', 'Libre Computer: Raspberry Pi 3 B+ form factor',
+             'https://libre.computer/products/aml-a311d-cc/', 'AML-A311D-CC', cad='form'),
+         brd('Libre Computer Solitude', 'AML-S905D3-CC', '85 x 56 mm PCB',
+             'Libre Computer: Raspberry Pi 3 B+ form factor', 'https://libre.computer/products/aml-s905d3-cc/',
+             'AML-S905D3-CC', cad='form')],
+        'standoff',
+        ['3 &times; 2 cells: the USB and Ethernet overhang makes the board 88 mm long, more than the 76 mm between two '
+         'sockets on a 2-cell tile.',
+         'The reference model is a Raspberry Pi 5. Its connector envelopes are approximate; the tile uses only the '
+         'outline and the holes.']),
+    'raspberry_pi_3a_plus': family(
+        'Raspberry Pi 3 Model A+', 'Pi 3 A+', 'A 2 x 2 tile for the Raspberry Pi 3 Model A+',
+        'The <b>Raspberry Pi 3 Model A+</b> is 65 &times; 56 mm on the Model B hole pattern. Its USB-A socket faces '
+        'east.',
+        [brd('Raspberry Pi 3 Model A+', 'SC0130', '65 x 56 mm PCB', 'Raspberry Pi 3 Model A+ mechanical drawing',
+             PI_DRAW + 'rpi3/raspberry-pi-3-a-plus-mechanical-drawing.pdf', 'SC0130')],
+        'standoff'),
+    'raspberry_pi_zero': family(
+        'Raspberry Pi Zero / Zero W / Zero 2 W', 'Pi Zero', 'A tile for the 65 x 30 mm Raspberry Pi Zero boards',
+        'The <b>Raspberry Pi Zero 2 W, Zero W and Zero</b> share the 65 &times; 30 mm outline and its four holes.',
+        [brd('Raspberry Pi Zero 2 W', 'SC0510', '65 x 30 mm PCB', 'Raspberry Pi Zero 2 W mechanical drawing',
+             PI_DRAW + 'rpizero2/raspberry-pi-zero-2-w-mechanical-drawing.pdf', 'SC0510'),
+         brd('Raspberry Pi Zero W', 'SC0020', '65 x 30 mm PCB', 'Raspberry Pi Zero form factor (same outline and holes)',
+             'https://www.raspberrypi.com/products/raspberry-pi-zero-w/', 'SC0020', cad='holes'),
+         brd('Raspberry Pi Zero', 'SC0019', '65 x 30 mm PCB', 'Raspberry Pi Zero form factor (same outline and holes)',
+             'https://www.raspberrypi.com/products/raspberry-pi-zero/', 'SC0019', cad='holes')],
+        'standoff',
+        ['2 &times; 2 cells: a 30 mm board with its connectors is wider than the 30.7 mm between the north and south '
+         'sockets of a 1-cell-deep tile.']),
+    'raspberry_pi_pico': family(
+        'Raspberry Pi Pico / Pico 2', 'Pico', 'A header cradle for the Raspberry Pi Pico family',
+        'The <b>Pico, Pico W, Pico 2 and Pico 2 W</b> stand pins down on their headers, with a Dupont housing on every '
+        'pin. Use the H and WH versions, or solder the headers pins down.',
+        [brd('Raspberry Pi Pico 2 W', 'SC1633', '51 x 21 mm PCB, two 20-pin rows', 'Raspberry Pi Pico 2 W datasheet',
+             PI_DRAW + 'picow/pico-2-w-datasheet.pdf', 'SC1633', cad='rows'),
+         brd('Raspberry Pi Pico 2', 'SC1631', '51 x 21 mm PCB, two 20-pin rows', 'Raspberry Pi Pico 2 datasheet',
+             PI_DRAW + 'pico/pico-2-datasheet.pdf', 'SC1631', cad='rows'),
+         brd('Raspberry Pi Pico W', 'SC0918', '51 x 21 mm PCB, two 20-pin rows', 'Raspberry Pi Pico W datasheet',
+             PI_DRAW + 'picow/pico-w-datasheet.pdf', 'SC0918', cad='rows'),
+         brd('Raspberry Pi Pico', 'SC0915', '51 x 21 mm PCB, two 20-pin rows',
+             'Raspberry Pi Pico datasheet, mechanical drawing', PI_DRAW + 'pico/pico-datasheet.pdf', 'SC0915')],
+        'cradle'),
+    'arduino_mega': family(
+        'Arduino Mega 2560 / Due / GIGA', 'Arduino Mega', 'A 3 x 2 tile for the Arduino Mega footprint',
+        'The <b>Mega 2560 Rev3, Due and GIGA R1 WiFi</b> share the 101.6 &times; 53.34 mm outline. Six columns carry '
+        'them, relieved around the USB and DC-jack tails as on the UNO tile.',
+        [brd('Arduino Mega 2560 Rev3', 'A000067', '101.6 x 53.34 mm PCB', 'Arduino A000067 CAD files',
+             ARD + 'mega-2560/', 'A000067'),
+         brd('Arduino Due', 'A000062', '101.6 x 53.34 mm PCB', 'Arduino Due CAD files: holes match within 0.03 mm',
+             ARD + 'due/', 'A000062', cad='holes'),
+         brd('Arduino GIGA R1 WiFi', 'ABX00063', '101.6 x 53.34 mm PCB', 'Arduino Mega form factor',
+             ARD + 'giga-r1-wifi/', 'ABX00063', cad='form')],
+        'standoff',
+        ['The six columns are relieved 0.3 mm around the USB-B and DC-jack tails, which sit where they do on the '
+         'UNO.']),
+    'arduino_nano': family(
+        'Arduino Nano family', 'Arduino Nano', 'A header cradle for every Arduino Nano',
+        'Every <b>Arduino Nano</b> has two 15-pin rows 15.24 mm apart. The cradle takes them pins down, with a Dupont '
+        'housing on every pin.',
+        [brd('Arduino Nano', 'A000005', '43.18 x 17.78 mm PCB', 'Arduino A000005 CAD files', ARD + 'nano/', 'A000005'),
+         brd('Arduino Nano 33 IoT', 'ABX00027', '44 x 17.78 mm PCB', 'Arduino ABX00027 CAD files: same pin rows',
+             ARD + 'nano-33-iot/', 'ABX00027', cad='rows'),
+         brd('Arduino Nano Every', 'ABX00028', 'Nano form factor', 'Arduino Nano form factor', ARD + 'nano-every/',
+             'ABX00028', cad='form'),
+         brd('Arduino Nano 33 BLE Rev2', 'ABX00071', 'Nano form factor', 'Arduino Nano form factor',
+             ARD + 'nano-33-ble-rev2/', 'ABX00071', cad='form'),
+         brd('Arduino Nano 33 BLE Sense Rev2', 'ABX00069', 'Nano form factor', 'Arduino Nano form factor',
+             ARD + 'nano-33-ble-sense-rev2/', 'ABX00069', cad='form'),
+         brd('Arduino Nano RP2040 Connect', 'ABX00052', 'Nano form factor', 'Arduino Nano form factor',
+             ARD + 'nano-rp2040-connect/', 'ABX00052', cad='form'),
+         brd('Arduino Nano ESP32', 'ABX00083', 'Nano form factor', 'Arduino Nano form factor', ARD + 'nano-esp32/',
+             'ABX00083', cad='form'),
+         brd('Arduino Nano Matter', 'ABX00112', 'Nano form factor', 'Arduino Nano form factor', ARD + 'nano-matter/',
+             'ABX00112', cad='form'),
+         brd('Arduino Nano R4', 'ABX00142', 'Nano form factor', 'Arduino Nano form factor', ARD + 'nano-r4/',
+             'ABX00142', cad='form')],
+        'cradle',
+        ['The end posts are spaced for the longest Nano PCB (44 mm), so the 43.18 mm Nano has 0.8 mm of end play.']),
+    'arduino_micro': family(
+        'Arduino Micro', 'Arduino Micro', 'A header cradle for the Arduino Micro',
+        'The <b>Arduino Micro</b> stands pins down on its two 17-pin headers, with a Dupont housing on every pin.',
+        [brd('Arduino Micro', 'A000053', '48.26 x 17.78 mm PCB', 'Arduino A000053 CAD files', ARD + 'micro/',
+             'A000053')],
+        'cradle'),
+    'arduino_mkr': family(
+        'Arduino MKR WiFi 1010 / MKR Zero', 'Arduino MKR', 'A header cradle for the 61.5 mm Arduino MKR boards',
+        'The <b>MKR WiFi 1010 and MKR Zero</b> stand pins down on their two 14-pin headers, 20.32 mm apart.',
+        [brd('Arduino MKR WiFi 1010', 'ABX00023', '61.5 x 25 mm PCB', 'Arduino ABX00023 CAD files', ARD + 'mkr-wifi-1010/',
+             'ABX00023'),
+         brd('Arduino MKR Zero', 'ABX00012', '61.5 x 25 mm PCB', 'Arduino ABX00012 CAD files: same outline and rows',
+             ARD + 'mkr-zero/', 'ABX00012', cad='rows')],
+        'cradle',
+        ['The MKR WAN 1310 and MKR NB 1500 share the pin rows but are 67.7 mm long, so they do not fit between the '
+         'posts.']),
+    'beaglebone_black': family(
+        'BeagleBone Black', 'BeagleBone', 'A 3 x 2 tile for the BeagleBone Black',
+        'The <b>BeagleBone Black</b> sits on four columns. Its P8 and P9 expansion headers stay open on top.',
+        [brd('BeagleBone Black', 'BBONE-BLACK-4G', '86.36 x 54.61 mm PCB',
+             'BeagleBone Black System Reference Manual, board dimensions',
+             'https://docs.beagleboard.org/boards/beaglebone/black/', 'BBONE-BLACK-4G')],
+        'standoff',
+        ['The manual gives the hole positions in inches; the 0.125 in (3.18 mm) hole diameter is the BeagleBone '
+         'convention. M2 screws fit with room to spare.']),
+    'lattepanda_3_delta': family(
+        'LattePanda 3 Delta', 'LattePanda', 'A 4 x 3 tile for the LattePanda 3 Delta',
+        'The <b>LattePanda 3 Delta</b> sits on four 10 mm columns, clear of the M.2 slot underneath. Measure your '
+        'board before printing: see the hole note below.',
+        [brd('LattePanda 3 Delta 864', 'DFR0981', '125 x 78 mm PCB',
+             'LattePanda specification and footprint library: holes on 118 x 71 mm',
+             'https://docs.lattepanda.com/content/3rd_delta_edition/specification/', 'DFR0981', cad='form')],
+        'standoff',
+        ['The footprint library gives the hole spacing (118 &times; 71 mm), not the edge offset. The tile centres the '
+         'pattern on the 125 &times; 78 mm outline, 3.5 mm from each edge. <b>Check your board with callipers before '
+         'printing.</b>',
+         'The columns are 10 mm tall, for the M.2 slot and the parts on the underside.',
+         '4 &times; 3 cells, 179.6 mm long: the largest tile that fits a 180 mm bed.']),
+    'esp32_s3_devkitc_1': family(
+        'ESP32-S3-DevKitC-1 / S2-DevKitC-1', 'ESP32-S3 DevKitC', 'A header cradle for the 62.9 mm ESP32 DevKitC boards',
+        'The <b>ESP32-S3-DevKitC-1, ESP32-S3-DevKitM-1 and ESP32-S2-DevKitC-1</b> have two 22-pin rows 22.86 mm '
+        'apart on the same outline.',
+        [brd('Espressif ESP32-S3-DevKitC-1', 'ESP32-S3-DEVKITC-1-N8R8', '62.87 x 25.4 mm PCB, two 22-pin rows',
+             'Espressif DXF (v1.1)', ESP_GUIDE + 'esp32s3/esp32-s3-devkitc-1/user_guide_v1.1.html',
+             'ESP32-S3-DEVKITC-1-N8R8', cad='rows'),
+         brd('Espressif ESP32-S3-DevKitM-1', 'ESP32-S3-DEVKITM-1-N8', '62.87 x 25.4 mm PCB, two 22-pin rows',
+             'Espressif DXF: rows within 0.01 mm', ESP_GUIDE + 'esp32s3/esp32-s3-devkitm-1/user_guide.html',
+             'ESP32-S3-DEVKITM-1-N8', cad='rows'),
+         brd('Espressif ESP32-S2-DevKitC-1', 'ESP32-S2-DEVKITC-1-N8R2', '62.87 x 25.4 mm PCB, two 22-pin rows',
+             'Espressif DXF', ESP_GUIDE + 'esp32s2/esp32-s2-devkitc-1/user_guide.html', 'ESP32-S2-DEVKITC-1-N8R2',
+             cad='rows')],
+        'cradle',
+        ['The S3 DXF outline measures 62.865 mm; its dimension text reads 62.74 mm. The posts follow the outline.']),
+    'esp32_c6_devkitc_1': family(
+        'ESP32-C6-DevKitC-1 / C61', 'ESP32-C6 DevKitC', 'A header cradle for the ESP32-C6-DevKitC-1 and C61',
+        'The <b>ESP32-C6-DevKitC-1 and ESP32-C61-DevKitC-1</b> have two 16-pin rows on a 51.8 mm PCB. The module '
+        'antenna overhangs the far end.',
+        [brd('Espressif ESP32-C6-DevKitC-1', 'ESP32-C6-DEVKITC-1-N8', '51.8 x 25.4 mm PCB, two 16-pin rows',
+             'Espressif DXF', ESP_GUIDE + 'esp32c6/esp32-c6-devkitc-1/user_guide.html', 'ESP32-C6-DEVKITC-1-N8',
+             cad='rows'),
+         brd('Espressif ESP32-C61-DevKitC-1', 'ESP32-C61-DEVKITC-1-N8R2', '51.8 x 25.4 mm PCB, two 16-pin rows',
+             'Espressif DXF', ESP_GUIDE + 'esp32c61/esp32-c61-devkitc-1/user_guide.html', 'ESP32-C61-DEVKITC-1-N8R2',
+             cad='rows')],
+        'cradle'),
+    'esp32_c6_devkitm_1': family(
+        'ESP32-C6-DevKitM-1 / H2', 'ESP32-C6 DevKitM', 'A header cradle for the ESP32-C6-DevKitM-1 and H2',
+        'The <b>ESP32-C6-DevKitM-1 and ESP32-H2-DevKitM-1</b> have two 15-pin rows on a 48.26 mm PCB.',
+        [brd('Espressif ESP32-C6-DevKitM-1', 'ESP32-C6-DEVKITM-1-N4', '48.26 x 25.4 mm PCB, two 15-pin rows',
+             'Espressif DXF', ESP_GUIDE + 'esp32c6/esp32-c6-devkitm-1/user_guide.html', 'ESP32-C6-DEVKITM-1-N4',
+             cad='rows'),
+         brd('Espressif ESP32-H2-DevKitM-1', 'ESP32-H2-DEVKITM-1-N4', '48.26 x 25.4 mm PCB, two 15-pin rows',
+             'Espressif DXF', ESP_GUIDE + 'esp32h2/esp32-h2-devkitm-1/user_guide.html', 'ESP32-H2-DEVKITM-1-N4',
+             cad='rows')],
+        'cradle'),
+    'esp32_c5_devkitc_1': family(
+        'ESP32-C5-DevKitC-1', 'ESP32-C5 DevKitC', 'A header cradle for the ESP32-C5-DevKitC-1',
+        'The <b>ESP32-C5-DevKitC-1</b> has two 16-pin rows on a 53.6 mm PCB.',
+        [brd('Espressif ESP32-C5-DevKitC-1', 'ESP32-C5-DEVKITC-1-N8R8', '53.6 x 25.4 mm PCB, two 16-pin rows',
+             'Espressif DXF', ESP_GUIDE + 'esp32c5/esp32-c5-devkitc-1/user_guide.html', 'ESP32-C5-DEVKITC-1-N8R8',
+             cad='rows')],
+        'cradle'),
+    'esp32_c3_devkitm_1': family(
+        'ESP32-C3-DevKitM-1', 'ESP32-C3 DevKitM', 'A header cradle for the ESP32-C3-DevKitM-1',
+        'The <b>ESP32-C3-DevKitM-1</b> has two 15-pin rows on a 38.9 mm PCB. Its antenna overhangs the far end.',
+        [brd('Espressif ESP32-C3-DevKitM-1', 'ESP32-C3-DEVKITM-1', '38.91 x 25.4 mm PCB, two 15-pin rows',
+             'Espressif DXF', ESP_GUIDE + 'esp32c3/esp32-c3-devkitm-1/user_guide.html', 'ESP32-C3-DEVKITM-1',
+             cad='rows')],
+        'cradle'),
+    'esp32_devkitm_1': family(
+        'ESP32-DevKitM-1', 'ESP32 DevKitM', 'A header cradle for the ESP32-DevKitM-1',
+        'The <b>ESP32-DevKitM-1</b> has two 17-pin rows on a 43.8 mm PCB.',
+        [brd('Espressif ESP32-DevKitM-1', 'ESP32-DEVKITM-1', '43.82 x 25.4 mm PCB, two 17-pin rows', 'Espressif DXF',
+             ESP_GUIDE + 'esp32/esp32-devkitm-1/user_guide.html', 'ESP32-DEVKITM-1', cad='rows')],
+        'cradle'),
+    'adafruit_feather': family(
+        'Adafruit Feather ESP32', 'Feather', 'A header cradle for the Adafruit Feather ESP32 boards',
+        'Every <b>Feather</b> has the same 50.8 &times; 22.86 mm outline with a 16-pin and a 12-pin row. The cradle '
+        'uses only those, so it takes every ESP32 Feather below.',
+        [brd('Adafruit ESP32-S3 Feather (8 MB flash)', '5323', '50.8 x 22.86 mm PCB, 16 + 12 pins',
+             'Adafruit Eagle files', 'https://www.adafruit.com/product/5323', 'Adafruit 5323', cad='rows'),
+         brd('Adafruit ESP32-S3 Feather (4 MB flash, 2 MB PSRAM)', '5477', '50.8 x 22.86 mm PCB, 16 + 12 pins',
+             'Feather specification', 'https://www.adafruit.com/product/5477', 'Adafruit 5477', cad='form'),
+         brd('Adafruit ESP32 Feather V2', '5400', '50.8 x 22.86 mm PCB, 16 + 12 pins', 'Feather specification',
+             'https://www.adafruit.com/product/5400', 'Adafruit 5400', cad='form'),
+         brd('Adafruit ESP32-S2 Feather', '5000', '50.8 x 22.86 mm PCB, 16 + 12 pins', 'Feather specification',
+             'https://www.adafruit.com/product/5000', 'Adafruit 5000', cad='form'),
+         brd('Adafruit ESP32-S2 TFT Feather', '5300', '50.8 x 22.86 mm PCB, 16 + 12 pins', 'Feather specification',
+             'https://www.adafruit.com/product/5300', 'Adafruit 5300', cad='form'),
+         brd('Adafruit ESP32-S3 TFT Feather', '5483', '50.8 x 22.86 mm PCB, 16 + 12 pins', 'Feather specification',
+             'https://www.adafruit.com/product/5483', 'Adafruit 5483', cad='form'),
+         brd('Adafruit ESP32-C6 Feather', '5933', '50.8 x 22.86 mm PCB, 16 + 12 pins', 'Feather specification',
+             'https://www.adafruit.com/product/5933', 'Adafruit 5933', cad='form'),
+         brd('Adafruit HUZZAH32 ESP32 Feather', '3405', '50.8 x 22.86 mm PCB, 16 + 12 pins', 'Feather specification',
+             'https://www.adafruit.com/product/3405', 'Adafruit 3405', cad='form')],
+        'cradle',
+        ['The Reverse TFT Feather is not listed: its parts face the pins, so they would face down into the cradle.']),
+    'adafruit_qt_py': family(
+        'Adafruit QT Py ESP32', 'QT Py', 'A 1 x 1 header cradle for the Adafruit QT Py ESP32 boards',
+        'The <b>QT Py ESP32-S3, ESP32-S2, ESP32 Pico and ESP32-C3</b> share a 20.7 &times; 17.78 mm outline with two '
+        '7-pin rows. This is the smallest tile: one cell.',
+        [brd('Adafruit QT Py ESP32-S3', '5426', '20.7 x 17.78 mm PCB, two 7-pin rows', 'Adafruit Eagle files',
+             'https://www.adafruit.com/product/5426', 'Adafruit 5426', cad='rows'),
+         brd('Adafruit QT Py ESP32-S2', '5325', '20.7 x 17.78 mm PCB, two 7-pin rows', 'Adafruit Eagle files',
+             'https://www.adafruit.com/product/5325', 'Adafruit 5325', cad='rows'),
+         brd('Adafruit QT Py ESP32 Pico', '5395', '20.7 x 17.78 mm PCB, two 7-pin rows', 'Adafruit Eagle files',
+             'https://www.adafruit.com/product/5395', 'Adafruit 5395', cad='rows'),
+         brd('Adafruit QT Py ESP32-C3', '5405', '20.7 x 17.78 mm PCB, two 7-pin rows', 'Adafruit Eagle files',
+             'https://www.adafruit.com/product/5405', 'Adafruit 5405', cad='rows')],
+        'cradle',
+        ['The QT Py has castellated pads: solder pin headers pins down.']),
+})
+
+# Navigation tree: (slug, title, children). build_site.py puts the categories and their modules under 'catalogue'.
 NAV = [
     ('index', 'Home', []),
     ('spec', 'Specification', [('interface', 'Script interface', [])]),
-    ('catalogue', 'Module catalogue', []),
     ('printing', 'Printing and assembly', []),
+    ('catalogue', 'Module catalogue', []),
     ('contributing', 'Contributing', [('checks', 'Release checks', [])]),
 ]

@@ -114,18 +114,56 @@ drawings are on the site's
 - Fusion appearances belong to one document. Look them up per design and
   do not cache them across documents.
 
+### Board tiles (shared styles)
+
+Most board modules are generated from two shared builders in `bench.py`.
+Each module script holds only its `BOARD` data (board frame: origin at the
+PCB's lower-left corner seen from above, +X along the long edge, Z=0 on the
+PCB top) and its `PLACE = (x, y, rot)` on the tile.
+
+| Builder | Contract |
+|---|---|
+| `standoff_tile(...)` | Ø4 mm columns (`BOARD_COL_OD`) under every mounting hole, `BOARD_STANDOFF` = 6 mm high, M2 heat-set inserts pressed in from below. The module's `SCREW` length is checked so the tip stays inside the column. Optional `tails` cut reliefs for through-hole pins under the board. |
+| `cradle_tile(...)` | For boards with two pins-down header rows. The PCB underside sits `CRADLE_GALLERY` = 28 mm above the tile top, so a female Dupont housing fits on every pin. Two rails touch the PCB underside beside the header strips, with `CRADLE_STRIP_CLR` = 0.15 mm each side. Rails sit on a hollow spine (`CRADLE_SPINE_WALL` = 2 mm). End-stop posts (`CRADLE_POST`, 0.3 mm clear of the PCB ends) stop sliding. No screws: the board lifts off. |
+| `check_key_band(...)` | Every raised feature stays at least 7.15 mm (socket reach plus `NOTCH_END`) inside each grid edge, so keys drop in from above. |
+| `build_board_ref(...)` | Non-printed reference board (PCB, holes, part envelopes, headers and optional Dupont housings) for the fit checks and renders. |
+
+`mechanical/tools/occ_export/occ_export.py <module ids>` builds a module
+with CadQuery/OpenCascade instead of Fusion. It runs the same script
+through stand-ins for the `benchlib` calls, writes the STL/STP, and places
+the reference board. It reports any overlap between the board and the
+printed parts (`ref_check` in `export_report.txt`). A Fusion re-export with
+`export_all` replaces its files with identical geometry.
+
 ### Catalog
 
-| Module | Cells | Parts |
-|---|---|---|
-| `esp32_devkitc_32e` | 1×2 | tile, cover |
-| `sparkfun_prt12615_breadboard` | 4×2 | tile |
-| `adafruit_938_oled` | 1×2 | tile, cover |
-| `nucleo_h723zg` | 2×4 | tile, cover |
-| `arduino_uno_r3` | 2×2 | tile |
-| `elegoo_30row_breadboard` | 3×2 | tile ([research](research/elegoo-400-breadboard.md)) |
-| `usb_logic_analyzer_8ch` | 2×1 | tile |
-| `dovetail_key` | — | key |
+Modules are grouped into categories (`CATEGORIES` in
+`docs/site/tools/site_data.py`). A category can also list a module again
+under another board family's name (an alias) without a second page.
+
+| Category | Module | Cells | Parts |
+|---|---|---|---|
+| Joint | `dovetail_key` | — | key |
+| Raspberry Pi | `raspberry_pi_b` (Pi 5, 4B, 3B+, 3B; also Libre Computer boards) | 3×2 | tile |
+| Raspberry Pi | `raspberry_pi_3a_plus` | 2×2 | tile |
+| Raspberry Pi | `raspberry_pi_zero` (Zero, Zero W, Zero 2 W) | 2×2 | tile |
+| Raspberry Pi | `raspberry_pi_pico` (Pico, Pico W, Pico 2, Pico 2 W) | 2×1 | cradle tile |
+| Arduino | `arduino_uno_r3` (UNO R3/R4 footprint; also Adafruit Metro ESP32-S3/S2) | 2×2 | tile |
+| Arduino | `arduino_mega` | 3×2 | tile |
+| Arduino | `arduino_nano` | 2×1 | cradle tile |
+| Arduino | `arduino_micro` | 2×1 | cradle tile |
+| Arduino | `arduino_mkr` | 2×1 | cradle tile |
+| ESP32 | `esp32_devkitc_32e` | 1×2 | tile, cover |
+| ESP32 | `esp32_s3_devkitc_1`, `esp32_c6_devkitc_1`, `esp32_c6_devkitm_1`, `esp32_c5_devkitc_1`, `esp32_c3_devkitm_1`, `esp32_devkitm_1` | 2×1 | cradle tile |
+| ESP32 | `adafruit_feather` | 2×1 | cradle tile |
+| ESP32 | `adafruit_qt_py` | 1×1 | cradle tile |
+| Other SBC | `beaglebone_black` | 3×2 | tile |
+| Other SBC | `lattepanda_3_delta` | 4×3 | tile |
+| Other microcontrollers | `nucleo_h723zg` | 2×4 | tile, cover |
+| UI and displays | `adafruit_938_oled` | 1×2 | tile, cover |
+| Prototyping | `sparkfun_prt12615_breadboard` | 4×2 | tile |
+| Prototyping | `elegoo_30row_breadboard` | 3×2 | tile ([research](research/elegoo-400-breadboard.md)) |
+| Test equipment | `usb_logic_analyzer_8ch` | 2×1 | tile |
 
 ## Testing decisions
 

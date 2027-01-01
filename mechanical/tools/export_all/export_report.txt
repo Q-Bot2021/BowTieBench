@@ -19,6 +19,114 @@
   "ok": true
  },
  {
+  "module": "adafruit_feather",
+  "label_issues": [],
+  "exporter": "OpenCascade (mechanical/tools/occ_export); Fusion re-export with tools/export_all pending",
+  "tile": {
+   "solid_bodies": 1,
+   "volume_cm3": 34.62,
+   ".stl": 455884,
+   ".stp": 498663,
+   "ok": true
+  },
+  "ok": true,
+  "ref_check": {
+   "overlap_mm3": 0.0,
+   "min_gap_mm": 0.0,
+   "ok": true
+  }
+ },
+ {
+  "module": "adafruit_qt_py",
+  "label_issues": [],
+  "exporter": "OpenCascade (mechanical/tools/occ_export); Fusion re-export with tools/export_all pending",
+  "tile": {
+   "solid_bodies": 1,
+   "volume_cm3": 16.88,
+   ".stl": 391884,
+   ".stp": 429941,
+   "ok": true
+  },
+  "ok": true,
+  "ref_check": {
+   "overlap_mm3": 0.0,
+   "min_gap_mm": 0.0,
+   "ok": true
+  }
+ },
+ {
+  "module": "arduino_mega",
+  "label_issues": [],
+  "exporter": "OpenCascade (mechanical/tools/occ_export); Fusion re-export with tools/export_all pending",
+  "tile": {
+   "solid_bodies": 1,
+   "volume_cm3": 79.75,
+   ".stl": 901884,
+   ".stp": 477528,
+   "ok": true
+  },
+  "ok": true,
+  "ref_check": {
+   "overlap_mm3": 0.0,
+   "min_gap_mm": 0.0,
+   "ok": true
+  }
+ },
+ {
+  "module": "arduino_micro",
+  "label_issues": [],
+  "exporter": "OpenCascade (mechanical/tools/occ_export); Fusion re-export with tools/export_all pending",
+  "tile": {
+   "solid_bodies": 1,
+   "volume_cm3": 33.4,
+   ".stl": 455884,
+   ".stp": 498996,
+   "ok": true
+  },
+  "ok": true,
+  "ref_check": {
+   "overlap_mm3": 0.0,
+   "min_gap_mm": 0.0,
+   "ok": true
+  }
+ },
+ {
+  "module": "arduino_mkr",
+  "label_issues": [],
+  "exporter": "OpenCascade (mechanical/tools/occ_export); Fusion re-export with tools/export_all pending",
+  "tile": {
+   "solid_bodies": 1,
+   "volume_cm3": 34.18,
+   ".stl": 455884,
+   ".stp": 499189,
+   "ok": true
+  },
+  "ok": true,
+  "ref_check": {
+   "overlap_mm3": 0.0,
+   "min_gap_mm": 0.0,
+   "ok": true
+  }
+ },
+ {
+  "module": "arduino_nano",
+  "label_issues": [],
+  "exporter": "OpenCascade (mechanical/tools/occ_export); Fusion re-export with tools/export_all pending",
+  "tile": {
+   "solid_bodies": 1,
+   "volume_cm3": 32.73,
+   ".stl": 455884,
+   ".stp": 498905,
+   "ok": true
+  },
+  "ok": true,
+  "ref_check": {
+   "overlap_mm3": 0.0,
+   "min_gap_mm": 0.0,
+   "ok": true
+  }
+ },
+ {
   "module": "arduino_uno_r3",
   "label_issues": [],
   "tile": {
@@ -29,6 +137,24 @@
    "ok": true
   },
   "ok": true
+ },
+ {
+  "module": "beaglebone_black",
+  "label_issues": [],
+  "exporter": "OpenCascade (mechanical/tools/occ_export); Fusion re-export with tools/export_all pending",
+  "tile": {
+   "solid_bodies": 1,
+   "volume_cm3": 79.75,
+   ".stl": 750284,
+   ".stp": 448500,
+   "ok": true
+  },
+  "ok": true,
+  "ref_check": {
+   "overlap_mm3": 0.0,
+   "min_gap_mm": 0.0,
+   "ok": true
+  }
  },
  {
   "module": "dovetail_key",
@@ -56,6 +182,78 @@
   "ok": true
  },
  {
+  "module": "esp32_c3_devkitm_1",
+  "label_issues": [],
+  "exporter": "OpenCascade (mechanical/tools/occ_export); Fusion re-export with tools/export_all pending",
+  "tile": {
+   "solid_bodies": 1,
+   "volume_cm3": 35.11,
+   ".stl": 455884,
+   ".stp": 499158,
+   "ok": true
+  },
+  "ok": true,
+  "ref_check": {
+   "overlap_mm3": 0.0,
+   "min_gap_mm": 0.0,
+   "ok": true
+  }
+ },
+ {
+  "module": "esp32_c5_devkitc_1",
+  "label_issues": [],
+  "exporter": "OpenCascade (mechanical/tools/occ_export); Fusion re-export with tools/export_all pending",
+  "tile": {
+   "solid_bodies": 1,
+   "volume_cm3": 35.5,
+   ".stl": 455884,
+   ".stp": 499265,
+   "ok": true
+  },
+  "ok": true,
+  "ref_check": {
+   "overlap_mm3": 0.0,
+   "min_gap_mm": 0.0,
+   "ok": true
+  }
+ },
+ {
+  "module": "esp32_c6_devkitc_1",
+  "label_issues": [],
+  "exporter": "OpenCascade (mechanical/tools/occ_export); Fusion re-export with tools/export_all pending",
+  "tile": {
+   "solid_bodies": 1,
+   "volume_cm3": 35.5,
+   ".stl": 455884,
+   ".stp": 499307,
+   "ok": true
+  },
+  "ok": true,
+  "ref_check": {
+   "overlap_mm3": 0.0,
+   "min_gap_mm": 0.0,
+   "ok": true
+  }
+ },
+ {
+  "module": "esp32_c6_devkitm_1",
+  "label_issues": [],
+  "exporter": "OpenCascade (mechanical/tools/occ_export); Fusion re-export with tools/export_all pending",
+  "tile": {
+   "solid_bodies": 1,
+   "volume_cm3": 35.11,
+   ".stl": 455884,
+   ".stp": 499383,
+   "ok": true
+  },
+  "ok": true,
+  "ref_check": {
+   "overlap_mm3": 0.0,
+   "min_gap_mm": 0.0,
+   "ok": true
+  }
+ },
+ {
   "module": "esp32_devkitc_32e",
   "label_issues": [],
   "tile": {
@@ -75,6 +273,60 @@
   "ok": true
  },
  {
+  "module": "esp32_devkitm_1",
+  "label_issues": [],
+  "exporter": "OpenCascade (mechanical/tools/occ_export); Fusion re-export with tools/export_all pending",
+  "tile": {
+   "solid_bodies": 1,
+   "volume_cm3": 35.9,
+   ".stl": 455884,
+   ".stp": 499157,
+   "ok": true
+  },
+  "ok": true,
+  "ref_check": {
+   "overlap_mm3": 0.0,
+   "min_gap_mm": 0.0,
+   "ok": true
+  }
+ },
+ {
+  "module": "esp32_s3_devkitc_1",
+  "label_issues": [],
+  "exporter": "OpenCascade (mechanical/tools/occ_export); Fusion re-export with tools/export_all pending",
+  "tile": {
+   "solid_bodies": 1,
+   "volume_cm3": 37.85,
+   ".stl": 455884,
+   ".stp": 499359,
+   "ok": true
+  },
+  "ok": true,
+  "ref_check": {
+   "overlap_mm3": 0.0,
+   "min_gap_mm": 0.0,
+   "ok": true
+  }
+ },
+ {
+  "module": "lattepanda_3_delta",
+  "label_issues": [],
+  "exporter": "OpenCascade (mechanical/tools/occ_export); Fusion re-export with tools/export_all pending",
+  "tile": {
+   "solid_bodies": 1,
+   "volume_cm3": 162.96,
+   ".stl": 878284,
+   ".stp": 590068,
+   "ok": true
+  },
+  "ok": true,
+  "ref_check": {
+   "overlap_mm3": 0.0,
+   "min_gap_mm": 0.0,
+   "ok": true
+  }
+ },
+ {
   "module": "nucleo_h723zg",
   "label_issues": [],
   "tile": {
@@ -92,6 +344,78 @@
    "ok": true
   },
   "ok": true
+ },
+ {
+  "module": "raspberry_pi_3a_plus",
+  "label_issues": [],
+  "exporter": "OpenCascade (mechanical/tools/occ_export); Fusion re-export with tools/export_all pending",
+  "tile": {
+   "solid_bodies": 1,
+   "volume_cm3": 52.39,
+   ".stl": 686284,
+   ".stp": 378741,
+   "ok": true
+  },
+  "ok": true,
+  "ref_check": {
+   "overlap_mm3": 0.0,
+   "min_gap_mm": 0.0,
+   "ok": true
+  }
+ },
+ {
+  "module": "raspberry_pi_b",
+  "label_issues": [],
+  "exporter": "OpenCascade (mechanical/tools/occ_export); Fusion re-export with tools/export_all pending",
+  "tile": {
+   "solid_bodies": 1,
+   "volume_cm3": 79.75,
+   ".stl": 750284,
+   ".stp": 448114,
+   "ok": true
+  },
+  "ok": true,
+  "ref_check": {
+   "overlap_mm3": 0.0,
+   "min_gap_mm": 0.0,
+   "ok": true
+  }
+ },
+ {
+  "module": "raspberry_pi_pico",
+  "label_issues": [],
+  "exporter": "OpenCascade (mechanical/tools/occ_export); Fusion re-export with tools/export_all pending",
+  "tile": {
+   "solid_bodies": 1,
+   "volume_cm3": 35.35,
+   ".stl": 455884,
+   ".stp": 498443,
+   "ok": true
+  },
+  "ok": true,
+  "ref_check": {
+   "overlap_mm3": 0.0,
+   "min_gap_mm": 0.0,
+   "ok": true
+  }
+ },
+ {
+  "module": "raspberry_pi_zero",
+  "label_issues": [],
+  "exporter": "OpenCascade (mechanical/tools/occ_export); Fusion re-export with tools/export_all pending",
+  "tile": {
+   "solid_bodies": 1,
+   "volume_cm3": 52.39,
+   ".stl": 686284,
+   ".stp": 378698,
+   "ok": true
+  },
+  "ok": true,
+  "ref_check": {
+   "overlap_mm3": 0.0,
+   "min_gap_mm": 0.0,
+   "ok": true
+  }
  },
  {
   "module": "sparkfun_prt12615_breadboard",

@@ -120,22 +120,28 @@ DEFS = open(os.path.join(SITE_DIR, 'assets', 'kit-defs.svg.html'), encoding='utf
                '<path d="M0 0V4" style="stroke:var(--accent);stroke-width:1"/></pattern></defs>')
 
 
+def cat_members(members):
+    """(module id, nav title) for each member of a catalogue category, aliases included."""
+    return [(m, D.MODULES[m]['nav']) if isinstance(m, str) else (m[1], m[2]) for m in members]
+
+
 def nav_tree():
     tree = []
     for slug, title, kids in D.NAV:
         kids = list(kids)
         if slug == 'catalogue':
-            kids = [('module-' + m, D.MODULES[m]['nav'], []) for m in D.MODULE_ORDER]
+            kids = [(cs, ct, [('module-' + m, t, []) for m, t in cat_members(ms)]) for cs, ct, _, ms in D.CATEGORIES]
         tree.append((slug, title, kids))
     return tree
 
 
 def page_titles():
+    """slug -> (title, parents). A module listed twice (an alias) keeps its first, primary place."""
     out = {}
 
     def walk(nodes, parents):
         for slug, title, kids in nodes:
-            out[slug] = (title, parents)
+            out.setdefault(slug, (title, parents))
             walk(kids, parents + [(slug, title)])
     walk(nav_tree(), [])
     return out
@@ -243,9 +249,9 @@ def p_index(tray_keys, tray_printed):
             f'<p class="meta">reference tray, every board</p></div></div>')
     cards = ''.join(
         f'<a class="card" href="{s}.html"><p class="ve-label caps">{k}</p><h3>{t}</h3><p>{d}</p></a>' for s, k, t, d in [
-            ('catalogue', 'Find', 'Module catalogue', 'Pick a tile for your board and download its STL and STP.'),
             ('spec', 'Design', 'Specification', 'Grid, tile sizes, the bowtie joint and the cover mounts, dimensioned.'),
             ('printing', 'Build', 'Printing and assembly', 'Print settings, heat-set inserts, screws and key fitting.'),
+            ('catalogue', 'Find', 'Module catalogue', 'Pick a tile for your board and download its STL and STP.'),
             ('contributing', 'Extend', 'Contributing', 'Add a board: one script, one ticket, CAD checks, then a trial fit.')])
     steps = ('<ol class="steps"><li><b>Pick</b> a module for each board in the <a href="catalogue.html">catalogue</a>.</li>'
              '<li><b>Print</b> its tile (and cover), plus one <a href="module-dovetail_key.html">bowtie key</a> per shared '
@@ -270,12 +276,12 @@ def p_index(tray_keys, tray_printed):
 def p_spec(n_example_keys):
     join_svg, nk = DW.fig_example_join([('2 &#215; 2', None, 0, 0, 2, 2), ('1 &#215; 2', None, 2, 0, 1, 2),
                                         ('3 &#215; 2', None, 0, 2, 3, 2)])
-    sizes = [(1, 1), (1, 2), (2, 2), (3, 2), (4, 2), (2, 4)]
     users = {}
     for m in D.MODULE_ORDER:
         c = tuple(MODS[m]['cells'])
         if c[0]:
             users.setdefault(c, []).append(m)
+    sizes = sorted(set([(1, 1), (1, 2), (2, 2), (3, 2), (4, 2), (2, 4)]) | set(users), key=lambda s: (s[0] * s[1], s))
     cases = ''.join(
         f'<div class="case"><p class="ve-label caps">{nx} &times; {ny} cells</p><div class="frame">{DW.fig_tile_case(nx, ny)}</div>'
         f'<p class="meta">{f1(nx * G - 2 * GAP)} &times; {f1(ny * G - 2 * GAP)} mm printed &middot; '
@@ -385,6 +391,12 @@ def p_interface():
         ['<code>tile_sockets(comp, body, nx, ny)</code>', '', 'cut the sockets last, through anything above them'],
         ['<code>floor_bosses</code> / <code>cover_mounts</code>', '', 'M3 cover mounts'],
         ['<code>floor_insert_columns</code>', '', 'board columns with the insert pressed in from below'],
+        ['<code>standoff_tile(..., board, place, standoff, screw)</code>', f'M2, {f1(6.0)} mm standoff',
+         'open tile: a column under every mounting hole of a <code>BOARD</code> dict, checks the M2 screw length'],
+        ['<code>cradle_tile(..., board, place)</code>', '28 mm gallery',
+         'header cradle: rails and end posts for a pins-down board, a Dupont housing on every pin'],
+        ['<code>build_board_ref</code> / <code>check_key_band</code>', '',
+         'reference board model from a <code>BOARD</code> dict; keep boards out of the key drop paths'],
         ['<code>socket_notches(nx, ny)</code>', '', 'cover cut-outs that keep every socket open'],
         ['<code>cover_labels</code>', '', 'debossed markings'],
         ['<code>build_and_export(mod, out_dir, close)</code>', '', 'new design, one-solid check, STL + STP, report'],
@@ -409,7 +421,10 @@ def p_interface():
             + section('New module', 'Add a board in six steps', flow)
             + section('Validation', 'Checks before you commit',
                       '<ul class="rules"><li><code>tools/export_all</code>: every part reports <code>solid_bodies: 1</code> '
-                      'and <code>ok: True</code> in <code>export_report.txt</code>.</li><li><code>assembly/bench_tray</code>: '
+                      'and <code>ok: True</code> in <code>export_report.txt</code>.</li><li>Without Fusion, '
+                      '<code>tools/occ_export</code> replays the same build operations in OpenCascade, writes the STL '
+                      'and STP, and checks the reference board against the tile (0 mm&sup3; overlap).</li>'
+                      '<li><code>assembly/bench_tray</code>: '
                       '0 interferences and 0 blocked key paths.</li><li>A designed module that has not been trial-fitted '
                       'shows <b>Not recorded</b> on its page.</li></ul>')
             + sources(repo('docs/requirements.md', 'Module specification'), repo('mechanical/lib/bench.py'),
@@ -423,6 +438,18 @@ DIGIKEY_SEARCH = 'https://www.digikey.com/en/products/result?keywords='
 def digikey(keywords, text=None):
     """DigiKey keyword search. A DigiKey or manufacturer part number lands on that product."""
     return f'<a href="{DIGIKEY_SEARCH}{quote_plus(keywords)}">{text or E(keywords)}</a>'
+
+
+def exporter_note(m):
+    """Say when the files come from the OpenCascade exporter rather than Fusion."""
+    r = REPORT[m]
+    if not r.get('exporter'):
+        return ''
+    rc = r.get('ref_check')
+    check = (f' Its reference-board check found {rc["overlap_mm3"]:g} mm&sup3; of overlap.' if rc else '')
+    return ('<p class="note">These STL and STP files were exported by '
+            f'{repo("mechanical/tools/occ_export/occ_export.py", "the OpenCascade exporter")}, which replays the module '
+            f'script\'s own build operations; a Fusion re-export with <code>tools/export_all</code> is pending.{check}</p>')
 
 
 def makerworld(m):
@@ -478,11 +505,19 @@ def kit_summary(m):
     return ', '.join(f'{r["qty"]} &times; {r["item"].split(" (")[0].lower()} {r["size"]}' for r in rows) or 'none'
 
 
-def module_card(m):
-    nx, ny = MODS[m]['cells']
-    return (f'<a class="card mod" href="module-{m}.html"><span class="thumb"><img src="img/{m}_iso.webp" alt="" '
+def module_card(m, title=None):
+    shot = f'{m}_boards' if os.path.exists(os.path.join(SITE_DIR, 'img', f'{m}_boards.webp')) else f'{m}_iso'
+    return (f'<a class="card mod" href="module-{m}.html"><span class="thumb"><img src="img/{shot}.webp" alt="" '
             f'loading="lazy" width="1600" height="1100"></span><p class="ve-label caps">{D.MODULES[m]["kind"]} &middot; '
-            f'{cells_txt(m)}</p><h3>{E(D.MODULES[m]["nav"])}</h3><p>{E(D.MODULES[m]["short"])}</p></a>')
+            f'{cells_txt(m)}</p><h3>{E(title or D.MODULES[m]["nav"])}</h3><p>{E(D.MODULES[m]["short"])}</p></a>')
+
+
+def category_cards(members):
+    return f'<div class="cards mods">{"".join(module_card(m, t) for m, t in cat_members(members))}</div>'
+
+
+def n_boards():
+    return sum(len(D.MODULES[m]['boards']) for m in D.MODULE_ORDER)
 
 
 def current_fits(m):
@@ -537,6 +572,16 @@ def proof_summary():
             + '</div>')
 
 
+def cad_fit(m):
+    """CAD fit of a module's reference board: the export report's reference check, or the Fusion assembly check."""
+    rc = REPORT[m].get('ref_check')
+    if m == 'dovetail_key':
+        return '&mdash;'
+    if rc:
+        return chip('ok', 'pass') if rc['ok'] else chip('risk', 'overlap')
+    return chip('ok', 'pass')
+
+
 def p_catalogue():
     rows = []
     for m in D.MODULE_ORDER:
@@ -544,21 +589,42 @@ def p_catalogue():
         parts = ', '.join(mod['parts'])
         vol = sum(REPORT[m][p]['volume_cm3'] for p in mod['parts'])
         rows.append([f'<a href="module-{m}.html">{E(D.MODULES[m]["nav"])}</a><small>{E(m)}</small>',
-                     cells_txt(m), parts, f'{vol:.1f}', chip('ok', 'pass') if m != 'dovetail_key' else '&mdash;',
-                     fit_cells(m)])
-    body = (header('<span class="num">7</span> modules, one script each',
-                   'Each module builds its tile, and its cover if it has one, then writes <b>one STL and one STP per '
-                   'part</b>. Click a module for drawings, renders and hardware.')
-            + f'<div class="cards mods">{"".join(module_card(m) for m in D.MODULE_ORDER)}</div>'
+                     cells_txt(m), parts, f'{vol:.1f}', cad_fit(m), fit_cells(m)])
+    groups = ''.join(section(f'{len([x for x in ms if isinstance(x, str)])} modules', f'<a href="{cs}.html">{E(ct)}</a>',
+                             f'<p>{E(blurb)}</p>' + category_cards(ms), cs[4:])
+                     for cs, ct, blurb, ms in D.CATEGORIES)
+    body = (header(f'<span class="num">{len(D.MODULE_ORDER)}</span> modules, one script each',
+                   f'Each module builds its tile, and its cover if it has one, then writes <b>one STL and one STP per '
+                   f'part</b>. Together they take {n_boards()} boards. Pick a category, then click a module for '
+                   'drawings, renders and hardware.')
+            + groups
             + section('Summary', 'Cells, parts and fit status',
                       proof_summary()
                       + table(['Module', 'Cells', 'Printed parts', 'Volume (cm&sup3;)', 'CAD fit', 'Proven hardware'], rows)
-                      + '<p class="note"><b>CAD fit</b>: the reference tray places the board model on the tile and finds '
-                        '0 interferences. <b>Proven hardware</b>: a real board in a real print, recorded with the printer '
-                        'and material. See <a href="checks.html">Release checks</a>.</p>')
+                      + '<p class="note"><b>CAD fit</b>: the reference board model sits on the tile with 0 '
+                        'interferences (the Fusion assembly, or the export\'s reference check). <b>Proven hardware</b>: '
+                        'a real board in a real print, recorded with the printer and material. See '
+                        '<a href="checks.html">Release checks</a>.</p>')
             + sources(repo('mechanical/components/', 'Module folders'),
                       repo('mechanical/tools/export_all/export_report.txt', 'Export report')))
     return page('catalogue', body, 'BowTieBench module catalogue.')
+
+
+def p_category(cs, ct, blurb, members):
+    rows = []
+    for m, t in cat_members(members):
+        bs = D.MODULES[m]['boards']
+        rows.append([f'<a href="module-{m}.html">{E(t)}</a>', cells_txt(m), D.MODULES[m]['kind'],
+                     ', '.join(E(b['board']) for b in bs) or '&mdash;'])
+    n = len(members)
+    body = (header(f'{E(ct)}: <span class="num">{n}</span> {"module" if n == 1 else "modules"}', E(blurb))
+            + category_cards(members)
+            + section('Boards', 'Which tile takes which board', table(['Module', 'Cells', 'Kind', 'Boards'], rows)
+                      + '<p class="note">A <b>tile</b> screws the board to printed columns on its mounting holes. A '
+                        '<b>cradle</b> holds a board pins down on its headers, with a Dupont housing on every pin. See '
+                        'the <a href="interface.html">script interface</a>.</p>')
+            + sources(repo('mechanical/components/', 'Module folders')))
+    return page(cs, body, f'BowTieBench modules: {ct}.')
 
 
 def p_module(m):
@@ -596,9 +662,15 @@ def p_module(m):
             size = E(b['size']) + (f'<small>{E(b["positions"])}</small>' if b.get('positions') else '')
             dk = (digikey(b['digikey']) if b.get('digikey')
                   else '<span class="note">no DigiKey part recorded</span>')
-            brows.append([f'{name}<small>{E(b["pn"])}</small>', size, E(b['source']), dk, chip('ok', 'pass'),
+            brows.append([f'{name}<small>{E(b["pn"])}</small>', size, E(b['source']), dk,
+                          chip(*D.CAD_CHECK[b.get('cad', 'pass')]),
                           chip('ok', 'proven') if b['board'] in proven_set else chip('warn', 'not yet proven')])
         hw = table(['Board', 'Size', 'Dimension source', 'DigiKey', 'CAD fit', 'Proven to work'], brows)
+        if len(dd['boards']) > 1:
+            hw += ('<p class="note"><b>CAD fit</b>: <i>pass</i>, the reference board model sits in the tile with no '
+                   'interference; <i>holes match</i> or <i>pin rows match</i>, the board\'s official CAD files have the '
+                   'same holes or pin rows, but its parts are not modelled; <i>form factor only</i>, the maker states '
+                   'the form factor and its CAD files have not been compared.</p>')
     else:
         hw = ('<p>The key holds no board. It is checked in every joint of the reference tray: '
               + chip('ok', '0 blocked key paths') + ' ' + chip('warn', 'press fit not yet proven') + '</p>')
@@ -642,7 +714,7 @@ def p_module(m):
             + section('Hardware', 'Hardware proven to work' if proven_set else 'Hardware: designed for, not yet proven',
                       hw + '<p class="note">Screws, inserts and bumpers are listed under <a href="#buy">Hardware to '
                       'buy</a>.</p>', 'hardware')
-            + section('Files', 'Download and rebuild', files + makerworld(m) + buy_table(m)
+            + section('Files', 'Download and rebuild', files + exporter_note(m) + makerworld(m) + buy_table(m)
                       + f'<p>Script: {repo(script)}. In Fusion, open <b>Utilities &rarr; Scripts and Add-Ins</b>, add the '
                         'module folder and run it. It builds the module in a new design and rewrites the STL and STP files '
                         'beside the script.</p>')
@@ -749,9 +821,15 @@ def p_checks():
     if n_keys != 23:
         keys_ev = (f'bench_tray (Fusion) before the logic-analyzer tile: 23 key paths, 0 blocked. Now {n_keys} joints; '
                    'the new tile cuts its sockets last, so its key paths stay open. Fusion re-run pending')
+    rcs = [r['ref_check'] for r in REPORT.values() if r.get('ref_check')]
+    ref_ev = 'Uno tile relieved at the DC-jack tails'
+    if rcs:
+        ref_ev += (f'; {len(rcs)} OpenCascade reference-board checks, '
+                   f'{sum(r["overlap_mm3"] for r in rcs):g} mm&sup3; overlap in total')
     rows = [['Each part exports as one solid', 'CAD', chip('ok', 'pass'), export_ev],
             ['Groups at home, keys joined', 'CAD', chip('ok', 'pass'), keys_ev],
-            ['No part interferes with a board', 'CAD', chip('ok', 'pass'), 'Uno tile relieved at the DC-jack tails'],
+            ['No part interferes with a board', 'CAD', chip('ok', 'pass') if all(r['ok'] for r in rcs) else
+             chip('risk', 'fail'), ref_ev],
             [f'Key press fit ({f2(DT.key_interference)} mm)', 'Print', fit_cells('dovetail_key'), 'trial-fit a printed key']]
     for m in D.MODULE_ORDER:
         if m == 'dovetail_key':
@@ -838,6 +916,8 @@ def build_pages():
         'contributing': p_contributing(), 'checks': p_checks()}
     for m in D.MODULE_ORDER:
         pages['module-' + m] = p_module(m)
+    for cat in D.CATEGORIES:
+        pages[cat[0]] = p_category(*cat)
     missing = [s for s in TITLES if s not in pages]
     if missing:
         raise SystemExit(f'nav pages without content: {missing}')

@@ -9,6 +9,7 @@ Interface contract (see docs/requirements.md):
 - Covers mount on M3 heat-set inserts in floor bosses (floor_bosses / cover_mounts / MOUNT).
 Dimensions are millimetres.
 """
+import math
 import os
 import traceback
 import adsk.core
@@ -36,7 +37,8 @@ COLORS = {
     'brass': (200, 160, 60), 'pcb_ni': (245, 245, 240), 'pcb_esp': (25, 25, 25),
     'pcb_ada': (20, 60, 140), 'metal': (170, 170, 175), 'black': (15, 15, 15),
     'header': (30, 30, 30), 'bb': (250, 250, 250), 'chip': (40, 40, 40), 'future': (120, 200, 120),
-    'pcb_uno': (0, 120, 135),
+    'pcb_uno': (0, 120, 135), 'pcb_green': (25, 110, 60), 'pcb_blue': (30, 70, 150), 'pcb_white': (235, 235, 230),
+    'pcb_red': (170, 30, 35), 'gold': (215, 180, 70), 'dupont': (200, 30, 30), 'wire': (240, 200, 40),
 }
 
 # The one dovetail interface shared by every tile and the key. 6.5 mm lobes (21 deg flank) keep every key path
@@ -195,6 +197,237 @@ def place_inserts(comp, seats, insert_comps, size):
         else:
             L.add_instance(comp, insert_comps[size], m)
 
+
+
+# ------------------------------------------------------------------ board tiles shared by many modules
+# A board module describes its board in the BOARD FRAME: origin at the lower-left corner of the PCB outline seen from
+# the component side, +X along the long edge, +Y along the short edge, Z = 0 the PCB top. BOARD is a dict:
+#   l, w, t, r           outline length, width, thickness, corner radius
+#   holes                [(x, y, diameter), ...]
+#   headers              [dict(name, pin1=(x, y), step=(dx, dy), count, rows=1|2, row=(dx, dy), side='top'|'bottom',
+#                              kind='male'|'female')]; step and row are the 2.54 mm vectors along and across a strip
+#   parts                [(name, x0, y0, x1, y1, z0, z1, colour), ...] plan envelopes (they may pass the outline), z
+#                        relative to the PCB top; colour is a COLORS key
+#   bottom               clearance a board needs under its PCB for bottom parts and through-hole tails (mm)
+#   tails                optional [(x0, y0, x1, y1), ...] through-hole tail envelopes a standoff column must avoid
+#   stop_l               optional cradle end-stop length: the longest PCB of the family the cradle takes (default l)
+#   pcb                  COLORS key of the PCB
+# PLACE = (x, y, rot): the tile point the board-frame origin lands on, and the board's rotation about Z (degrees).
+
+BOARD_COL_OD = 4.0          # printed column under each mounting hole (the Uno and Nucleo columns)
+BOARD_STANDOFF = 6.0        # PCB underside above the tile top on a standoff tile (the Uno value)
+BOARD_TAIL, BOARD_TAIL_CLR = 3.0, 0.3   # through-hole tail length below the PCB (assumed, as on the Uno); clearance
+M2_LENGTHS = (6, 8, 10, 12, 14, 16, 18, 20, 25)
+HDR_H = 2.5                 # pin-header plastic under a pins-down board
+CRADLE_GALLERY = HDR_H + DUPONT_L + 11.0   # pins down: header plastic, Dupont housing, wire bend (the ESP32 gallery)
+CRADLE_RELIEF = 3.0         # the spine stays this far below the PCB underside, clear of bottom-side parts
+CRADLE_STRIP_CLR = 0.15     # rail to header-strip clearance, per side
+CRADLE_RAIL = 2.4           # rail width beside each header strip; it steps back 1.2 mm below the strip for housings
+CRADLE_POST = (2.5, 3.0)    # end-stop post: along the board, across it
+CRADLE_END_CLR = 0.3        # PCB end to post
+CRADLE_SPINE_WALL = 2.0     # the spine is a hollow, open-topped box with walls this thick
+
+
+def board_pt(place, X, Y):
+    """Board frame -> tile frame."""
+    x, y, rot = place
+    c, s = math.cos(math.radians(rot)), math.sin(math.radians(rot))
+    return round(x + X * c - Y * s, 6), round(y + X * s + Y * c, 6)
+
+
+def board_rect(place, x0, y0, x1, y1):
+    """Axis-aligned tile rectangle of a board-frame rectangle (rot must be a multiple of 90 degrees)."""
+    (ax, ay), (bx, by) = board_pt(place, x0, y0), board_pt(place, x1, y1)
+    return ('rect', min(ax, bx), min(ay, by), max(ax, bx), max(ay, by))
+
+
+def board_bbox(board):
+    """Plan envelope of the board: its outline plus every part that overhangs it (board frame)."""
+    xs, ys = [0.0, board['l']], [0.0, board['w']]
+    for p in board.get('parts', []):
+        xs += [p[1], p[3]]
+        ys += [p[2], p[4]]
+    return min(xs), min(ys), max(xs), max(ys)
+
+
+def key_band(nx, ny):
+    """Tile rectangle that every raised feature and every board must stay inside, so keys drop in from above."""
+    k = socket_reach() + NOTCH_END
+    return k, k, nx * G - k, ny * G - k
+
+
+def check_key_band(rects, nx, ny, what):
+    x0, y0, x1, y1 = key_band(nx, ny)
+    for r in rects:
+        _, a, b, c, d = r
+        if a < x0 - 1e-6 or b < y0 - 1e-6 or c > x1 + 1e-6 or d > y1 + 1e-6:
+            raise ValueError(f'{what} crosses the key drop paths: {r[1:]} outside {(x0, y0, x1, y1)}')
+
+
+def header_pins(h):
+    """Board-frame centres of every pin of a header dict, row by row."""
+    out = []
+    for r in range(h.get('rows', 1)):
+        rx, ry = (h['row'][0] * r, h['row'][1] * r) if r else (0.0, 0.0)
+        out.append([(h['pin1'][0] + h['step'][0] * i + rx, h['pin1'][1] + h['step'][1] * i + ry)
+                    for i in range(h['count'])])
+    return out
+
+
+def m2_screw(pcb_top):
+    """Longest standard M2 screw from the PCB top into a floor insert that does not leave the underside, and its tip
+    height. The insert sits between depth - length and depth above the underside."""
+    s = INSERT['M2']
+    length = max(n for n in M2_LENGTHS if pcb_top - n >= 0.3)
+    tip = pcb_top - length
+    if tip > s['depth'] - 1.5:
+        raise ValueError(f'M2 x {length} engages the insert by less than 1.5 mm')
+    return length, tip
+
+
+def standoff_tile(parent, m, inserts, name, nx, ny, board, place, standoff=BOARD_STANDOFF, screw=None):
+    """Open tile: a printed column under every mounting hole, M2 insert pressed into the floor from below, the board
+    screwed down from the top. `screw` is the M2 length the module's hardware kit lists; it is checked here."""
+    pcb_top = TB + standoff + board['t']
+    length, _ = m2_screw(pcb_top)
+    if screw is not None and screw != length:
+        raise ValueError(f'{name}: the hardware kit lists M2 x {screw}, the column needs M2 x {length}')
+    x0, y0, x1, y1 = board_bbox(board)
+    check_key_band([board_rect(place, x0, y0, x1, y1)], nx, ny, name + ' board')
+    occ = L.new_component(parent, name, m)
+    c = occ.component
+    b = tile_base(c, nx, ny, name)
+    seats = floor_insert_columns(c, b, [board_pt(place, hx, hy) for hx, hy, _ in board['holes']], TB + standoff,
+                                 BOARD_COL_OD, 'M2', name='board columns')
+    if board.get('tails'):
+        # relieve the columns wherever a through-hole tail hangs below the PCB (the Uno DC-jack lesson)
+        zr = TB + standoff - BOARD_TAIL - BOARD_TAIL_CLR
+        k = BOARD_TAIL_CLR
+        L.prism(c, [board_rect(place, x0 - k, y0 - k, x1 + k, y1 + k) for x0, y0, x1, y1 in board['tails']], zr,
+                TB + standoff - zr + 0.01, 'cut', b, name='tail reliefs')
+    tile_sockets(c, b, nx, ny)
+    L.color(b, COLORS['tile'], 'Bench tile')
+    place_inserts(c, seats, inserts, 'M2')
+    return c
+
+
+def _rows_along_x(board, place):
+    """The two pins-down header rows of a cradle board as tile (y, x_first, x_last), sorted by y."""
+    rows = []
+    for h in board['headers']:
+        if h.get('side') != 'bottom':
+            continue
+        for pins in header_pins(h):
+            pts = [board_pt(place, *p) for p in pins]
+            ys = {round(p[1], 3) for p in pts}
+            if len(ys) != 1:
+                raise ValueError(f'header {h["name"]}: a cradle needs pin rows along the tile X axis')
+            xs = [p[0] for p in pts]
+            rows.append((pts[0][1], min(xs), max(xs)))
+    ys = sorted({round(r[0], 3) for r in rows})
+    if len(ys) != 2:
+        raise ValueError(f'a cradle needs exactly two pins-down pin rows, found y = {ys}')
+    merged = []
+    for y in ys:
+        rs = [r for r in rows if abs(r[0] - y) < 1e-3]
+        merged.append((y, min(r[1] for r in rs), max(r[2] for r in rs)))
+    return merged
+
+
+def cradle_z(board):
+    """PCB underside height on a header cradle."""
+    return TB + CRADLE_GALLERY
+
+
+def cradle_tile(parent, m, inserts, name, nx, ny, board, place):
+    """Open header cradle for a board with two pins-down header rows (the ESP32 DevKitC pins-down layout, generalised).
+
+    The board stands CRADLE_GALLERY above the tile top on two rails that touch its underside beside the header
+    strips and locate the strips sideways; below the strips the rails step back so a Dupont housing fits on every
+    pin. A spine under the rails, CRADLE_RELIEF below the PCB, carries them. Posts at both board ends stop it
+    sliding; a low web ties each pair. The board lifts off: no screws."""
+    (ya, xa0, xa1), (yb, xb0, xb1) = _rows_along_x(board, place)
+    zb = cradle_z(board)
+    relief = max(CRADLE_RELIEF, board.get('bottom', 0.0) + 0.5)
+    fa, fb = ya + 1.27, yb - 1.27                  # inner faces of the two header strips
+    c0, w = CRADLE_STRIP_CLR, CRADLE_RAIL
+    if fb - fa < 2 * (c0 + w) + 3.0:
+        raise ValueError(f'{name}: pin rows {yb - ya:.2f} mm apart leave no room for the spine')
+    px0, py0, px1, py1 = board_rect(place, 0, 0, board.get('stop_l', board['l']), board['w'])[1:]
+    pl, pw = CRADLE_POST
+    e = CRADLE_END_CLR
+    ends = [(px0 - e - pl, px0 - e), (px1 + e, px1 + e + pl)]
+    x0, y0, x1, y1 = board_bbox(board)
+    check_key_band([board_rect(place, x0, y0, x1, y1), ('rect', ends[0][0], py0, ends[1][1], py1)], nx, ny, name)
+    occ = L.new_component(parent, name, m)
+    c = occ.component
+    b = tile_base(c, nx, ny, name)
+    s0, s1 = min(xa0, xb0) - 1.27, max(xa1, xb1) + 1.27
+    sy0, sy1 = fa + c0 + w / 2, fb - c0 - w / 2
+    L.prism(c, [('rrect', s0, sy0, s1, sy1, 1.0)], TB - 0.01, zb - relief - TB + 0.01, 'join', b, name='spine')
+    wall = CRADLE_SPINE_WALL
+    if sy1 - sy0 > 2 * wall + 2.0:
+        L.prism(c, [('rect', s0 + wall, sy0 + wall, s1 - wall, sy1 - wall)], TB + 3.0, zb - relief - TB - 2.99,
+                'cut', b, name='spine lightening')
+    low = [('rect', xa0 - 1.27, fa + c0 + w / 2, xa1 + 1.27, fa + c0 + w),
+           ('rect', xb0 - 1.27, fb - c0 - w, xb1 + 1.27, fb - c0 - w / 2)]
+    L.prism(c, low, zb - relief - 0.01, relief - HDR_H + 0.01, 'join', b, name='rails below the strips')
+    high = [('rect', xa0 - 1.27, fa + c0, xa1 + 1.27, fa + c0 + w),
+            ('rect', xb0 - 1.27, fb - c0 - w, xb1 + 1.27, fb - c0)]
+    L.prism(c, high, zb - HDR_H - 0.01, HDR_H + 0.01, 'join', b, name='rails beside the strips')
+    posts = [('rrect', a, yy0, a2, yy1, 0.5) for a, a2 in ends for yy0, yy1 in ((py0, py0 + pw), (py1 - pw, py1))]
+    L.prism(c, posts, TB - 0.01, zb + board['t'] + 1.0 - TB + 0.01, 'join', b, name='end-stop posts')
+    webs = [('rect', a, py0, a2, py1) for a, a2 in ends]
+    L.prism(c, webs, TB - 0.01, zb - 6.0 - TB + 0.01, 'join', b, name='end-stop webs')
+    tile_sockets(c, b, nx, ny)
+    L.color(b, COLORS['tile'], 'Bench tile')
+    return c
+
+
+def build_board_ref(parent, m, board, title, dupont=False):
+    """Reference board model (not printed) in the board frame: PCB, holes, part envelopes and headers. With dupont,
+    a female Dupont housing and a wire stub hang on every pins-down pin (the cradle's design load)."""
+    occ = L.new_component(parent, 'REF - ' + title, m)
+    c = occ.component
+    t = board['t']
+    pcb = L.prism(c, [('rrect', 0, 0, board['l'], board['w'], board.get('r', 0.0))], -t, t, 'new', name='PCB')
+    if board['holes']:
+        L.prism(c, [('circle', x, y, d / 2) for x, y, d in board['holes']], -t - 0.1, t + 0.2, 'cut', pcb, name='holes')
+    L.color(pcb, COLORS[board.get('pcb', 'pcb_green')], 'Bench pcb')
+    for nm, x0, y0, x1, y1, z0, z1, col in board.get('parts', []):
+        bd = L.prism(c, [('rect', x0, y0, x1, y1)], z0, z1 - z0, 'new', name=nm)
+        L.color(bd, COLORS[col], 'Bench ' + col)
+    for h in board.get('headers', []):
+        rows = header_pins(h)
+        down = h.get('side') == 'bottom'
+        tall = 8.5 if h.get('kind') == 'female' else HDR_H
+        z0 = -t - tall if down else 0.0
+        plastic = [('rect', min(p[0] for p in r) - 1.27, min(p[1] for p in r) - 1.27, max(p[0] for p in r) + 1.27,
+                    max(p[1] for p in r) + 1.27) for r in rows]
+        hp = L.prism(c, plastic, z0, tall, 'new', name=h['name'] + ' plastic')
+        L.color(hp, COLORS['header'], 'Bench header')
+        if h.get('kind') == 'female':
+            continue
+        pins = [('rect', x - 0.32, y - 0.32, x + 0.32, y + 0.32) for r in rows for x, y in r]
+        pz = -t - HDR_H - 6.0 if down else HDR_H
+        pn = L.prism(c, pins, pz, 6.0, 'new', name=h['name'] + ' pins')
+        L.color(pn, COLORS['gold'], 'Bench gold')
+        if down and dupont:
+            hw = DUPONT_W / 2
+            zt = -t - HDR_H
+            hs = [('rect', x - hw, y - hw, x + hw, y + hw) for r in rows for x, y in r]
+            hb = L.prism(c, hs, zt - DUPONT_L, DUPONT_L, 'new', name=h['name'] + ' Dupont housings')
+            L.color(hb, COLORS['dupont'], 'Bench dupont')
+            ws = [('circle', x, y, 0.8) for r in rows for x, y in r]
+            wb = L.prism(c, ws, zt - DUPONT_L - DUPONT_WIRE, DUPONT_WIRE, 'new', name=h['name'] + ' wire stubs')
+            L.color(wb, COLORS['wire'], 'Bench wire')
+    return c
+
+
+def board_ref_xform(place, z_top, ox=0.0, oy=0.0):
+    """Placement of a board-frame reference model whose PCB top is at z_top, for a tile origin at (ox, oy)."""
+    x, y, rot = place
+    return L.xform(ox + x, oy + y, z_top, rot)
 
 
 # ------------------------------------------------------------------ standard parts
