@@ -142,3 +142,7 @@ geometry.
   ones:
   - `test_every_module_has_one_category`;
   - `test_reference_boards_clear_the_tiles`.
+
+## Resolution
+
+Merged in PR #25 (c936c9b). 18 board modules in four families from two shared tile styles; the catalogue is a 9-category tree with Printing and assembly above it. None of the new modules has been printed yet.
