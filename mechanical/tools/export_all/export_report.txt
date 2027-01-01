@@ -164,6 +164,71 @@
   }
  },
  {
+  "module": "cable_street_1x1",
+  "label_issues": [],
+  "exporter": "OpenCascade (mechanical/tools/occ_export); Fusion re-export with tools/export_all pending",
+  "tile": {
+   "solid_bodies": 1,
+   "volume_cm3": 10.42,
+   ".stl": 256684,
+   ".stp": 211896,
+   "ok": true
+  },
+  "ok": true
+ },
+ {
+  "module": "cable_street_2x1",
+  "label_issues": [],
+  "exporter": "OpenCascade (mechanical/tools/occ_export); Fusion re-export with tools/export_all pending",
+  "tile": {
+   "solid_bodies": 1,
+   "volume_cm3": 21.39,
+   ".stl": 320684,
+   ".stp": 281310,
+   "ok": true
+  },
+  "ok": true
+ },
+ {
+  "module": "cable_street_3x1",
+  "label_issues": [],
+  "exporter": "OpenCascade (mechanical/tools/occ_export); Fusion re-export with tools/export_all pending",
+  "tile": {
+   "solid_bodies": 1,
+   "volume_cm3": 32.36,
+   ".stl": 384684,
+   ".stp": 350902,
+   "ok": true
+  },
+  "ok": true
+ },
+ {
+  "module": "cable_street_4x1",
+  "label_issues": [],
+  "exporter": "OpenCascade (mechanical/tools/occ_export); Fusion re-export with tools/export_all pending",
+  "tile": {
+   "solid_bodies": 1,
+   "volume_cm3": 43.33,
+   ".stl": 448684,
+   ".stp": 420239,
+   "ok": true
+  },
+  "ok": true
+ },
+ {
+  "module": "cable_street_cross",
+  "label_issues": [],
+  "exporter": "OpenCascade (mechanical/tools/occ_export); Fusion re-export with tools/export_all pending",
+  "tile": {
+   "solid_bodies": 1,
+   "volume_cm3": 9.54,
+   ".stl": 259884,
+   ".stp": 275276,
+   "ok": true
+  },
+  "ok": true
+ },
+ {
   "module": "dovetail_key",
   "label_issues": [],
   "key": {
@@ -449,6 +514,31 @@
    "volume_cm3": 6.59,
    ".stl": 462884,
    ".stp": 236730,
+   "ok": true
+  },
+  "ok": true,
+  "ref_check": {
+   "overlap_mm3": 0.0,
+   "min_gap_mm": 0.0,
+   "ok": true
+  }
+ },
+ {
+  "module": "rshtech_rsh_a37s",
+  "label_issues": [],
+  "exporter": "OpenCascade (mechanical/tools/occ_export); Fusion re-export with tools/export_all pending",
+  "tile": {
+   "solid_bodies": 1,
+   "volume_cm3": 105.57,
+   ".stl": 770884,
+   ".stp": 671544,
+   "ok": true
+  },
+  "clamp": {
+   "solid_bodies": 1,
+   "volume_cm3": 7.55,
+   ".stl": 141484,
+   ".stp": 70915,
    "ok": true
   },
   "ok": true,

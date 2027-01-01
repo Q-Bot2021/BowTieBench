@@ -36,6 +36,9 @@ CATEGORIES = [
     ('cat-ui', 'UI and displays', 'Displays and controls.', ['adafruit_938_oled']),
     ('cat-prototyping', 'Prototyping', 'Breadboards.', ['sparkfun_prt12615_breadboard', 'elegoo_30row_breadboard']),
     ('cat-test', 'Test equipment', 'Bench instruments.', ['usb_logic_analyzer_8ch']),
+    ('cat-connectivity', 'Connectivity', 'USB hubs and other bench connectivity.', ['rshtech_rsh_a37s']),
+    ('cat-cable-streets', 'Cable streets', 'Straight runs and junctions for routing cables on the bench grid.',
+     ['cable_street_1x1', 'cable_street_2x1', 'cable_street_3x1', 'cable_street_4x1', 'cable_street_cross']),
 ]
 
 # Order of the module pages in the navigation tree and the catalogue.
@@ -115,6 +118,26 @@ def family(nav, short, headline, lead, boards, style, extra=(), print_notes=None
     return dict(nav=nav, short=short, kind=kind, headline=headline, lead=lead, features=feats, boards=boards,
                 fits=[], print_notes=notes, retain='cover' if cover else ('screws' if style == 'standoff' else retain),
                 **kw)
+
+
+CLIP_LINK = '<a href="https://www.thingiverse.com/thing:4612080">Ravenex’s CR-10 cable clips</a>'
+RAIL_FEATURE = ('Flush top-facing slot with an 8.8 mm mouth and 11.2 mm undercut, sized from the six '
+                f'mounting tabs in {CLIP_LINK}. Physical fit is not yet tested.')
+
+
+def cable_street(cells, junction=False):
+    name = 'Four-way cable junction' if junction else f'{cells} x 1 cable street'
+    return dict(nav=name, short=name, kind='Street', headline=name,
+                lead=('Join straight runs at right angles, as a T, or as a four-way crossing.' if junction else
+                      'Chain end-to-end with standard bowtie keys, or turn through a four-way cable junction.'),
+                features=[
+                    RAIL_FEATURE,
+                    'Slots end 8.2 mm short of the joint line so keys can still drop in. Cables bridge the joint; '
+                    'clips do not slide across it.',
+                    'Place clips on the arms, not across the open centre.' if junction else
+                    'The slot is centred on the cell so it aligns with the next street.',
+                ],
+                boards=[], fits=[], print_notes=['Print flat. Check one clip on a 1 x 1 tile before a long print.'])
 
 MODULES = {
     'dovetail_key': dict(
@@ -352,6 +375,34 @@ MODULES = {
                      'Cut the foam tape a little smaller than the case floor so it does not touch the walls.',
                      'Press the case down between the clamps until the lips click over its top.'],
     ),
+    'rshtech_rsh_a37s': dict(
+        nav='RSHTECH RSH-A37S USB hub',
+        short='RSHTECH USB hub',
+        kind='Tile',
+        headline='A 4 x 2 cradle for the RSHTECH RSH-A37S USB hub',
+        lead='The <b>RSHTECH RSH-A37S</b> 7-port powered USB 3.0 hub sits ports-up, with its USB upstream '
+             'and 12 V inputs facing out of the cradle. A removable H-frame clamp holds it down; no tape.',
+        features=[
+            'End stops at the corners resist cable pull. Both short ends are open between the stops for connectors.',
+            'Two 8 mm straps cross the full case width within 8.5 mm of each end, clear of the top ports. Each strap '
+            'screws to a tower on both sides of the case, and a spine south of the case ties them into one part.',
+            'The towers stop exactly at the case top, so the tightened straps touch it line-to-line: no wiggle '
+            'room and no compression. The side guides and corner stops touch the measured case line-to-line too.',
+            'The side strip uses the same clip interface as the cable street tiles.',
+            RAIL_FEATURE,
+        ],
+        boards=[brd('RSHTECH 7-port powered USB 3.0 hub', 'RSH-A37S', '140 x 47.5 x 25 mm case',
+                    'Owner measurements; Amazon UK ASIN B083QJ87JJ identifies the model and port layout',
+                    'https://www.amazon.co.uk/dp/B083QJ87JJ', cad='form')],
+        fits=[],
+        print_notes=['Print the tile and clamp flat with supports off.',
+                     'Press four M3 heat-set inserts into the tower tops. Place the hub ports-up and secure the clamp '
+                     'with four M3 x 10 screws. Undo the screws to lift out the hub.',
+                     'Check that the end straps clear the first and last ports, and test plug clearance on the first '
+                     'print.'],
+    ),
+    **{f'cable_street_{n}x1': cable_street(n) for n in range(1, 5)},
+    'cable_street_cross': cable_street(1, junction=True),
 }
 
 PI_DRAW = 'https://datasheets.raspberrypi.com/'

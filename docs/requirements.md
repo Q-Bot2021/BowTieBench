@@ -167,6 +167,9 @@ under another board family's name (an alias) without a second page.
 | Prototyping | `sparkfun_prt12615_breadboard` | 4×2 | tile |
 | Prototyping | `elegoo_30row_breadboard` | 3×2 | tile ([research](research/elegoo-400-breadboard.md)) |
 | Test equipment | `usb_logic_analyzer_8ch` | 2×1 | tile |
+| Connectivity | `rshtech_rsh_a37s` | 4?2 | tile, clamp |
+| Cable streets | `cable_street_1x1` through `cable_street_4x1` | 1?1 through 4?1 | tile |
+| Cable streets | `cable_street_cross` | 1?1 | tile (four-way junction) |
 
 ## Testing decisions
 

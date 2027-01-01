@@ -631,15 +631,15 @@ def p_module(m):
     mod, dd = MODS[m], D.MODULES[m]
     nx, ny = mod['cells']
     parts = list(mod['parts'])
-    has_cover = 'cover' in parts
+    removable = next((p for p in ('cover', 'clamp') if p in parts), None)
     boards = os.path.exists(os.path.join(SITE_DIR, 'img', f'{m}_boards.webp'))
     gallery = [img(f'{m}_boards', f'{dd["nav"]} with its reference board')] if boards else []
     gallery.append(img(f'{m}_iso', f'{dd["nav"]} rendered from its STL files'))
-    if has_cover:
-        gallery.append(img(f'{m}_exploded', f'{dd["nav"]} with the cover lifted'))
+    if removable:
+        gallery.append(img(f'{m}_exploded', f'{dd["nav"]} with the {removable} lifted'))
     gallery.append(img(f'{m}_rear', f'{dd["nav"]} from the north-west' if m != 'dovetail_key' else 'Key plan view'))
-    views = (['with its reference board' + (' (cover lifted)' if has_cover else '')] if boards else []) + \
-        ['assembled'] + (['cover lifted'] if has_cover else []) + ['from the rear' if m != 'dovetail_key' else 'plan']
+    views = (['with its reference board' + (f' ({removable} lifted)' if removable else '')] if boards else []) + \
+        ['assembled'] + ([f'{removable} lifted'] if removable else []) + ['from the rear' if m != 'dovetail_key' else 'plan']
     cap = ('Rendered from the exported STL files: ' + ', '.join(views) + '.'
            + (' The board is the CAD reference model from the assembly check.' if boards else ''))
     renders = figure(f'<div class="gallery g{len(gallery)}">{"".join(gallery)}</div>', 1, cap, frame=False)

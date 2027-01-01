@@ -27,7 +27,7 @@ OUT = os.path.join(HERE, '_render')   # build_site.py converts these PNGs to ../
 REFS = os.path.join(HERE, '_refs')
 
 G, TB, SOCK_Z = 45.0, 7.0, 5.0     # mechanical/lib/bench.py: G, TB, DT.sock_z
-RGB = {'tile': (38, 84, 150), 'cover': (225, 225, 225), 'key': (240, 140, 20)}
+RGB = {'tile': (38, 84, 150), 'cover': (225, 225, 225), 'clamp': (225, 225, 225), 'key': (240, 140, 20)}
 
 
 def _modules():
@@ -249,16 +249,17 @@ def main(only=None):
         objs = {p: load(mid, p) for p in parts}
         shot(f'{mid}_iso', ISO if mid != 'dovetail_key' else (1.0, -1.4, 1.6))
         shot(f'{mid}_rear', REAR if mid != 'dovetail_key' else (0.0, 0.0, 1.0))
-        if 'cover' in objs:
-            objs['cover'].location.z += 60.0
+        removable = next((p for p in ('cover', 'clamp') if p in objs), None)
+        if removable:
+            objs[removable].location.z += 60.0
             shot(f'{mid}_exploded', ISO)
         placed = [v for v in LAYOUT if v[0] == mid]
         own = os.path.join(REFS, 'modules', mid)
         if placed:      # the module with its reference board, cut from the first tray instance (cover lifted)
             _, gx, gy, nx, ny = placed[0]
             if load_refs((gx * G, gy * G, (gx + nx) * G, (gy + ny) * G), (gx * G, gy * G)):
-                if 'cover' in objs:
-                    objs['cover'].location.z = 60.0
+                if removable:
+                    objs[removable].location.z = 60.0
                 shot(f'{mid}_boards', ISO)
         elif os.path.isdir(own) and load_refs(base=own):    # the OpenCascade export's reference board, tile frame
             shot(f'{mid}_boards', ISO)
@@ -275,4 +276,5 @@ def main(only=None):
     shot('bench_tray_iso', ISO, 2000, 1300)
     join_animation()
 
-main(sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else None)
+
+main(sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else None)
