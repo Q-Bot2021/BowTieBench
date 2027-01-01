@@ -242,6 +242,24 @@
   "exporter": "OpenCascade stand-in (replayed bench.py ops); re-export in Fusion with tools/export_all"
  },
  {
+  "module": "duet2_expansion_bob",
+  "label_issues": [],
+  "exporter": "OpenCascade (mechanical/tools/occ_export); Fusion re-export with tools/export_all pending",
+  "tile": {
+   "solid_bodies": 1,
+   "volume_cm3": 38.39,
+   ".stl": 686284,
+   ".stp": 379272,
+   "ok": true
+  },
+  "ok": true,
+  "ref_check": {
+   "overlap_mm3": 0.0,
+   "min_gap_mm": 0.0,
+   "ok": true
+  }
+ },
+ {
   "module": "duet3_exp1hcl",
   "label_issues": [],
   "exporter": "OpenCascade (mechanical/tools/occ_export); Fusion re-export with tools/export_all pending",
@@ -376,6 +394,42 @@
    "volume_cm3": 163.34,
    ".stl": 878284,
    ".stp": 590327,
+   "ok": true
+  },
+  "ok": true,
+  "ref_check": {
+   "overlap_mm3": 0.0,
+   "min_gap_mm": 0.0,
+   "ok": true
+  }
+ },
+ {
+  "module": "duet_ir_probe",
+  "label_issues": [],
+  "exporter": "OpenCascade (mechanical/tools/occ_export); Fusion re-export with tools/export_all pending",
+  "tile": {
+   "solid_bodies": 1,
+   "volume_cm3": 11.81,
+   ".stl": 406684,
+   ".stp": 211445,
+   "ok": true
+  },
+  "ok": true,
+  "ref_check": {
+   "overlap_mm3": 0.0,
+   "min_gap_mm": 0.0,
+   "ok": true
+  }
+ },
+ {
+  "module": "duetscreen_7",
+  "label_issues": [],
+  "exporter": "OpenCascade (mechanical/tools/occ_export); Fusion re-export with tools/export_all pending",
+  "tile": {
+   "solid_bodies": 1,
+   "volume_cm3": 171.13,
+   ".stl": 820284,
+   ".stp": 615733,
    "ok": true
   },
   "ok": true,
@@ -618,14 +672,75 @@
   "ok": true
  },
  {
+  "module": "paneldue_43",
+  "label_issues": [],
+  "exporter": "OpenCascade (mechanical/tools/occ_export); Fusion re-export with tools/export_all pending",
+  "tile": {
+   "solid_bodies": 1,
+   "volume_cm3": 160.25,
+   ".stl": 598684,
+   ".stp": 703960,
+   "ok": true
+  },
+  "ok": true,
+  "ref_check": {
+   "overlap_mm3": 0.0,
+   "min_gap_mm": 0.0,
+   "ok": true
+  }
+ },
+ {
+  "module": "paneldue_5",
+  "label_issues": [],
+  "exporter": "OpenCascade (mechanical/tools/occ_export); Fusion re-export with tools/export_all pending",
+  "tile": {
+   "solid_bodies": 1,
+   "volume_cm3": 169.67,
+   ".stl": 598684,
+   ".stp": 704049,
+   "ok": true
+  },
+  "ok": true,
+  "ref_check": {
+   "overlap_mm3": 0.0,
+   "min_gap_mm": 0.0,
+   "ok": true
+  }
+ },
+ {
   "module": "paneldue_5i",
   "label_issues": [],
   "exporter": "OpenCascade (mechanical/tools/occ_export); Fusion re-export with tools/export_all pending",
   "tile": {
    "solid_bodies": 1,
-   "volume_cm3": 149.18,
-   ".stl": 882884,
-   ".stp": 726186,
+   "volume_cm3": 152.93,
+   ".stl": 647684,
+   ".stp": 689612,
+   "ok": true
+  },
+  "ok": true,
+  "ref_check": {
+   "overlap_mm3": 0.0,
+   "min_gap_mm": 0.0,
+   "ok": true
+  }
+ },
+ {
+  "module": "paneldue_7",
+  "label_issues": [],
+  "exporter": "OpenCascade (mechanical/tools/occ_export); Fusion re-export with tools/export_all pending",
+  "tile": {
+   "solid_bodies": 1,
+   "volume_cm3": 119.93,
+   ".stl": 501484,
+   ".stp": 474545,
+   "ok": true
+  },
+  "tile_east": {
+   "solid_bodies": 1,
+   "volume_cm3": 140.71,
+   ".stl": 506484,
+   ".stp": 569591,
    "ok": true
   },
   "ok": true,
@@ -641,16 +756,16 @@
   "exporter": "OpenCascade (mechanical/tools/occ_export); Fusion re-export with tools/export_all pending",
   "tile": {
    "solid_bodies": 1,
-   "volume_cm3": 125.34,
-   ".stl": 601684,
-   ".stp": 482840,
+   "volume_cm3": 127.21,
+   ".stl": 501484,
+   ".stp": 473854,
    "ok": true
   },
   "tile_east": {
    "solid_bodies": 1,
-   "volume_cm3": 107.86,
-   ".stl": 552684,
-   ".stp": 490161,
+   "volume_cm3": 109.43,
+   ".stl": 502284,
+   ".stp": 489540,
    "ok": true
   },
   "ok": true,

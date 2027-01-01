@@ -35,11 +35,22 @@ CATEGORIES = [
     ('cat-jetson', 'NVIDIA Jetson', 'NVIDIA Jetson developer kits, measured from NVIDIA\u2019s own STEP models. '
      'The AGX Orin, Xavier NX and original Nano kits follow once their CAD is checked.',
      ['jetson_orin_nano', 'jetson_agx_thor']),
-    ('cat-duet3d', 'Duet3D', 'Duet3D 3D-printer controllers, expansion boards and PanelDue displays, from Duet3D\u2019s '
-     'open KiCad files and drawings. Expansions that plug straight onto a main board (Mini 2+, Mini 2XD) and the '
-     'tool boards need no tile.',
+    ('cat-duet3', 'Duet 3', 'Duet 3 main boards, CAN expansion boards and the Scanning Z Probe, from Duet3D\u2019s '
+     'open KiCad files and drawings. Expansions that plug straight onto a main board (Mini 2+, Mini 2XD), the tool '
+     'boards and the accelerometer need no tile.',
      ['duet3d_100x123', 'duet3_mb6hc', 'duet3_mb6xd', 'duet3_exp3hc', 'duet3_exp1hcl', 'duet3_exp1xd',
-      'duet3_tool_distribution', 'duet3_szp', 'paneldue_5i', 'paneldue_7i']),
+      'duet3_tool_distribution', 'duet3_szp']),
+    ('cat-duet2', 'Duet 2', 'Duet 2 controllers and the boards around them. The Duet 2 WiFi, Ethernet and Maestro '
+     'and the DueX5 / DueX2 share the Duet 3 Mini 5+ footprint and its tile. Daughterboards that plug onto a main '
+     'board (PT100, thermocouple, Maestro dual-driver) need no tile; the Smart Effector and filament monitors mount '
+     'on the printer.',
+     [('alias', 'duet3d_100x123', 'Duet 2 WiFi / Ethernet (100 x 123 tile)'),
+      ('alias', 'duet3d_100x123', 'Duet 2 Maestro (100 x 123 tile)'),
+      ('alias', 'duet3d_100x123', 'DueX5 / DueX2 (100 x 123 tile)'),
+      'duet2_expansion_bob', 'duet_ir_probe']),
+    ('cat-duet-displays', 'PanelDue and DuetScreen', 'Duet3D touch displays on inclined stands: the PanelDue with the '
+     'separate controller (4.3", 5", 7"), the integrated PanelDue 5i and 7i, and the DuetScreen 7.',
+     ['paneldue_43', 'paneldue_5', 'paneldue_7', 'paneldue_5i', 'paneldue_7i', 'duetscreen_7']),
     ('cat-other-mcu', 'Other microcontrollers', 'Microcontroller boards from other makers.', ['nucleo_h723zg']),
     ('cat-ui', 'UI and displays', 'Displays and controls.', ['adafruit_938_oled']),
     ('cat-prototyping', 'Prototyping', 'Breadboards.', ['sparkfun_prt12615_breadboard', 'elegoo_30row_breadboard']),
@@ -102,7 +113,7 @@ SCREW_CRADLE_FEATURES = [
 
 def standoff_features(size='M2'):
     """The shared standoff-tile features for a screw size (the column grows with it: bench.COL_OD)."""
-    col = {'M2': '4', 'M3': '6', 'M4': '8.5'}[size]
+    col = {'M2': '4', 'M2.5': '5', 'M3': '6', 'M4': '8.5'}[size]
     text = STANDOFF_FEATURES[0].format(col=col, size=size)
     return [text] + STANDOFF_FEATURES[1:]
 
@@ -728,19 +739,51 @@ DUET_GH = 'https://github.com/Duet3D/'
 DUET_NOTE = ('Part heights are estimates: the tile uses only the outline and the holes, both from Duet3D\u2019s KiCad '
              'files.')
 PANELDUE_NOTES = ['Print flat on its underside, with no supports: the legs lean back at 72&deg; and each boss has '
-                  'a 45&deg; wedge underneath.', 'Press the M3 inserts into the back of the legs until flush.']
+                  'a 45&deg; wedge underneath.',
+                  'Press the M3 inserts into the boss tops from the front, flush, before you mount the display.']
 
 
-def paneldue_features(extra):
+def paneldue_features(extra, stack=False):
+    held = ('Each mounting hole sits on a boss with an M3 insert pressed into its top from the front; an M3 &times; 6 '
+            'screw goes through the PCB into it. The board cannot lift or slide.')
+    if stack:
+        return list(extra) + [
+            'The display leans back at 72&deg; and faces south. The PanelDue Controller v3.0 plugs onto the LCD\u2019s '
+            '2 &times; 20 header and rides on its back, so one stand takes both.',
+            held + ' The controller is screwed down through its own hole in the overhang, and two rest posts meet its '
+            'back under its other holes, so pressing the screen or a plug cannot rock it on the header.',
+            'The controller overhangs the LCD\u2019s east edge with its connectors facing forward: the serial cable, '
+            'SD ribbon and USB plug in from the front, clear of the stand.',
+            'The LCD PCB back stands 16.5 mm off the legs, clear of the controller and its solder tails.',
+        ]
     return list(extra) + [
         'The display leans back at 72&deg; and faces south. Its controller is on the display PCB, so the stand takes '
         'the whole unit: nothing else to mount.',
-        'Each mounting hole sits on a boss; an M3 screw goes through the PCB and boss into an insert pressed into the '
-        'back of the leg. The board cannot lift or slide.',
+        held,
         'The PCB back stands 11.5 mm off the legs, clear of the back-side connectors with their pins. Nothing sits '
         'behind the connectors: the serial cable, SD ribbon and USB plug in from behind, and the leg is notched where '
         'a plug passes.',
     ]
+
+
+PANELDUE_LINK = 'https://docs.duet3d.com/User_manual/Connecting_hardware/Display_PanelDue'
+PANELDUE_STACK_NOTE = ('The controller position comes from the LCD drawing\u2019s header and the controller\u2019s Eagle '
+                       'layout; the 11 mm header stack and the part heights are estimates.')
+
+
+def paneldue_stack(size, pcb, cells, holes, extra=(), pair=False):
+    kind = 'Stand pair' if pair else 'Stand'
+    lead = (f'The <b>PanelDue {size}</b> with the separate <b>PanelDue Controller</b> on its back leans back at '
+            f'72&deg; on {cells}, held by {holes}.')
+    notes = PANELDUE_NOTES + (['Print both stands: the west (tile) and the east (tile_east) part.'] if pair else [])
+    return dict(
+        nav=f'PanelDue {size}', short=f'PanelDue {size}', kind=kind,
+        headline=f'An inclined stand for the PanelDue {size} with its separate controller',
+        lead=lead, features=paneldue_features(list(extra) + [PANELDUE_STACK_NOTE], stack=True),
+        boards=[brd(f'Duet3D PanelDue {size} + PanelDue Controller v3.0', f'PanelDue {size} v3.0',
+                    f'{pcb} LCD PCB, 53 x 73 mm controller', 'Duet3D LCD drawing and dc42/PanelDue Eagle layout (v3.0)',
+                    PANELDUE_LINK, cad='pass')],
+        fits=[], print_notes=notes, retain='screws')
 
 
 MODULES.update({
@@ -847,6 +890,58 @@ MODULES.update({
                     cad='pass')],
         fits=[], print_notes=PANELDUE_NOTES + ['Print both stands: the west (tile) and the east (tile_east) part.'],
         retain='screws'),
+    'paneldue_43': paneldue_stack(
+        '4.3"', '120 x 74 mm', 'a 4 &times; 2 tile', 'its two west holes and the controller\u2019s overhang hole',
+        ['The controller covers the LCD\u2019s two east holes, so the stand uses the two west holes and the '
+         'controller\u2019s own hole; three legs carry them.']),
+    'paneldue_5': paneldue_stack(
+        '5"', '133.5 x 84 mm', 'a 4 &times; 2 tile', 'its two west holes and the controller\u2019s overhang hole',
+        ['The LCD\u2019s east holes sit 2.4 mm from the controller edge, too close for a boss, so the stand uses the '
+         'two west holes and the controller\u2019s own hole; three legs carry them.']),
+    'paneldue_7': paneldue_stack(
+        '7"', '181 x 108 mm', 'two 3 &times; 2 end stands placed side by side',
+        'three LCD holes and the controller\u2019s overhang hole',
+        ['With the controller overhang the unit is 197 mm wide, wider than any tile, so it stands across two '
+         '3 &times; 2 tiles. Fit the keys at the joint between them before you mount the display: it covers them.',
+         'The north-east LCD hole stays empty: a boss there would run into the controller, which holds that corner '
+         'through its own screw.'], pair=True),
+    'duetscreen_7': dict(
+        nav='DuetScreen 7', short='DuetScreen 7', kind='Stand',
+        headline='An inclined stand for the DuetScreen 7',
+        lead='The <b>DuetScreen 7</b> leans back at 72&deg; on a 4 &times; 2 tile, screwed from behind into its six '
+             'tapped posts.',
+        features=[
+            'The display leans back at 72&deg; and faces south. Its six M3 tapped posts rest on three legs; an '
+            'M3 &times; 8 screw goes from the back of each leg, its head in a counterbore, into a post. No inserts.',
+            'Snug the screws by hand: Duet3D rates the posts at 0.5 Nm and asks for no more than 0.2 Nm.',
+            'The gussets sit beside the screws, so a hex key reaches each head straight from behind.',
+            'Nothing of the stand sits behind the back-side connectors or either USB port. The east leg has a 2 mm '
+            'pocket under the USB-A port, so the stand also takes posts as short as 8 mm.',
+            'Duet3D\u2019s STEP model has 10.1 mm posts; its page says 8 mm. The stand takes either: only the posts '
+            'touch the legs.',
+        ],
+        boards=[brd('Duet3D DuetScreen 7', 'DuetScreen 7 v1.0', '165 x 100 mm PCB, six M3 tapped posts',
+                    'Duet3D STEP model and dimension drawing (v1.0)', DUET + 'Accessories/DuetScreen', cad='pass')],
+        fits=[], print_notes=['Print flat on its underside, with no supports: the legs lean back at 72&deg;.'],
+        retain='screws'),
+    'duet2_expansion_bob': family(
+        'Duet Expansion Breakout Board', 'Expansion breakout', 'A 3 x 1 tile for the Duet Expansion Breakout Board',
+        'The <b>Duet Expansion Breakout Board</b> takes the Duet 2 WiFi / Ethernet expansion header on a 50-way '
+        'ribbon and breaks it out to five external stepper drivers and two servo headers. It is 88.5 &times; 28 mm '
+        'with four M4 holes.',
+        [brd('Duet Expansion Breakout Board', 'v1.1', '88.5 x 28 mm PCB', 'Duet3D KiCad layout (v1.1)',
+             DUET + 'Duet_2_family/Duet_Expansion_Breakout_Board')],
+        'standoff', ['The 50-way ribbon header runs along the south edge and takes its ribbon from above.',
+                     DUET_NOTE], size='M4'),
+    'duet_ir_probe': family(
+        'Duet3D IR probe', 'IR probe', 'A 1 x 1 tile for wiring and checking the Duet3D IR probe',
+        'The <b>Duet3D IR probe</b> (dc42 mini differential IR height sensor) is 23.8 &times; 17.6 mm with two '
+        'M2.5 holes. It lies component side up, so you can wire it and check its reading against a sheet held above '
+        'it; set the trigger height on the printer.',
+        [brd('Duet3D IR probe', 'Mini differential IR sensor', '23.8 x 17.6 mm PCB', 'Duet3D STEP model',
+             DUET + 'Accessories/IR_Probe')],
+        'standoff', ['M2.5, the size the probe ships with: an M2 screw would leave the board play in its 2.8 mm '
+                     'holes.', 'Part heights are from Duet3D\u2019s STEP model.'], size='M2.5'),
 })
 
 

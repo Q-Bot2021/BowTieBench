@@ -1,8 +1,8 @@
 """BowTieBench module paneldue_5i: 4 x 2 cell inclined stand for the Duet3D PanelDue 5i touch display.
 
 The display leans back at 72 degrees and faces south. Its controller is on the display PCB, so one tile takes the
-whole unit. Two inclined legs carry it on all five mounting holes. Each hole sits on a boss; an M3 screw goes
-through the PCB and the boss into an insert pressed into the back of the leg. The PCB back stands 11.5 mm off the
+whole unit. Two inclined legs carry it on all five mounting holes. Each hole sits on a boss with an M3 insert
+pressed into its top from the front, before the display goes on; an M3 x 6 screw goes through the PCB into it. The PCB back stands 11.5 mm off the
 legs, clear of the back-side connectors (10.65 mm with their pins). Nothing is behind the connectors at the east
 end: the serial cable (X1), the SD ribbon (X5), USB (X2) and the 5-pin header (X4) plug in from behind. The east leg
 is notched where the ribbon plug passes.
@@ -45,8 +45,8 @@ MODULE = dict(
     hardware='Duet3D PanelDue 5i: 145.45 x 75.8 mm PCB, five M3 holes, display at 72 degrees',
     cells=(4, 2),
     parts={'tile': 'Tile - PanelDue 5i stand'},
-    hardware_kit=[dict(qty=5, kind='insert', thread='M3', use='stand legs, pressed in from the back'),
-                  dict(qty=5, kind='screw', thread='M3', length=20, use='display to stand, through the PCB and boss')],
+    hardware_kit=[dict(qty=5, kind='insert', thread='M3', use='boss tops, pressed in from the front'),
+                  dict(qty=5, kind='screw', thread='M3', length=6, use='display to stand, through the PCB into the boss insert')],
 )
 
 BOARDS = ['Duet3D PanelDue 5i']
@@ -77,7 +77,7 @@ BX0 = round((4 * G - BOARD['l']) / 2, 3)     # tile x of the board origin: centr
 STAND = DisplayStand(4, 2, BOARD, BX0, legs=[(BX0 - 1.4, BX0 + 14.6), (BX0 + 126.1, BX0 + 134.1)],
                      holes=BOARD['holes'], standoff=11.5, notches=[(BX0 + 132.4, BX0 + 135.0, 38.0, 62.0)],
                      gussets=[(BX0 - 1.4, BX0 + 14.6), (BX0 + 126.1, BX0 + 131.0)])
-SCREW = 20          # M3 x 20 through the PCB and boss into the leg insert (checked by bench.DisplayStand)
+SCREW = 6           # M3 x 6 through the PCB into the boss-top insert (checked by bench.DisplayStand)
 
 
 def build_parts(parent, m=None, inserts=None, hw=None):

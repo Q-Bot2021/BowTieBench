@@ -373,7 +373,8 @@ def p_interface():
         ['<code>MODULE</code>', '<code>dict(id, title, hardware, cells=(nx, ny), parts={part_id: component_name}, '
          'hardware_kit=[dict(qty, kind, thread, length, use)])</code>. <code>id</code> equals the folder name. '
          '<code>kind</code> is <code>insert</code> (size from <code>bench.INSERT</code>) or <code>screw</code> '
-         '(<code>length</code> in mm). The site adds four bumpers to every tile.'],
+         '(<code>length</code> in mm; <code>into=\'board\'</code> when it threads into the board\u2019s own tapped '
+         'posts rather than an insert). The site adds four bumpers to every tile.'],
         ['<code>build_parts(parent, m=None, inserts=None, hw=None)</code>', 'Builds every printable part in the module '
          'frame and returns <code>{part_id: component}</code>. <code>parent</code> is a component or a '
          '<code>{part_id: component}</code> map (resolved by <code>bench.part_parent</code>). <code>m</code> is an '

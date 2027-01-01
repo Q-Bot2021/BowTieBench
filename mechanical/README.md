@@ -34,16 +34,22 @@ its exported STL (for slicing) and STP (for CAD) files beside it.
 | Other SBC | [lattepanda_3_delta](components/lattepanda_3_delta/) | LattePanda 3 Delta | 4×3 | tile, optional cover |
 | NVIDIA Jetson | [jetson_orin_nano](components/jetson_orin_nano/) | Jetson Orin Nano, Orin Nano Super and Nano 2GB developer kits | 3×3 | tile |
 | NVIDIA Jetson | [jetson_agx_thor](components/jetson_agx_thor/) | Jetson AGX Thor developer kit (print two cradles, end to end) | 3×4 each | end cradle, strap |
-| Duet3D | [duet3d_100x123](components/duet3d_100x123/) | Duet 3 Mini 5+, Duet 2 WiFi / Ethernet / Maestro, DueX5 / DueX2 (M4) | 3×4 | tile |
-| Duet3D | [duet3_mb6hc](components/duet3_mb6hc/) | Duet 3 Main Board 6HC (M4) | 4×4 | tile |
-| Duet3D | [duet3_mb6xd](components/duet3_mb6xd/) | Duet 3 Main Board 6XD (M4) | 4×4 | tile |
-| Duet3D | [duet3_exp3hc](components/duet3_exp3hc/) | Duet 3 Expansion 3HC (M4) | 3×3 | tile |
-| Duet3D | [duet3_exp1hcl](components/duet3_exp1hcl/) | Duet 3 Expansion 1HCL (M3) | 2×3 | tile |
-| Duet3D | [duet3_exp1xd](components/duet3_exp1xd/) | Duet 3 Expansion 1XD (M3) | 2×2 | tile |
-| Duet3D | [duet3_tool_distribution](components/duet3_tool_distribution/) | Duet 3 Tool Distribution Board (M3) | 2×2 | tile |
-| Duet3D | [duet3_szp](components/duet3_szp/) | Duet 3 Scanning Z Probe (M2) | 2×1 | tile |
-| Duet3D | [paneldue_5i](components/paneldue_5i/) | PanelDue 5i, inclined at 72° | 4×2 | stand |
-| Duet3D | [paneldue_7i](components/paneldue_7i/) | PanelDue 7i, inclined across two end stands | 3×2 each | west and east stands |
+| Duet 3 | [duet3d_100x123](components/duet3d_100x123/) | Duet 3 Mini 5+, Duet 2 WiFi / Ethernet / Maestro, DueX5 / DueX2 (M4) | 3×4 | tile |
+| Duet 3 | [duet3_mb6hc](components/duet3_mb6hc/) | Duet 3 Main Board 6HC (M4) | 4×4 | tile |
+| Duet 3 | [duet3_mb6xd](components/duet3_mb6xd/) | Duet 3 Main Board 6XD (M4) | 4×4 | tile |
+| Duet 3 | [duet3_exp3hc](components/duet3_exp3hc/) | Duet 3 Expansion 3HC (M4) | 3×3 | tile |
+| Duet 3 | [duet3_exp1hcl](components/duet3_exp1hcl/) | Duet 3 Expansion 1HCL (M3) | 2×3 | tile |
+| Duet 3 | [duet3_exp1xd](components/duet3_exp1xd/) | Duet 3 Expansion 1XD (M3) | 2×2 | tile |
+| Duet 3 | [duet3_tool_distribution](components/duet3_tool_distribution/) | Duet 3 Tool Distribution Board (M3) | 2×2 | tile |
+| Duet 3 | [duet3_szp](components/duet3_szp/) | Duet 3 Scanning Z Probe (M2) | 2×1 | tile |
+| Duet 2 | [duet2_expansion_bob](components/duet2_expansion_bob/) | Duet Expansion Breakout Board (M4) | 3×1 | tile |
+| Duet 2 | [duet_ir_probe](components/duet_ir_probe/) | Duet3D IR probe (M2.5) | 1×1 | tile |
+| PanelDue and DuetScreen | [paneldue_43](components/paneldue_43/) | PanelDue 4.3" with separate controller, inclined at 72° | 4×2 | stand |
+| PanelDue and DuetScreen | [paneldue_5](components/paneldue_5/) | PanelDue 5" with separate controller, inclined at 72° | 4×2 | stand |
+| PanelDue and DuetScreen | [paneldue_7](components/paneldue_7/) | PanelDue 7" with separate controller, across two end stands | 3×2 each | west and east stands |
+| PanelDue and DuetScreen | [paneldue_5i](components/paneldue_5i/) | PanelDue 5i, inclined at 72° | 4×2 | stand |
+| PanelDue and DuetScreen | [paneldue_7i](components/paneldue_7i/) | PanelDue 7i, inclined across two end stands | 3×2 each | west and east stands |
+| PanelDue and DuetScreen | [duetscreen_7](components/duetscreen_7/) | DuetScreen 7, screwed from behind into its posts | 4×2 | stand |
 | Other microcontrollers | [nucleo_h723zg](components/nucleo_h723zg/) | ST NUCLEO-H723ZG | 2×4 | tile, cover |
 | UI and displays | [adafruit_938_oled](components/adafruit_938_oled/) | Adafruit 938 128×64 OLED, inclined stand | 1×2 | tile, bezel cover |
 | Prototyping | [sparkfun_prt12615_breadboard](components/sparkfun_prt12615_breadboard/) | SparkFun PRT-12615 breadboard | 4×2 | tile |
