@@ -30,6 +30,7 @@ FOOT_D, FOOT_H, FOOT_IN = 10.5, 1.0, 9.0   # self-adhesive bumper recesses on th
 INSERT = {
     'M3': dict(od=4.6, length=5.7, hole=4.2, depth=6.7, boss=9.0, clear=3.4, head=6.2),
     'M2': dict(od=3.6, length=3.0, hole=3.3, depth=4.0, boss=6.5, clear=2.4, head=4.2),
+    'M4': dict(od=6.3, length=8.1, hole=5.7, depth=9.1, boss=11.0, clear=4.5, head=7.0),   # boards with 4.3 mm holes
 }
 
 COLORS = {
@@ -218,6 +219,9 @@ BOARD_COL_OD = 4.0          # printed column under each mounting hole (the Uno a
 BOARD_STANDOFF = 6.0        # PCB underside above the tile top on a standoff tile (the Uno value)
 BOARD_TAIL, BOARD_TAIL_CLR = 3.0, 0.3   # through-hole tail length below the PCB (assumed, as on the Uno); clearance
 M2_LENGTHS = (6, 8, 10, 12, 14, 16, 18, 20, 25)
+SCREW_LENGTHS = {'M2': M2_LENGTHS, 'M3': (6, 8, 10, 12, 14, 16, 18, 20, 25, 30, 35, 40),
+                 'M4': (8, 10, 12, 14, 16, 18, 20, 25, 30, 35, 40)}
+COL_OD = {'M2': BOARD_COL_OD, 'M3': 6.0, 'M4': 8.5}   # standoff column OD round the screw clearance bore
 HDR_H = 2.5                 # pin-header plastic under a pins-down board
 CRADLE_GALLERY = HDR_H + DUPONT_L + 11.0   # pins down: header plastic, Dupont housing, wire bend (the ESP32 gallery)
 CRADLE_RELIEF = 3.0         # the spine stays this far below the PCB underside, clear of bottom-side parts
@@ -300,31 +304,32 @@ def header_pins(h):
     return out
 
 
-def m2_screw(pcb_top):
-    """Longest standard M2 screw from the PCB top into a floor insert that does not leave the underside, and its tip
-    height. The insert sits between depth - length and depth above the underside."""
-    s = INSERT['M2']
-    length = max(n for n in M2_LENGTHS if pcb_top - n >= 0.3)
+def m2_screw(pcb_top, size='M2'):
+    """Longest standard screw (M2 by default) from the PCB top into a floor insert that does not leave the underside,
+    and its tip height. The insert sits between depth - length and depth above the underside."""
+    s = INSERT[size]
+    length = max(n for n in SCREW_LENGTHS[size] if pcb_top - n >= 0.3)
     tip = pcb_top - length
     if tip > s['depth'] - 1.5:
-        raise ValueError(f'M2 x {length} engages the insert by less than 1.5 mm')
+        raise ValueError(f'{size} x {length} engages the insert by less than 1.5 mm')
     return length, tip
 
 
-def standoff_tile(parent, m, inserts, name, nx, ny, board, place, standoff=BOARD_STANDOFF, screw=None):
-    """Open tile: a printed column under every mounting hole, M2 insert pressed into the floor from below, the board
-    screwed down from the top. `screw` is the M2 length the module's hardware kit lists; it is checked here."""
+def standoff_tile(parent, m, inserts, name, nx, ny, board, place, standoff=BOARD_STANDOFF, screw=None, size='M2'):
+    """Open tile: a printed column under every mounting hole, a heat-set insert (M2, or M3 for boards with M3 holes)
+    pressed into the floor from below, the board screwed down from the top. `screw` is the length the module's
+    hardware kit lists; it is checked here."""
     pcb_top = TB + standoff + board['t']
-    length, _ = m2_screw(pcb_top)
+    length, _ = m2_screw(pcb_top, size)
     if screw is not None and screw != length:
-        raise ValueError(f'{name}: the hardware kit lists M2 x {screw}, the column needs M2 x {length}')
+        raise ValueError(f'{name}: the hardware kit lists {size} x {screw}, the column needs {size} x {length}')
     x0, y0, x1, y1 = board_bbox(board)
     check_key_band([board_rect(place, x0, y0, x1, y1)], nx, ny, name + ' board')
     occ = L.new_component(parent, name, m)
     c = occ.component
     b = tile_base(c, nx, ny, name)
     seats = floor_insert_columns(c, b, [board_pt(place, hx, hy) for hx, hy, _ in board['holes']], TB + standoff,
-                                 BOARD_COL_OD, 'M2', name='board columns')
+                                 COL_OD[size], size, name='board columns')
     if board.get('tails'):
         # relieve the columns wherever a through-hole tail hangs below the PCB (the Uno DC-jack lesson)
         zr = TB + standoff - BOARD_TAIL - BOARD_TAIL_CLR
@@ -333,7 +338,7 @@ def standoff_tile(parent, m, inserts, name, nx, ny, board, place, standoff=BOARD
                 TB + standoff - zr + 0.01, 'cut', b, name='tail reliefs')
     tile_sockets(c, b, nx, ny)
     L.color(b, COLORS['tile'], 'Bench tile')
-    place_inserts(c, seats, inserts, 'M2')
+    place_inserts(c, seats, inserts, size)
     return c
 
 
@@ -348,6 +353,8 @@ COVER_TUBE = 5.0            # tube OD where it lands on the PCB (inside a 6 mm h
 COVER_BOSS = 6.5            # boss OD round the screw-head counterbore, above the seat
 COVER_CB = 4.4              # counterbore for an M2 socket head (3.8 mm)
 COVER_PIN = 0.15            # locating pin: clearance per side in the PCB hole
+# M3 covers (boards with M3 holes): (tube OD, boss OD, head counterbore) for a 5.5 mm socket head
+COVER_SIZES = {'M2': (COVER_TUBE, COVER_BOSS, COVER_CB), 'M3': (7.0, 9.0, 6.2)}
 
 
 def board_top(board):
@@ -373,19 +380,20 @@ def _near(board, x, y, r):
     return top
 
 
-def cover_screw(board, standoff, screw_holes):
-    """Seat height above the PCB and M2 length for the cover screws: the head counterbore clears every part near a
+def cover_screw(board, standoff, screw_holes, size='M2'):
+    """Seat height above the PCB and screw length for the cover screws: the head counterbore clears every part near a
     screw hole, and the screw reaches the floor insert as the board screw does. Returns (seat, length)."""
     pcb_top = TB + standoff + board['t']
-    s = INSERT['M2']
-    need = max([3.0] + [_near(board, x, y, COVER_BOSS / 2 + 0.3) + 0.5 for x, y, _ in screw_holes])
-    n = min(x for x in M2_LENGTHS if pcb_top + need - x <= s['depth'] - 1.5)
+    s = INSERT[size]
+    boss = COVER_SIZES[size][1]
+    need = max([3.0] + [_near(board, x, y, boss / 2 + 0.3) + 0.5 for x, y, _ in screw_holes])
+    n = min(x for x in SCREW_LENGTHS[size] if pcb_top + need - x <= s['depth'] - 1.5)
     seat = max(need, n - pcb_top + 0.3)
     return seat, n
 
 
 def sbc_cover(parent, m, name, nx, ny, board, place, standoff, screw=None, openings=(), windows=(), tube_od=None,
-              pins=()):
+              pins=(), size='M2'):
     """Optional cover for a standoff-tile SBC (see COVER_T). openings: [(side, a0, a1)] cut the skirt from its bottom
     to the plate on board side 'S' (y = 0), 'N' (y = w), 'W' (x = 0) or 'E' (x = l), between board coordinates a0
     and a1 along that side. windows: board-frame rectangles through the plate. pins: indexes of mounting holes that
@@ -396,9 +404,10 @@ def sbc_cover(parent, m, name, nx, ny, board, place, standoff, screw=None, openi
     pcb_top = TB + standoff + board['t']
     holes = list(board['holes'])
     screws = [h for i, h in enumerate(holes) if i not in pins]
-    seat, n = cover_screw(board, standoff, screws)
+    seat, n = cover_screw(board, standoff, screws, size)
     if screw is not None and screw != n:
-        raise ValueError(f'{name}: the hardware kit lists M2 x {screw} for the cover, it needs M2 x {n}')
+        raise ValueError(f'{name}: the hardware kit lists {size} x {screw} for the cover, it needs {size} x {n}')
+    c_tube, c_boss, c_cb = COVER_SIZES[size]
     z0 = pcb_top + board_top(board) + COVER_CLR
     z1 = z0 + COVER_T
     bx0, by0, bx1, by1 = board_bbox(board)
@@ -429,22 +438,22 @@ def sbc_cover(parent, m, name, nx, ny, board, place, standoff, screw=None, openi
     L.prism(c, ops, zs - 0.1, z0 - zs + 0.1, 'cut', b, name='connector openings')
     wins = [board_rect(place, *w_) for w_ in windows]
     for i, (hx, hy, _) in enumerate(holes):
-        r = (tube_od or {}).get(i, COVER_TUBE) / 2 if i in pins else COVER_BOSS / 2
+        r = (tube_od or {}).get(i, c_tube) / 2 if i in pins else c_boss / 2
         for _, a, b_, c_, d in wins:
             tx, ty = board_pt(place, hx, hy)
             if a - r < tx < c_ + r and b_ - r < ty < d + r and \
                     math.hypot(max(a - tx, 0, tx - c_), max(b_ - ty, 0, ty - d)) < r + 0.05:
                 raise ValueError(f'{name}: a window cuts the cover tube at hole {i + 1}')
     L.prism(c, wins, z0 - 0.1, COVER_T + 0.2, 'cut', b, name='access windows')
-    od = lambda i: (tube_od or {}).get(i, COVER_TUBE)   # noqa: E731
+    od = lambda i: (tube_od or {}).get(i, c_tube)   # noqa: E731
     tubes = [('circle', *board_pt(place, hx, hy), od(i) / 2) for i, (hx, hy, _) in enumerate(holes)]
     L.prism(c, tubes, pcb_top, z0 - pcb_top + 0.01, 'join', b, name='tubes on the mounting holes')
     sp = [board_pt(place, hx, hy) for hx, hy, _ in screws]
-    L.prism(c, [('circle', x, y, COVER_BOSS / 2) for x, y in sp], pcb_top + seat, z0 - pcb_top - seat + 0.01, 'join',
+    L.prism(c, [('circle', x, y, c_boss / 2) for x, y in sp], pcb_top + seat, z0 - pcb_top - seat + 0.01, 'join',
             b, name='screw bosses')
-    L.prism(c, [('circle', x, y, INSERT['M2']['clear'] / 2) for x, y in sp], pcb_top - 0.01, z1 - pcb_top + 0.02, 'cut',
+    L.prism(c, [('circle', x, y, INSERT[size]['clear'] / 2) for x, y in sp], pcb_top - 0.01, z1 - pcb_top + 0.02, 'cut',
             b, name='screw bores')
-    L.prism(c, [('circle', x, y, COVER_CB / 2) for x, y in sp], pcb_top + seat, z1 - pcb_top - seat + 0.1, 'cut', b,
+    L.prism(c, [('circle', x, y, c_cb / 2) for x, y in sp], pcb_top + seat, z1 - pcb_top - seat + 0.1, 'cut', b,
             name='screw-head counterbores')
     pp = [(board_pt(place, hx, hy), d) for i, (hx, hy, d) in enumerate(holes) if i in pins]
     if pp:
@@ -452,6 +461,119 @@ def sbc_cover(parent, m, name, nx, ny, board, place, standoff, screw=None, openi
                 'join', b, name='locating pins')
     L.color(b, COLORS['cover'], 'Bench cover')
     return c
+
+
+# Display stands (PanelDue): the display leans back on inclined legs, face to the south, so its back-side connectors
+# stay open to plug in from behind. A leg is an inclined plate strip under a column of mounting holes; each hole sits
+# on a boss whose 45 degree underside wedge lets it print without supports (a plain column out of a 72 degree plate
+# would print nearly horizontal). The screw goes through the board and boss into a heat-set insert pressed into the
+# back of the leg.
+DISPLAY_TILT = 72.0         # plate angle from horizontal (the OLED stand's)
+DISPLAY_T = 8.0             # leg thickness: holds an M3 insert pressed in from the back
+DISPLAY_BOSS = 7.0          # boss width across the plate and along it
+
+
+class DisplayStand:
+    """Geometry of one inclined display stand on an nx x ny tile. board: the BOARD dict, in the board frame with Z = 0
+    the FRONT (display) face and back-side parts at negative Z. bx0: tile x of the board-frame origin (it may lie off
+    this tile when two stands share one display). legs: [(u0, u1)] tile-x ranges of the leg strips. holes: the board
+    holes this stand carries. standoff: PCB back above the leg front, clear of every back-side part (board['bottom']).
+    notches: [(u0, u1, by0, by1)] cut through a leg (tile x, board-frame y) where a plug on a back-side connector
+    passes. gussets: [(u0, u1)] tile-x spans of the back gussets (default: the legs), kept clear of plugs."""
+
+    def __init__(self, nx, ny, board, bx0, legs, holes, standoff, vb=10.0, tilt=DISPLAY_TILT, size='M3', notches=(),
+                 gussets=None):
+        self.nx, self.ny, self.board, self.bx0, self.legs, self.holes = nx, ny, board, bx0, legs, holes
+        self.notches, self.gussets = notches, gussets if gussets is not None else legs
+        self.so, self.vb, self.size, self.T = standoff, vb, size, DISPLAY_T
+        self.C, self.S = math.cos(math.radians(tilt)), math.sin(math.radians(tilt))
+        self.U, self.V, self.W = (1.0, 0.0, 0.0), (0.0, self.C, self.S), (0.0, -self.S, self.C)
+        if standoff < board.get('bottom', 0.0) + 0.5:
+            raise ValueError(f'standoff {standoff} does not clear the {board.get("bottom")} mm back-side parts')
+        r = DISPLAY_BOSS / 2
+        self.vtop = vb + max(y for _, y, _ in board['holes']) + r + 3.0
+        front = max([p[6] for p in board.get('parts', [])] + [0.0])
+        w_front = standoff + board['t'] + front
+        _, ky0, _, ky1 = key_band(nx, ny)
+        y_front = vb * self.C - w_front * self.S
+        y_back = self.vtop * self.C + self.T * self.S
+        self.yb = (ky0 - y_front + ky1 - y_back) / 2
+        if y_back - y_front > ky1 - ky0:
+            raise ValueError(f'display stand is {y_back - y_front:.1f} mm deep; the free band is {ky1 - ky0:.1f} mm')
+        kx0, _, kx1, _ = key_band(nx, ny)
+        for u0, u1 in legs:
+            if u0 < kx0 or u1 > kx1:
+                raise ValueError(f'display stand leg {u0:.1f}-{u1:.1f} enters a key path ({kx0:.2f}-{kx1:.2f})')
+        s = INSERT[size]
+        for hx, hy, _ in holes:
+            u = bx0 + hx      # the insert bore must lie inside a leg; the boss may overhang it a little
+            if not any(u0 <= u - s['hole'] / 2 - 0.6 and u + s['hole'] / 2 + 0.6 <= u1 for u0, u1 in legs):
+                raise ValueError(f'hole at board x {hx} (tile x {u:.1f}) has no leg round its insert')
+            for n0, n1, y0, y1 in notches:
+                if n0 < u + s['hole'] / 2 + 0.6 and u - s['hole'] / 2 - 0.6 < n1 and y0 - r < hy < y1 + r:
+                    raise ValueError(f'a leg notch cuts the insert at board ({hx}, {hy})')
+        front_w = standoff + board['t']
+        self.screw = max(n for n in SCREW_LENGTHS[size] if front_w + self.T - n >= 0.3)
+        tip = front_w - self.screw
+        if tip > -self.T + s['length'] - 1.5:
+            raise ValueError(f'{size} x {self.screw} engages the insert by less than 1.5 mm')
+
+    def OP(self, u, v, w):
+        """Stand frame -> tile mm: u east, v up the leg, w out of the leg front toward the viewer."""
+        return (u, self.yb + v * self.C - w * self.S, TB + v * self.S + w * self.C)
+
+    def board_pt(self, bx, by, Z=0.0):
+        return self.OP(self.bx0 + bx, self.vb + by, self.so + self.board['t'] + Z)
+
+    def ref_xform(self, ox=0.0, oy=0.0):
+        o = self.board_pt(0, 0)
+        return L.xform_axes((o[0] + ox, o[1] + oy, o[2]), self.U, self.V, self.W)
+
+    def _vw(self, pts):
+        return ('poly', [self.OP(0, v, w) for v, w in pts])
+
+    def build(self, parent, m, inserts, name, screw=None):
+        if screw is not None and screw != self.screw:
+            raise ValueError(f'{name}: the hardware kit lists {self.size} x {screw}, the stand needs '
+                             f'{self.size} x {self.screw}')
+        occ = L.new_component(parent, name, m)
+        c = occ.component
+        b = tile_base(c, self.nx, self.ny, name)
+        yz, T, so, r = c.yZConstructionPlane, self.T, self.so, DISPLAY_BOSS / 2
+        for u0, u1 in self.legs:
+            L.prism_on(c, yz, [self._vw([(0, -T), (self.vtop, -T), (self.vtop, 0), (0, 0)])], u0, u1 - u0, 'join', b,
+                       self.U, name='stand leg')
+        v0 = T * self.C / self.S                     # where the leg back meets the tile top
+        bt = self.OP(0, self.vtop - 3.0, -T + 0.2)
+        gus = ('poly', [self.OP(0, v0, -T + 0.2), bt, (0, bt[1], TB)])
+        for u0, u1 in self.gussets:
+            L.prism_on(c, yz, [gus], u0, u1 - u0, 'join', b, self.U, name='stand gusset')
+        for n0, n1, y0, y1 in self.notches:
+            L.prism_on(c, yz, [self._vw([(self.vb + y0, -T - 0.2), (self.vb + y1, -T - 0.2), (self.vb + y1, 0.2),
+                                         (self.vb + y0, 0.2)])], n0, n1 - n0, 'cut', b, self.U, name='plug notch')
+        for hx, hy, _ in self.holes:
+            u, v = self.bx0 + hx, self.vb + hy
+            boss = self._vw([(v + r, -0.1), (v + r, so), (v - r, so), (v - r - so, -0.1)])
+            L.prism_on(c, yz, [boss], u - r, DISPLAY_BOSS, 'join', b, self.U, name='board boss')
+        s = INSERT[self.size]
+        front = L.planar_face(b, self.W)
+        L.prism_on(c, front, [('circle', self.OP(self.bx0 + hx, self.vb + hy, 0), s['clear'] / 2)
+                              for hx, hy, _ in self.holes], so + 0.1, -(so + T + 0.3), 'cut', b, self.W,
+                   name='board screw bores')
+        back_n = (0.0, self.S, -self.C)
+        back = L.planar_face(b, back_n)
+        bh = [self.OP(self.bx0 + hx, self.vb + hy, -T) for hx, hy, _ in self.holes]
+        L.prism_on(c, back, [('circle', p, s['hole'] / 2) for p in bh], 0, -s['depth'], 'cut', b, back_n,
+                   name=f'{self.size} insert bores (from the back)')
+        tile_sockets(c, b, self.nx, self.ny)
+        L.color(b, COLORS['tile'], 'Bench tile')
+        for p in bh:     # inserts pressed in from the back face; screw tension pulls them into the leg
+            mi = L.xform_axes(p, self.U, self.V, self.W)
+            if inserts.get(self.size) is None:
+                inserts[self.size] = build_insert(c, mi, self.size)
+            else:
+                L.add_instance(c, inserts[self.size], mi)
+        return c
 
 
 def _rows_along_x(board, place):
@@ -710,10 +832,11 @@ def build_insert(parent, m, size):
     s = INSERT[size]
     occ = L.new_component(parent, f'REF - Heat-set insert {size}x{s["length"]}', m)
     c = occ.component
-    b = L.prism(c, [('circle', 0, 0, s['od'] / 2), ('circle', 0, 0, (2.5 if size == 'M3' else 1.6) / 2)], 0, s['length'],
+    bore = {'M2': 1.6, 'M3': 2.5, 'M4': 3.3}[size]
+    b = L.prism(c, [('circle', 0, 0, s['od'] / 2), ('circle', 0, 0, bore / 2)], 0, s['length'],
                 'new', name='brass insert')
     # remove the thread bore region
-    L.prism(c, [('circle', 0, 0, (2.5 if size == 'M3' else 1.6) / 2)], -0.1, s['length'] + 0.2, 'cut', b, name='bore')
+    L.prism(c, [('circle', 0, 0, bore / 2)], -0.1, s['length'] + 0.2, 'cut', b, name='bore')
     L.color(b, COLORS['brass'], 'Bench brass')
     return c
 

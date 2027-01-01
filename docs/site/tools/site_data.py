@@ -35,6 +35,11 @@ CATEGORIES = [
     ('cat-jetson', 'NVIDIA Jetson', 'NVIDIA Jetson developer kits, measured from NVIDIA\u2019s own STEP models. '
      'The AGX Orin, Xavier NX and original Nano kits follow once their CAD is checked.',
      ['jetson_orin_nano', 'jetson_agx_thor']),
+    ('cat-duet3d', 'Duet3D', 'Duet3D 3D-printer controllers, expansion boards and PanelDue displays, from Duet3D\u2019s '
+     'open KiCad files and drawings. Expansions that plug straight onto a main board (Mini 2+, Mini 2XD) and the '
+     'tool boards need no tile.',
+     ['duet3d_100x123', 'duet3_mb6hc', 'duet3_mb6xd', 'duet3_exp3hc', 'duet3_exp1hcl', 'duet3_exp1xd',
+      'duet3_tool_distribution', 'duet3_szp', 'paneldue_5i', 'paneldue_7i']),
     ('cat-other-mcu', 'Other microcontrollers', 'Microcontroller boards from other makers.', ['nucleo_h723zg']),
     ('cat-ui', 'UI and displays', 'Displays and controls.', ['adafruit_938_oled']),
     ('cat-prototyping', 'Prototyping', 'Breadboards.', ['sparkfun_prt12615_breadboard', 'elegoo_30row_breadboard']),
@@ -61,8 +66,8 @@ def brd(board, pn, size, source, link=None, digikey=None, cad='pass', **kw):
 
 
 STANDOFF_FEATURES = [
-    'Printed &Oslash;4 mm columns carry the board on its mounting holes. M2 inserts press into the floor from below, '
-    'and M2 screws go down through the board into them.',
+    'Printed &Oslash;{col} mm columns carry the board on its mounting holes. {size} inserts press into the floor from '
+    'below, and {size} screws go down through the board into them.',
     'The board and everything that overhangs it stay clear of every socket, so keys drop in from above.',
     'The board screws down through its own mounting holes, so it cannot lift or slide.',
 ]
@@ -95,7 +100,15 @@ SCREW_CRADLE_FEATURES = [
 ]
 
 
-def family(nav, short, headline, lead, boards, style, extra=(), print_notes=None, retain='clamp', cover=False, **kw):
+def standoff_features(size='M2'):
+    """The shared standoff-tile features for a screw size (the column grows with it: bench.COL_OD)."""
+    col = {'M2': '4', 'M3': '6', 'M4': '8.5'}[size]
+    text = STANDOFF_FEATURES[0].format(col=col, size=size)
+    return [text] + STANDOFF_FEATURES[1:]
+
+
+def family(nav, short, headline, lead, boards, style, extra=(), print_notes=None, retain='clamp', cover=False,
+           size='M2', **kw):
     """A board-family module entry: the style's shared features follow the module's own. The first board is the
     module's CAD reference model, so its check is a full pass.
     retain: how a cradle holds its board ('clamp' or 'screws'); style 'standoff+cover' (or cover=True): a standoff
@@ -104,9 +117,9 @@ def family(nav, short, headline, lead, boards, style, extra=(), print_notes=None
     if style == 'standoff+cover':
         style, cover = 'standoff', True
     if style == 'standoff':
-        feats = list(extra) + STANDOFF_FEATURES + (COVER_FEATURES if cover else [])
+        feats = list(extra) + standoff_features(size) + (COVER_FEATURES if cover else [])
         notes = print_notes or ['Print flat on its underside, with no supports.',
-                                'Press the M2 inserts in from the underside of the floor.']
+                                f'Press the {size} inserts in from the underside of the floor.']
         if cover:
             notes = notes + ['Print the cover top face down. The skirt openings need no supports.']
         kind = 'Tile + cover' if cover else 'Tile'
@@ -709,6 +722,133 @@ MODULES.update({
         ['The QT Py has castellated pads: solder pin headers pins down. It has no mounting holes, so it is '
          'clamped.']),
 })
+
+DUET = 'https://docs.duet3d.com/Duet3D_hardware/'
+DUET_GH = 'https://github.com/Duet3D/'
+DUET_NOTE = ('Part heights are estimates: the tile uses only the outline and the holes, both from Duet3D\u2019s KiCad '
+             'files.')
+PANELDUE_NOTES = ['Print flat on its underside, with no supports: the legs lean back at 72&deg; and each boss has '
+                  'a 45&deg; wedge underneath.', 'Press the M3 inserts into the back of the legs until flush.']
+
+
+def paneldue_features(extra):
+    return list(extra) + [
+        'The display leans back at 72&deg; and faces south. Its controller is on the display PCB, so the stand takes '
+        'the whole unit: nothing else to mount.',
+        'Each mounting hole sits on a boss; an M3 screw goes through the PCB and boss into an insert pressed into the '
+        'back of the leg. The board cannot lift or slide.',
+        'The PCB back stands 11.5 mm off the legs, clear of the back-side connectors with their pins. Nothing sits '
+        'behind the connectors: the serial cable, SD ribbon and USB plug in from behind, and the leg is notched where '
+        'a plug passes.',
+    ]
+
+
+MODULES.update({
+    'duet3d_100x123': family(
+        'Duet3D 100 x 123 boards', 'Duet 100 x 123', 'One tile for every Duet3D board on the 100 x 123 mm footprint',
+        'The <b>Duet 3 Mini 5+, Duet 2 WiFi, Duet 2 Ethernet, Duet 2 Maestro, DueX5 and DueX2</b> share the '
+        '100 &times; 123 mm outline and the 92 &times; 115 mm hole pattern. The USB and network edge faces south.',
+        [brd('Duet 3 Mini 5+ WiFi', 'Mini 5+ WiFi v1.02', '100 x 123 mm PCB', 'Duet3D KiCad layout (v1.02)',
+             DUET + 'Duet_3_family/Duet_3_Mini_5+_Hardware_Overview'),
+         brd('Duet 3 Mini 5+ Ethernet', 'Mini 5+ Ethernet v1.03', '100 x 123 mm PCB',
+             'Duet3D KiCad layout: same outline and holes', DUET + 'Duet_3_family/Duet_3_Mini_5+_Hardware_Overview',
+             cad='holes'),
+         brd('Duet 2 WiFi', 'Duet 2 WiFi v1.06', '100 x 123 mm PCB', 'Duet3D KiCad layout (Duet 2 v1.06): same holes',
+             DUET + 'Duet_2_family/Duet_2_WiFi_Ethernet_Hardware_Overview', cad='holes'),
+         brd('Duet 2 Ethernet', 'Duet 2 Ethernet v1.06', '100 x 123 mm PCB',
+             'Duet3D KiCad layout (Duet 2 v1.06): same holes',
+             DUET + 'Duet_2_family/Duet_2_WiFi_Ethernet_Hardware_Overview', cad='holes'),
+         brd('Duet 2 Maestro', 'Maestro v1.0', '100 x 123 mm PCB', 'Duet3D KiCad layout: same holes',
+             DUET + 'Duet_2_family/Duet_2_Maestro_Hardware_Overview', cad='holes'),
+         brd('DueX5', 'DueX5 v0.11', '100 x 123 mm PCB', 'Duet3D KiCad layout: same holes',
+             DUET + 'Duet_2_family/DueX2_and_DueX5', cad='holes'),
+         brd('DueX2', 'DueX2 (DueX5 PCB)', '100 x 123 mm PCB', 'Duet3D: the DueX5 PCB, differently populated',
+             DUET + 'Duet_2_family/DueX2_and_DueX5', cad='holes')],
+        'standoff',
+        ['3 &times; 4 cells. M4 screws, as Duet3D recommends for these 4.2&ndash;4.3 mm holes, so the board has no '
+         'play on them.',
+         'The columns are 8 mm tall, clear of the underside capacitors on the Mini 5+ WiFi and Duet 2.',
+         'A Mini 2+ or Mini 2XD plugs onto the Mini 5+ on its own standoffs and needs no tile of its own.',
+         DUET_NOTE], size='M4'),
+    'duet3_mb6hc': family(
+        'Duet 3 Main Board 6HC', 'Duet 3 6HC', 'A 4 x 4 tile for the Duet 3 Main Board 6HC',
+        'The <b>Duet 3 Main Board 6HC</b> (v1.01 and v1.02) is 134 &times; 140 mm with an M4 hole in each corner. '
+        'USB and Ethernet face south; the CAN socket faces east.',
+        [brd('Duet 3 Main Board 6HC', '6HC v1.02', '134 x 140 mm PCB', 'Duet3D KiCad layout (v1.01 and v1.02)',
+             DUET + 'Duet_3_family/Duet_3_Mainboard_6HC_Hardware_Overview')],
+        'standoff',
+        ['8 mm columns: Duet3D asks for at least 5 mm standoffs under the 6HC.', DUET_NOTE], size='M4'),
+    'duet3_mb6xd': family(
+        'Duet 3 Main Board 6XD', 'Duet 3 6XD', 'A 4 x 4 tile for the Duet 3 Main Board 6XD',
+        'The <b>Duet 3 Main Board 6XD</b> is 115 &times; 140 mm with four M4 holes. USB and Ethernet face south; the '
+        'CAN socket faces east.',
+        [brd('Duet 3 Main Board 6XD', '6XD v1.01', '115 x 140 mm PCB', 'Duet3D KiCad layout (v1.01)',
+             DUET + 'Duet_3_family/Duet_3_Mainboard_6XD_Hardware_Overview')],
+        'standoff',
+        ['4 &times; 4 cells, not 3 &times; 4: on 3 &times; 4 a connector more than 2.85 mm beyond the 115 mm PCB '
+         'would block a key path.', 'The two small 2.5 mm holes are not used.',
+         'Duet3D\u2019s v1.02 folder has no layout; the tile follows v1.01.', DUET_NOTE], size='M4'),
+    'duet3_exp3hc': family(
+        'Duet 3 Expansion 3HC', 'Duet 3 3HC', 'A 3 x 3 tile for the Duet 3 Expansion 3HC',
+        'The <b>Duet 3 Expansion 3HC</b> is 100 &times; 100 mm with an M4 hole in each corner. Its two CAN sockets '
+        'face north.',
+        [brd('Duet 3 Expansion 3HC', '3HC v1.02', '100 x 100 mm PCB', 'Duet3D KiCad layout (v1.02)',
+             DUET + 'Duet_3_family/Duet_3_Expansion_3HC')],
+        'standoff', [DUET_NOTE], size='M4'),
+    'duet3_exp1hcl': family(
+        'Duet 3 Expansion 1HCL', 'Duet 3 1HCL', 'A 2 x 3 tile for the Duet 3 Expansion 1HCL',
+        'The <b>Duet 3 Expansion 1HCL</b> closed-loop board (v1.0a and v2.0) is 58 &times; 86 mm with four M3 holes. '
+        'Its two CAN sockets face west.',
+        [brd('Duet 3 Expansion 1HCL', '1HCL v1.0a / v2.0', '58 x 86 mm PCB',
+             'Duet3D KiCad layout (v1.0a) and STEP (v2.0)', DUET + 'Duet_3_family/Duet_3_Expansion_1HCL')],
+        'standoff', [DUET_NOTE], size='M3'),
+    'duet3_exp1xd': family(
+        'Duet 3 Expansion 1XD', 'Duet 3 1XD', 'A 2 x 2 tile for the Duet 3 Expansion 1XD',
+        'The <b>Duet 3 Expansion 1XD</b> is 50 &times; 55 mm with four M3 holes. Its two CAN sockets face west.',
+        [brd('Duet 3 Expansion 1XD', '1XD v1.1', '50 x 55 mm PCB', 'Duet3D KiCad layout (v1.1)',
+             DUET + 'Duet_3_family/Duet_3_Expansion_1XD')],
+        'standoff', [DUET_NOTE], size='M3'),
+    'duet3_tool_distribution': family(
+        'Duet 3 Tool Distribution Board', 'Tool distribution', 'A 2 x 2 tile for the Duet 3 Tool Distribution Board',
+        'The <b>Duet 3 Tool Distribution Board</b> is 70 &times; 55 mm with four M3 holes. The CAN pair faces south '
+        'and the tool connectors face north.',
+        [brd('Duet 3 Tool Distribution Board', 'v1.0', '70 x 55 mm PCB', 'Duet3D dimension drawing (v1.0)',
+             DUET + 'Duet_3_family/Duet_3_Tool_Distribution_Board')],
+        'standoff', ['Hole positions are from Duet3D\u2019s drawing; part heights are estimates.'], size='M3'),
+    'duet3_szp': family(
+        'Duet 3 Scanning Z Probe', 'Scanning Z probe', 'A 2 x 1 tile for wiring and setting up the Scanning Z Probe',
+        'The <b>Duet 3 Scanning Z Probe</b> is 20 &times; 38 mm with three M2 holes. It lies flat for wiring and '
+        'firmware setup; calibrate it on the printer.',
+        [brd('Duet 3 Scanning Z Probe', 'SZP v1.0', '20 x 38 mm PCB', 'Duet3D KiCad layout (v1.0)',
+             DUET + 'Duet_3_family/Duet_3_Scanning_Z_Probe')],
+        'standoff', ['The coil faces the tile floor, 6 mm away.', DUET_NOTE]),
+    'paneldue_5i': dict(
+        nav='PanelDue 5i', short='PanelDue 5i', kind='Stand',
+        headline='An inclined stand for the PanelDue 5i touch display',
+        lead='The <b>PanelDue 5i</b> leans back at 72&deg; on a 4 &times; 2 tile, held by all five of its M3 holes.',
+        features=paneldue_features(['The 5i is 145.45 &times; 75.8 mm; its hole x offset (2.6 mm) is read off '
+                                    'Duet3D\u2019s drawing, whose 127.5 mm hole spacing is exact.']),
+        boards=[brd('Duet3D PanelDue 5i', 'PanelDue 5i', '145.45 x 75.8 mm PCB, integrated controller',
+                    'Duet3D dimension drawings (front, side, back)', 'https://docs.duet3d.com/User_manual/Connecting_hardware/Display_PanelDue',
+                    cad='pass')],
+        fits=[], print_notes=PANELDUE_NOTES, retain='screws'),
+    'paneldue_7i': dict(
+        nav='PanelDue 7i', short='PanelDue 7i', kind='Stand pair',
+        headline='Two inclined end stands for the PanelDue 7i touch display',
+        lead='The <b>PanelDue 7i</b> is 192 mm wide, wider than any tile, so it leans back at 72&deg; across two '
+             '3 &times; 2 end stands placed side by side. Print both parts.',
+        features=paneldue_features([
+            'Its four holes are 174 mm apart, more than the 165 mm free band of a 4-cell tile. The west stand '
+            'carries the two west holes and the east stand the two east holes; the hole pattern is centred on the pair, '
+            'so the stands are mirror images.',
+            'Fit the keys at the joint between the two stands before you mount the display: it covers them.']),
+        boards=[brd('Duet3D PanelDue 7i', 'PanelDue 7i', '192 x 104 mm PCB, integrated controller',
+                    'Duet3D dimension drawings (front, side, back)', 'https://docs.duet3d.com/User_manual/Connecting_hardware/Display_PanelDue',
+                    cad='pass')],
+        fits=[], print_notes=PANELDUE_NOTES + ['Print both stands: the west (tile) and the east (tile_east) part.'],
+        retain='screws'),
+})
+
 
 # Navigation tree: (slug, title, children). build_site.py puts the categories and their modules under 'catalogue'.
 NAV = [

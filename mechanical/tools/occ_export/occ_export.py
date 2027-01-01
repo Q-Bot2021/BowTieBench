@@ -64,9 +64,12 @@ class Op3:
         a = cq.Vector(*self.along)
         out = None
         for s in self.shapes:
-            if s[0] != 'poly':
-                raise ValueError(f'prism_on {self.name}: only polygons are recorded')
-            w = cq.Wire.makePolygon([cq.Vector(*p) for p in s[1]], close=True)
+            if s[0] == 'circle':      # ('circle', centre, r): a circle normal to `along`
+                w = cq.Wire.makeCircle(s[2], cq.Vector(*s[1]), a)
+            elif s[0] == 'poly':
+                w = cq.Wire.makePolygon([cq.Vector(*p) for p in s[1]], close=True)
+            else:
+                raise ValueError(f'prism_on {self.name}: unsupported profile {s[0]!r}')
             f = cq.Face.makeFromWires(w).translate(a * self.start)
             t = cq.Solid.extrudeLinear(f, a * self.h)
             out = t if out is None else out.fuse(t)
@@ -75,8 +78,11 @@ class Op3:
 
 class Recorder:
     def __enter__(self):
-        self.saved = {k: getattr(L, k) for k in ('prism', 'prism_on', 'new_component', 'color', 'xform', 'add_instance')}
+        self.saved = {k: getattr(L, k) for k in ('prism', 'prism_on', 'new_component', 'color', 'xform', 'add_instance',
+                                                 'planar_face', 'xform_axes')}
+        L.planar_face = lambda body, normal, *a, **k: ('face', tuple(normal))   # prism_on only needs `along`
         L.xform = lambda x=0.0, y=0.0, z=0.0, rot_deg=0.0, rx_deg=0.0: (x, y, z, rot_deg, rx_deg)
+        L.xform_axes = lambda origin, xv, yv, zv: ('axes', tuple(origin), tuple(xv), tuple(yv), tuple(zv))
 
         def new_component(parent, name, m=None):
             c = Comp(name, m)
@@ -152,7 +158,10 @@ def solid(body):
 
 
 def place(shape, xf):
-    """Apply a benchlib.xform placement: rotate about X, then about Z, then translate."""
+    """Apply a benchlib.xform placement (rotate about X, then about Z, then translate) or a benchlib.xform_axes frame."""
+    if xf[0] == 'axes':
+        _, o, xv, yv, zv = xf       # right-handed: yv = zv x xv
+        return shape.moved(cq.Location(cq.Plane(cq.Vector(*o), cq.Vector(*xv), cq.Vector(*zv))))
     x, y, z, rot, rx = xf
     if rx:
         shape = shape.rotate(cq.Vector(0, 0, 0), cq.Vector(1, 0, 0), rx)
