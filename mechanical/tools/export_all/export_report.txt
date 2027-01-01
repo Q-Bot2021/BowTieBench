@@ -24,9 +24,9 @@
   "exporter": "OpenCascade (mechanical/tools/occ_export); Fusion re-export with tools/export_all pending",
   "tile": {
    "solid_bodies": 1,
-   "volume_cm3": 34.62,
-   ".stl": 455884,
-   ".stp": 498663,
+   "volume_cm3": 33.3,
+   ".stl": 354284,
+   ".stp": 443751,
    "ok": true
   },
   "ok": true,
@@ -42,9 +42,9 @@
   "exporter": "OpenCascade (mechanical/tools/occ_export); Fusion re-export with tools/export_all pending",
   "tile": {
    "solid_bodies": 1,
-   "volume_cm3": 16.88,
-   ".stl": 391884,
-   ".stp": 429941,
+   "volume_cm3": 15.96,
+   ".stl": 290284,
+   ".stp": 375496,
    "ok": true
   },
   "ok": true,
@@ -78,9 +78,9 @@
   "exporter": "OpenCascade (mechanical/tools/occ_export); Fusion re-export with tools/export_all pending",
   "tile": {
    "solid_bodies": 1,
-   "volume_cm3": 33.4,
-   ".stl": 455884,
-   ".stp": 498996,
+   "volume_cm3": 32.51,
+   ".stl": 354284,
+   ".stp": 444619,
    "ok": true
   },
   "ok": true,
@@ -96,9 +96,9 @@
   "exporter": "OpenCascade (mechanical/tools/occ_export); Fusion re-export with tools/export_all pending",
   "tile": {
    "solid_bodies": 1,
-   "volume_cm3": 34.18,
-   ".stl": 455884,
-   ".stp": 499189,
+   "volume_cm3": 36.54,
+   ".stl": 649884,
+   ".stp": 574313,
    "ok": true
   },
   "ok": true,
@@ -114,9 +114,9 @@
   "exporter": "OpenCascade (mechanical/tools/occ_export); Fusion re-export with tools/export_all pending",
   "tile": {
    "solid_bodies": 1,
-   "volume_cm3": 32.73,
-   ".stl": 455884,
-   ".stp": 498905,
+   "volume_cm3": 31.73,
+   ".stl": 355884,
+   ".stp": 473348,
    "ok": true
   },
   "ok": true,
@@ -149,6 +149,13 @@
    ".stp": 448500,
    "ok": true
   },
+  "cover": {
+   "solid_bodies": 1,
+   "volume_cm3": 10.54,
+   ".stl": 349884,
+   ".stp": 218396,
+   "ok": true
+  },
   "ok": true,
   "ref_check": {
    "overlap_mm3": 0.0,
@@ -172,14 +179,20 @@
  {
   "module": "elegoo_30row_breadboard",
   "label_issues": [],
+  "exporter": "OpenCascade (mechanical/tools/occ_export); Fusion re-export with tools/export_all pending",
   "tile": {
    "solid_bodies": 1,
-   "volume_cm3": 83.8,
-   ".stl": 243084,
-   ".stp": 201189,
+   "volume_cm3": 83.47,
+   ".stl": 572284,
+   ".stp": 721040,
    "ok": true
   },
-  "ok": true
+  "ok": true,
+  "ref_check": {
+   "overlap_mm3": 0.0,
+   "min_gap_mm": 0.0,
+   "ok": true
+  }
  },
  {
   "module": "esp32_c3_devkitm_1",
@@ -187,9 +200,9 @@
   "exporter": "OpenCascade (mechanical/tools/occ_export); Fusion re-export with tools/export_all pending",
   "tile": {
    "solid_bodies": 1,
-   "volume_cm3": 35.11,
-   ".stl": 455884,
-   ".stp": 499158,
+   "volume_cm3": 33.57,
+   ".stl": 354284,
+   ".stp": 444519,
    "ok": true
   },
   "ok": true,
@@ -205,9 +218,9 @@
   "exporter": "OpenCascade (mechanical/tools/occ_export); Fusion re-export with tools/export_all pending",
   "tile": {
    "solid_bodies": 1,
-   "volume_cm3": 35.5,
-   ".stl": 455884,
-   ".stp": 499265,
+   "volume_cm3": 33.96,
+   ".stl": 354284,
+   ".stp": 444618,
    "ok": true
   },
   "ok": true,
@@ -223,9 +236,9 @@
   "exporter": "OpenCascade (mechanical/tools/occ_export); Fusion re-export with tools/export_all pending",
   "tile": {
    "solid_bodies": 1,
-   "volume_cm3": 35.5,
-   ".stl": 455884,
-   ".stp": 499307,
+   "volume_cm3": 33.96,
+   ".stl": 354284,
+   ".stp": 444508,
    "ok": true
   },
   "ok": true,
@@ -241,9 +254,9 @@
   "exporter": "OpenCascade (mechanical/tools/occ_export); Fusion re-export with tools/export_all pending",
   "tile": {
    "solid_bodies": 1,
-   "volume_cm3": 35.11,
-   ".stl": 455884,
-   ".stp": 499383,
+   "volume_cm3": 33.57,
+   ".stl": 354284,
+   ".stp": 444497,
    "ok": true
   },
   "ok": true,
@@ -278,9 +291,9 @@
   "exporter": "OpenCascade (mechanical/tools/occ_export); Fusion re-export with tools/export_all pending",
   "tile": {
    "solid_bodies": 1,
-   "volume_cm3": 35.9,
-   ".stl": 455884,
-   ".stp": 499157,
+   "volume_cm3": 34.36,
+   ".stl": 354284,
+   ".stp": 444718,
    "ok": true
   },
   "ok": true,
@@ -296,9 +309,9 @@
   "exporter": "OpenCascade (mechanical/tools/occ_export); Fusion re-export with tools/export_all pending",
   "tile": {
    "solid_bodies": 1,
-   "volume_cm3": 37.85,
-   ".stl": 455884,
-   ".stp": 499359,
+   "volume_cm3": 36.33,
+   ".stl": 354284,
+   ".stp": 444587,
    "ok": true
   },
   "ok": true,
@@ -316,7 +329,14 @@
    "solid_bodies": 1,
    "volume_cm3": 162.96,
    ".stl": 878284,
-   ".stp": 590068,
+   ".stp": 590066,
+   "ok": true
+  },
+  "cover": {
+   "solid_bodies": 1,
+   "volume_cm3": 19.58,
+   ".stl": 448084,
+   ".stp": 194508,
    "ok": true
   },
   "ok": true,
@@ -356,6 +376,13 @@
    ".stp": 378741,
    "ok": true
   },
+  "cover": {
+   "solid_bodies": 1,
+   "volume_cm3": 9.77,
+   ".stl": 463084,
+   ".stp": 250460,
+   "ok": true
+  },
   "ok": true,
   "ref_check": {
    "overlap_mm3": 0.0,
@@ -374,6 +401,13 @@
    ".stp": 448114,
    "ok": true
   },
+  "cover": {
+   "solid_bodies": 1,
+   "volume_cm3": 13.7,
+   ".stl": 457784,
+   ".stp": 260963,
+   "ok": true
+  },
   "ok": true,
   "ref_check": {
    "overlap_mm3": 0.0,
@@ -387,9 +421,9 @@
   "exporter": "OpenCascade (mechanical/tools/occ_export); Fusion re-export with tools/export_all pending",
   "tile": {
    "solid_bodies": 1,
-   "volume_cm3": 35.35,
-   ".stl": 455884,
-   ".stp": 498443,
+   "volume_cm3": 34.11,
+   ".stl": 355884,
+   ".stp": 471985,
    "ok": true
   },
   "ok": true,
@@ -410,6 +444,13 @@
    ".stp": 378698,
    "ok": true
   },
+  "cover": {
+   "solid_bodies": 1,
+   "volume_cm3": 6.59,
+   ".stl": 462884,
+   ".stp": 236730,
+   "ok": true
+  },
   "ok": true,
   "ref_check": {
    "overlap_mm3": 0.0,
@@ -420,26 +461,37 @@
  {
   "module": "sparkfun_prt12615_breadboard",
   "label_issues": [],
+  "exporter": "OpenCascade (mechanical/tools/occ_export); Fusion re-export with tools/export_all pending",
   "tile": {
    "solid_bodies": 1,
-   "volume_cm3": 112.09,
-   ".stl": 257484,
-   ".stp": 228529,
+   "volume_cm3": 111.95,
+   ".stl": 581884,
+   ".stp": 801014,
    "ok": true
   },
-  "ok": true
+  "ok": true,
+  "ref_check": {
+   "overlap_mm3": 0.0,
+   "min_gap_mm": 0.0,
+   "ok": true
+  }
  },
  {
   "module": "usb_logic_analyzer_8ch",
   "label_issues": [],
-  "exporter": "OpenCascade stand-in (replayed bench.py ops); re-export in Fusion with tools/export_all",
+  "exporter": "OpenCascade (mechanical/tools/occ_export); Fusion re-export with tools/export_all pending",
   "tile": {
    "solid_bodies": 1,
-   "volume_cm3": 26.26,
-   ".stl": 477484,
-   ".stp": 451978,
+   "volume_cm3": 26.43,
+   ".stl": 380684,
+   ".stp": 475660,
    "ok": true
   },
-  "ok": true
+  "ok": true,
+  "ref_check": {
+   "overlap_mm3": 0.0,
+   "min_gap_mm": 0.0,
+   "ok": true
+  }
  }
 ]

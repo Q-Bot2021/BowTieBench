@@ -14,8 +14,9 @@ For each module this writes:
   board model overlaps a printed part (must be 0) and the smallest gap between them.
 
 Fusion stays the reference exporter (mechanical/tools/export_all): the report marks these entries as OpenCascade
-exports so a Fusion re-export can replace them. Modules that chamfer edges or emboss text (the key, the covers) need
-Fusion.
+exports so a Fusion re-export can replace them. prism_on (a profile on a construction plane, e.g. the 45 degree
+snap-clamp lips on the XZ plane) is supported; modules that chamfer edges or emboss text (the key, the labelled
+covers) need Fusion.
 """
 import importlib
 import json
@@ -46,13 +47,34 @@ class Body:
 class Comp:
     """A recorded component: its placement in the parent, its bodies and its child components."""
 
+    xZConstructionPlane = 'xz'
+
     def __init__(self, name, xf):
         self.name, self.xf, self.bodies, self.children = name, xf or (0, 0, 0, 0, 0), [], []
 
 
+class Op3:
+    """A benchlib.prism_on extrusion: closed polygons in model space, pushed from `start` to `start + h` along `along`."""
+
+    def __init__(self, shapes, start, h, along, op, name):
+        self.shapes, self.start, self.h, self.along, self.op, self.name = shapes, start, h, along, op, name
+
+    def tool(self):
+        a = cq.Vector(*self.along)
+        out = None
+        for s in self.shapes:
+            if s[0] != 'poly':
+                raise ValueError(f'prism_on {self.name}: only polygons are recorded')
+            w = cq.Wire.makePolygon([cq.Vector(*p) for p in s[1]], close=True)
+            f = cq.Face.makeFromWires(w).translate(a * self.start)
+            t = cq.Solid.extrudeLinear(f, a * self.h)
+            out = t if out is None else out.fuse(t)
+        return out
+
+
 class Recorder:
     def __enter__(self):
-        self.saved = {k: getattr(L, k) for k in ('prism', 'new_component', 'color', 'xform', 'add_instance')}
+        self.saved = {k: getattr(L, k) for k in ('prism', 'prism_on', 'new_component', 'color', 'xform', 'add_instance')}
         L.xform = lambda x=0.0, y=0.0, z=0.0, rot_deg=0.0, rx_deg=0.0: (x, y, z, rot_deg, rx_deg)
 
         def new_component(parent, name, m=None):
@@ -70,11 +92,18 @@ class Recorder:
             body.ops.append(C.Op(shapes, z0, h, 'cut' if op == 'cut' else 'join', name))
             return body
 
+        def prism_on(comp, plane, shapes3d, start, h, op, body, along, name=None):
+            if op == 'new' or body is None:
+                body = Body()
+                comp.bodies.append(body)
+            body.ops.append(Op3(shapes3d, start, h, along, 'cut' if op == 'cut' else 'join', name))
+            return body
+
         def color(body, rgb, *a, **k):
             if isinstance(body, Body):
                 body.rgb = tuple(rgb)
 
-        L.new_component, L.prism, L.color = new_component, prism, color
+        L.new_component, L.prism, L.prism_on, L.color = new_component, prism, prism_on, color
         L.add_instance = lambda *a, **k: None
         return self
 
@@ -104,11 +133,14 @@ def solid(body):
     """Replay a body's prism operations in order (a sketch's overlapping regions all extrude, as in Fusion)."""
     out = None
     for op in body.ops:
-        z0, z1 = sorted((op.z0, op.z1))
-        tool = None
-        for lp in op.loops:
-            s = _prism(lp, z0, z1)
-            tool = s if tool is None else tool.fuse(s)
+        if isinstance(op, Op3):
+            tool = op.tool()
+        else:
+            z0, z1 = sorted((op.z0, op.z1))
+            tool = None
+            for lp in op.loops:
+                s = _prism(lp, z0, z1)
+                tool = s if tool is None else tool.fuse(s)
         if out is None:
             out = tool
         elif op.op == 'cut':

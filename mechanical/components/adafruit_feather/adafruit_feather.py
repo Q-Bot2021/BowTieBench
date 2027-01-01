@@ -1,7 +1,10 @@
 """BowTieBench module adafruit_feather: 2 x 1 cell header cradle for the Adafruit Feather footprint (50.8 x 22.86 mm, 16- and 12-pin rows).
 
 The board stands on its pin headers, pins down, over an open gallery with room for a Dupont housing on
-every pin. Rails beside the header strips carry the PCB and locate the strips; posts stop it at both ends.
+every pin. Rails beside the header strips carry the PCB and locate the strips. Snap clamps at both PCB ends touch the ends and the PCB top line to line:
+no gap, no preload. Press the board down between them; spread a clamp to lift it out.
+Its holes sit 2.5 mm from the nearest pin: an M2 insert boss (6.5 mm) does not fit beside the Dupont
+housings, so snap clamps hold it.
 The cradle uses only the Feather outline and pin rows, which the Feather specification fixes;
 the mounting holes, which differ between Feathers, are not used.
 

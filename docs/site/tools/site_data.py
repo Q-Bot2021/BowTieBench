@@ -58,29 +58,63 @@ STANDOFF_FEATURES = [
     'Printed &Oslash;4 mm columns carry the board on its mounting holes. M2 inserts press into the floor from below, '
     'and M2 screws go down through the board into them.',
     'The board and everything that overhangs it stay clear of every socket, so keys drop in from above.',
-    'Open tile with no cover: every connector stays reachable.',
+    'The board screws down through its own mounting holes, so it cannot lift or slide.',
+]
+COVER_FEATURES = [
+    'An <b>optional cover</b>, like the Nucleo cover, sits 1 mm above the tallest part. Its skirt and plate are open '
+    'over every connector, so each one stays reachable with the cover on.',
+    'The cover stands on the PCB, not the tile: its tubes land round the mounting holes and longer M2 screws '
+    'go through the cover and the board into the same inserts. The skirt floats 0.3 mm above the tile.',
+    'Without the cover, use the short board screws and every connector is open.',
 ]
 CRADLE_FEATURES = [
     'The board sits pins down on two rails 28 mm above the tile. Under every pin there is room for the header plastic, '
     'a Dupont housing and the wire bend.',
-    'The rails touch the PCB underside beside the header strips and locate the strips sideways with 0.15 mm '
-    'clearance. Below the strips they step back, so a housing fits on every pin.',
-    'Posts at both ends stop the board sliding. It lifts straight off: no screws, no cover.',
-    'The board and its posts stay clear of every socket, so keys drop in from above.',
+    'The rails touch the PCB underside beside the header strips and locate the strips sideways. Below the strips '
+    'they step back, so a housing fits on every pin.',
+    'The board and its clamps stay clear of every socket, so keys drop in from above.',
+]
+CLAMP_FEATURES = [
+    '<b>Snap clamps</b> at both PCB ends hold it down: flexible posts with a 45&deg; lead-in and a 0.8 mm lip '
+    'over the PCB top. Press the board in and it clicks home; spread a post to lift it out.',
+    'Every contact face, rails to strips and clamps to PCB ends and top, is line-to-line with the nominal board: '
+    'no wiggle room, and no compression on the board.',
+    'Each post stands free for 24.5 mm above a 5 mm web, so it springs aside under about 2 N. Bending its lip '
+    'clear strains the root only 0.5 %, across the layer lines, against about 2 % for PLA layer bonds.',
+]
+SCREW_CRADLE_FEATURES = [
+    'The board screws down through its four mounting holes into M2 inserts pressed into the tops of printed '
+    'columns, so it cannot lift or slide.',
+    'The rails clear the strips by 0.15 mm per side; the screws locate the board.',
 ]
 
 
-def family(nav, short, headline, lead, boards, style, extra=(), print_notes=None, **kw):
+def family(nav, short, headline, lead, boards, style, extra=(), print_notes=None, retain='clamp', cover=False, **kw):
     """A board-family module entry: the style's shared features follow the module's own. The first board is the
-    module's CAD reference model, so its check is a full pass unless its dimensions are only the maker's form factor."""
+    module's CAD reference model, so its check is a full pass unless its dimensions are only the maker's form factor.
+    retain: how a cradle holds its board ('clamp' or 'screws'); style 'standoff+cover' (or cover=True): a standoff
+    tile with an optional cover."""
     if boards[0]['cad'] != 'form':
         boards[0]['cad'] = 'pass'
-    feats = list(extra) + (STANDOFF_FEATURES if style == 'standoff' else CRADLE_FEATURES)
-    notes = print_notes or (['Print flat on its underside, with no supports.',
-                             'Press the M2 inserts in from the underside of the floor.'] if style == 'standoff' else
-                            ['Print flat on its underside, with no supports. The rails and posts print upright.'])
-    return dict(nav=nav, short=short, kind='Tile' if style == 'standoff' else 'Cradle', headline=headline, lead=lead,
-                features=feats, boards=boards, fits=[], print_notes=notes, **kw)
+    if style == 'standoff+cover':
+        style, cover = 'standoff', True
+    if style == 'standoff':
+        feats = list(extra) + STANDOFF_FEATURES + (COVER_FEATURES if cover else [])
+        notes = print_notes or ['Print flat on its underside, with no supports.',
+                                'Press the M2 inserts in from the underside of the floor.']
+        if cover:
+            notes = notes + ['Print the cover top face down. The skirt openings need no supports.']
+        kind = 'Tile + cover' if cover else 'Tile'
+    else:
+        feats = list(extra) + CRADLE_FEATURES + (CLAMP_FEATURES if retain == 'clamp' else SCREW_CRADLE_FEATURES)
+        notes = print_notes or (['Print flat on its underside, with no supports. The rails and clamp posts print '
+                                 'upright; the lip lead-ins are 45&deg;.'] if retain == 'clamp' else
+                                ['Print flat on its underside, with no supports. The rails and columns print upright.',
+                                 'Press the M2 inserts into the column tops from above.'])
+        kind = 'Cradle'
+    return dict(nav=nav, short=short, kind=kind, headline=headline, lead=lead, features=feats, boards=boards,
+                fits=[], print_notes=notes, retain='cover' if cover else ('screws' if style == 'standoff' else retain),
+                **kw)
 
 MODULES = {
     'dovetail_key': dict(
@@ -242,12 +276,18 @@ MODULES = {
             'so measure your board and edit <code>BB_POCKET</code>.',
             'A 3 mm rim rises 5 mm above the tile top.',
             'The 6.5 mm dovetail lobes keep every key path clear of the board. The 165.1 mm body leaves 7.45 mm.',
-            'The adhesive backing is optional.',
+            'Two snap clamps stand in slots through the end rims and hold the board down. Pads on the long '
+            'walls hold its nominal 54.29 mm width line-to-line: no wiggle room and no compression.',
+            'Each 1.2 mm clamp post sinks 4.5 mm into a well in the floor, so it stands free for 14 mm and '
+            'springs aside under about 3 N.',
+            'The adhesive backing is optional: the clamps retain the board.',
         ],
         boards=[dict(board='Breadboard 830 position 63x10 SparkFun', pn='PRT-12615', size='165.10 x 54.29 x 9.68 mm',
                      positions='63 rows x 10 columns (630) + 4 rails x 50 (200)',
                      source='SparkFun product dimensions', link='https://www.sparkfun.com/products/12615', digikey='1568-12615-ND')],
-        fits=[dict(FIT_2026_12_29, board='Breadboard 830 position 63x10 SparkFun')],
+        fits=[dict(FIT_2026_12_29, board='Breadboard 830 position 63x10 SparkFun', superseded=True)],
+        proof_note='The pocket fitted in print (2026-12-29). The tile now adds wall pads and end snap clamps '
+                   '(ticket 26), so it needs a new print and trial fit. ',
         print_notes=['Print flat on its underside.',
                      'The tile is 179.6 mm long, which fits a 180 mm bed with no margin. Check the print area '
                      'first.'],
@@ -265,6 +305,10 @@ MODULES = {
             'Clip reliefs 1.5 mm deep and 70 mm long in the long rims are for the joining clips. They are not '
             'yet checked against a real board.',
             'Two R9 finger notches in the long rims let you lift the board out.',
+            'Two snap clamps stand in slots through the end rims and hold the board down. Pads on the long '
+            'walls hold its nominal 55 mm width line-to-line: no wiggle room and no compression.',
+            'Each 1.2 mm clamp post sinks 4.5 mm into a well in the floor, so it stands free for 12.5 mm and '
+            'springs aside under about 4 N.',
             'It uses 3 x 2 cells, not 2 x 2. An 84 mm board would cross the socket key paths in a 90 mm tile, '
             'which leaves a 76 mm free band.',
         ],
@@ -272,7 +316,9 @@ MODULES = {
                      positions='30 rows x 10 columns (300) + 4 rails x 25 (100)',
                      size='84 x 55 x 8 mm (published)', source='ELEGOO listing; not yet measured',
                      link=None)],
-        fits=[dict(FIT_2026_12_29, board='Breadboard 400 position 30x10 ELEGOO')],
+        fits=[dict(FIT_2026_12_29, board='Breadboard 400 position 30x10 ELEGOO', superseded=True)],
+        proof_note='The pocket fitted in print (2026-12-29). The tile now adds wall pads and end snap clamps '
+                   '(ticket 26), so it needs a new print and trial fit. ',
         print_notes=['Measure your board with callipers before a long print, then edit <code>ELG_POCKET</code> '
                      'if needed.', 'Print flat on its underside.'],
         research='docs/research/elegoo-400-breadboard.md',
@@ -283,18 +329,19 @@ MODULES = {
         kind='Tile',
         headline='A 2 x 1 cradle for a USB logic analyzer',
         lead='The common <b>24 MHz 8-channel USB logic analyzer</b>, a Saleae Logic clone in a black case, sits '
-             'on 2 mm foam tape in an open-ended cradle. The USB plug and the probe cable stay connected.',
+             'in an open-ended cradle held by four snap clamps. The USB plug and the probe cable stay connected.',
         features=[
             'Sized from the measured case: 49 x 27.65 x 14.2 mm, plus a 2 x 5 box header 20.3 mm wide and 8.8 mm '
-            'thick that protrudes 7.2 mm. The cradle is 49.8 x 28.45 mm: 0.4 mm clearance per side '
-            '(<code>LA_CLR</code>). Case plus header is centred on the tile.',
-            'Stick the case down with 2 mm double-sided foam tape (<code>LA_TAPE</code>). The case then sits '
-            '2 mm above the floor and the 6 mm walls still cover 4 mm of its sides.',
-            'Two 3 mm side walls sit between the north and south sockets. Four corner posts stop the case '
-            'sliding. They reach only 2.2 mm in from the case sides.',
-            'Both ends stay open. In CAD the header shroud clears the posts by 1.5 mm each side, a mated IDC plug '
-            'by 3.5 mm and a mini-USB plug overmold by 5.3 mm.',
-            'No screws and no cover.',
+            'thick that protrudes 7.2 mm. The walls are line-to-line with the 27.65 mm case (<code>LA_CLR</code> = 0). '
+            'Case plus header is centred on the tile.',
+            'Two 3 mm side walls sit between the north and south sockets. Four snap clamps, one at each case '
+            'corner, hold the case ends and top line-to-line: no wiggle room and no compression.',
+            'The 1.6 mm clamp posts sink 4.5 mm into wells in the floor, so each stands free for 20.5 mm: '
+            'it springs aside under about 3 N at 0.46 % root strain.',
+            'The clamps are sized for the case on 2 mm foam tape (<code>LA_TAPE</code>). The tape is optional, '
+            'but without it fit a 2 mm shim so the lips meet the case top.',
+            'Both ends stay open. The clamps beside the header reach in only 2.6 mm, clear of the shroud, a '
+            'mated IDC plug and a mini-USB plug overmold.',
         ],
         boards=[dict(board='USB logic analyzer 24MHz 8CH', pn='Saleae Logic clone (CY7C68013A)',
                      size='49 x 27.65 x 14.2 mm + 7.2 mm box header',
@@ -302,7 +349,8 @@ MODULES = {
                      link='https://www.amazon.com/dp/B0HFG89V92')],
         fits=[],
         print_notes=['Print flat on its underside.',
-                     'Cut the foam tape a little smaller than the case floor so it does not touch the walls.'],
+                     'Cut the foam tape a little smaller than the case floor so it does not touch the walls.',
+                     'Press the case down between the clamps until the lips click over its top.'],
     ),
 }
 
@@ -339,7 +387,7 @@ MODULES.update({
          brd('Libre Computer Solitude', 'AML-S905D3-CC', '85 x 56 mm PCB',
              'Libre Computer: Raspberry Pi 3 B+ form factor', 'https://libre.computer/products/aml-s905d3-cc/',
              'AML-S905D3-CC', cad='form')],
-        'standoff',
+        'standoff+cover',
         ['3 &times; 2 cells: the USB and Ethernet overhang makes the board 88 mm long, more than the 76 mm between two '
          'sockets on a 2-cell tile.',
          'The reference model is a Raspberry Pi 5. Its connector envelopes are approximate; the tile uses only the '
@@ -350,7 +398,7 @@ MODULES.update({
         'east.',
         [brd('Raspberry Pi 3 Model A+', 'SC0130', '65 x 56 mm PCB', 'Raspberry Pi 3 Model A+ mechanical drawing',
              PI_DRAW + 'rpi3/raspberry-pi-3-a-plus-mechanical-drawing.pdf', 'SC0130')],
-        'standoff'),
+        'standoff+cover'),
     'raspberry_pi_zero': family(
         'Raspberry Pi Zero / Zero W / Zero 2 W', 'Pi Zero', 'A tile for the 65 x 30 mm Raspberry Pi Zero boards',
         'The <b>Raspberry Pi Zero 2 W, Zero W and Zero</b> share the 65 &times; 30 mm outline and its four holes.',
@@ -360,7 +408,7 @@ MODULES.update({
              'https://www.raspberrypi.com/products/raspberry-pi-zero-w/', 'SC0020', cad='holes'),
          brd('Raspberry Pi Zero', 'SC0019', '65 x 30 mm PCB', 'Raspberry Pi Zero form factor (same outline and holes)',
              'https://www.raspberrypi.com/products/raspberry-pi-zero/', 'SC0019', cad='holes')],
-        'standoff',
+        'standoff+cover',
         ['2 &times; 2 cells: a 30 mm board with its connectors is wider than the 30.7 mm between the north and south '
          'sockets of a 1-cell-deep tile.']),
     'raspberry_pi_pico': family(
@@ -375,7 +423,8 @@ MODULES.update({
              PI_DRAW + 'picow/pico-w-datasheet.pdf', 'SC0918', cad='rows'),
          brd('Raspberry Pi Pico', 'SC0915', '51 x 21 mm PCB, two 20-pin rows',
              'Raspberry Pi Pico datasheet, mechanical drawing', PI_DRAW + 'pico/pico-datasheet.pdf', 'SC0915')],
-        'cradle'),
+        'cradle',
+        ['Its holes sit too close to the pin housings for an insert column, so it is clamped beside them.']),
     'arduino_mega': family(
         'Arduino Mega 2560 / Due / GIGA', 'Arduino Mega', 'A 3 x 2 tile for the Arduino Mega footprint',
         'The <b>Mega 2560 Rev3, Due and GIGA R1 WiFi</b> share the 101.6 &times; 53.34 mm outline. Six columns carry '
@@ -411,7 +460,9 @@ MODULES.update({
          brd('Arduino Nano R4', 'ABX00142', 'Nano form factor', 'Arduino Nano form factor', ARD + 'nano-r4/',
              'ABX00142', cad='form')],
         'cradle',
-        ['The end posts are spaced for the longest Nano PCB (44 mm), so the 43.18 mm Nano has 0.8 mm of end play.']),
+        ['The far clamp sits at the longest Nano PCB (44 mm). Its lip reaches 1.32 mm, 0.5 mm over the 43.18 mm PCB, '
+         'on a thinner 1.6 mm post so it still flexes easily. It holds both PCB lengths. Stops at the header-strip ends locate the board along its length, so the 43.18 mm Nano has no '
+         'end play either.']),
     'arduino_micro': family(
         'Arduino Micro', 'Arduino Micro', 'A header cradle for the Arduino Micro',
         'The <b>Arduino Micro</b> stands pins down on its two 17-pin headers, with a Dupont housing on every pin.',
@@ -426,15 +477,18 @@ MODULES.update({
          brd('Arduino MKR Zero', 'ABX00012', '61.5 x 25 mm PCB', 'Arduino ABX00012 CAD files: same outline and rows',
              ARD + 'mkr-zero/', 'ABX00012', cad='rows')],
         'cradle',
-        ['The MKR WAN 1310 and MKR NB 1500 share the pin rows but are 67.7 mm long, so they do not fit between the '
-         'posts.']),
+        ['The MKR WAN 1310 and MKR NB 1500 share the pin rows but are 67.7 mm long, so they do not fit the cradle.',
+         'Its four &Oslash;2.25 mm corner holes sit clear of the pins, so it screws down with M2 &times; 6 screws '
+         'instead of clamps. The far columns are narrowed to 5.4 mm because those holes are 2.8 mm from the last '
+         'pins.'],
+        retain='screws'),
     'beaglebone_black': family(
         'BeagleBone Black', 'BeagleBone', 'A 3 x 2 tile for the BeagleBone Black',
         'The <b>BeagleBone Black</b> sits on four columns. Its P8 and P9 expansion headers stay open on top.',
         [brd('BeagleBone Black', 'BBONE-BLACK-4G', '86.36 x 54.61 mm PCB',
              'BeagleBone Black System Reference Manual, board dimensions',
              'https://docs.beagleboard.org/boards/beaglebone/black/', 'BBONE-BLACK-4G')],
-        'standoff',
+        'standoff+cover',
         ['The manual gives the hole positions in inches; the 0.125 in (3.18 mm) hole diameter is the BeagleBone '
          'convention. M2 screws fit with room to spare.']),
     'lattepanda_3_delta': family(
@@ -444,7 +498,7 @@ MODULES.update({
         [brd('LattePanda 3 Delta 864', 'DFR0981', '125 x 78 mm PCB',
              'LattePanda specification and footprint library: holes on 118 x 71 mm',
              'https://docs.lattepanda.com/content/3rd_delta_edition/specification/', 'DFR0981', cad='form')],
-        'standoff',
+        'standoff+cover',
         ['The footprint library gives the hole spacing (118 &times; 71 mm), not the edge offset. The tile centres the '
          'pattern on the 125 &times; 78 mm outline, 3.5 mm from each edge. <b>Check your board with callipers before '
          'printing.</b>',
@@ -527,7 +581,8 @@ MODULES.update({
          brd('Adafruit HUZZAH32 ESP32 Feather', '3405', '50.8 x 22.86 mm PCB, 16 + 12 pins', 'Feather specification',
              'https://www.adafruit.com/product/3405', 'Adafruit 3405', cad='form')],
         'cradle',
-        ['The Reverse TFT Feather is not listed: its parts face the pins, so they would face down into the cradle.']),
+        ['The Reverse TFT Feather is not listed: its parts face the pins, so they would face down into the cradle.',
+         'Its corner holes sit too close to the pin housings for an insert column, so it is clamped.']),
     'adafruit_qt_py': family(
         'Adafruit QT Py ESP32', 'QT Py', 'A 1 x 1 header cradle for the Adafruit QT Py ESP32 boards',
         'The <b>QT Py ESP32-S3, ESP32-S2, ESP32 Pico and ESP32-C3</b> share a 20.7 &times; 17.78 mm outline with two '
@@ -541,7 +596,8 @@ MODULES.update({
          brd('Adafruit QT Py ESP32-C3', '5405', '20.7 x 17.78 mm PCB, two 7-pin rows', 'Adafruit Eagle files',
              'https://www.adafruit.com/product/5405', 'Adafruit 5405', cad='rows')],
         'cradle',
-        ['The QT Py has castellated pads: solder pin headers pins down.']),
+        ['The QT Py has castellated pads: solder pin headers pins down. It has no mounting holes, so it is '
+         'clamped.']),
 })
 
 # Navigation tree: (slug, title, children). build_site.py puts the categories and their modules under 'catalogue'.

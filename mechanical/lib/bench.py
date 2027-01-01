@@ -226,6 +226,32 @@ CRADLE_RAIL = 2.4           # rail width beside each header strip; it steps back
 CRADLE_POST = (2.5, 3.0)    # end-stop post: along the board, across it
 CRADLE_END_CLR = 0.3        # PCB end to post
 CRADLE_SPINE_WALL = 2.0     # the spine is a hollow, open-topped box with walls this thick
+CRADLE_TOP_BORE = 5.5       # screw cradle: insert bore depth in the top of each hole column (M2 x 6 reaches 4.4)
+
+# Snap clamps: a flexible post beside a board (or case) edge with a lip over its top face. The lip touches the top
+# face and the post touches the edge LINE TO LINE: no gap to wiggle in and no preload on the device. A 45 degree
+# lead-in above the lip spreads the post while the board is pressed down; the post springs back over it.
+CLAMP_LIP = 0.8             # how far the lip reaches over the edge
+CLAMP_LIP_T = 1.0           # lip thickness above the contact face
+CLAMP_POST_T = 2.5          # post thickness in the flex direction (X)
+CLAMP_WEB_H = 5.0           # cradle end webs stop this far above the tile top, so the posts above them flex
+# Every post is checked as a cantilever from its free root to its lip, bent by the lip reach: printed upright, it
+# bends ACROSS its layer lines, so the root strain is kept well under PLA's ~2 % layer-bond limit, and the push to
+# spread it stays a light press. A post too short for its lip sinks its root into a well in the floor (well=).
+CLAMP_MAX_STRAIN = 0.006    # root strain 3 t d / (2 L^2)
+CLAMP_MAX_PUSH = 5.0        # N per post, E = 3500 MPa (PLA)
+CLAMP_WELL_GAP = 0.8        # well clearance each side of a sunk post root in its flex direction (X)
+CLAMP_WELL_SIDE = 0.6       # ... and across it (Y): a narrower slot, so wells stay clear of nearby sockets
+CLAMP_E = 3500.0
+CLAMP_FAR_LIP = 0.5         # two-length families: the far lip overlaps the shorter PCB by this much
+CLAMP_FAR_T = 1.6           # ... on a thinner post, as it bends by the length difference as well
+
+
+def clamp_flex(post_t, width, free_l, reach):
+    """(root strain, push in N) to spread a snap-clamp post of section post_t x width, free for free_l, by reach."""
+    strain = 3 * post_t * reach / (2 * free_l ** 2)
+    push = 3 * CLAMP_E * (width * post_t ** 3 / 12) * reach / free_l ** 3
+    return strain, push
 
 
 def board_pt(place, X, Y):
@@ -311,6 +337,123 @@ def standoff_tile(parent, m, inserts, name, nx, ny, board, place, standoff=BOARD
     return c
 
 
+# Optional SBC covers, in the Nucleo cover's style: a plate over the board on a perimeter skirt, open wherever a
+# connector, header, card slot, button or LED is. The board's own screws hold it: a tube lands on the PCB round each
+# mounting hole, and a longer M2 screw passes through the tube, the PCB and the column into the same floor insert.
+COVER_T = 2.4               # plate thickness (the Nucleo value)
+COVER_SKIRT = 1.6           # skirt wall
+COVER_CLR = 1.0             # plate above the tallest part; skirt outside the board envelope
+COVER_FLOAT = 0.3           # skirt bottom above the tile top: the tubes, standing on the PCB, carry the cover
+COVER_TUBE = 5.0            # tube OD where it lands on the PCB (inside a 6 mm hole keep-out)
+COVER_BOSS = 6.5            # boss OD round the screw-head counterbore, above the seat
+COVER_CB = 4.4              # counterbore for an M2 socket head (3.8 mm)
+COVER_PIN = 0.15            # locating pin: clearance per side in the PCB hole
+
+
+def board_top(board):
+    """Height of the tallest part above the PCB top (parts and top-side headers with their pins)."""
+    h = [p[6] for p in board.get('parts', [])]
+    h += [8.5 for hd in board.get('headers', []) if hd.get('side', 'top') == 'top']
+    return max(h or [0.0])
+
+
+def _near(board, x, y, r):
+    """Tallest part or top-side header whose plan envelope comes within r of (x, y) (board frame)."""
+    rects = [(p[1], p[2], p[3], p[4], p[6]) for p in board.get('parts', [])]
+    for hd in board.get('headers', []):
+        if hd.get('side', 'top') == 'top':
+            pins = [q for r_ in header_pins(hd) for q in r_]
+            rects.append((min(q[0] for q in pins) - 1.27, min(q[1] for q in pins) - 1.27,
+                          max(q[0] for q in pins) + 1.27, max(q[1] for q in pins) + 1.27, 8.5))
+    top = 0.0
+    for x0, y0, x1, y1, z1 in rects:
+        dx, dy = max(x0 - x, 0.0, x - x1), max(y0 - y, 0.0, y - y1)
+        if math.hypot(dx, dy) < r:
+            top = max(top, z1)
+    return top
+
+
+def cover_screw(board, standoff, screw_holes):
+    """Seat height above the PCB and M2 length for the cover screws: the head counterbore clears every part near a
+    screw hole, and the screw reaches the floor insert as the board screw does. Returns (seat, length)."""
+    pcb_top = TB + standoff + board['t']
+    s = INSERT['M2']
+    need = max([3.0] + [_near(board, x, y, COVER_BOSS / 2 + 0.3) + 0.5 for x, y, _ in screw_holes])
+    n = min(x for x in M2_LENGTHS if pcb_top + need - x <= s['depth'] - 1.5)
+    seat = max(need, n - pcb_top + 0.3)
+    return seat, n
+
+
+def sbc_cover(parent, m, name, nx, ny, board, place, standoff, screw=None, openings=(), windows=(), tube_od=None,
+              pins=()):
+    """Optional cover for a standoff-tile SBC (see COVER_T). openings: [(side, a0, a1)] cut the skirt from its bottom
+    to the plate on board side 'S' (y = 0), 'N' (y = w), 'W' (x = 0) or 'E' (x = l), between board coordinates a0
+    and a1 along that side. windows: board-frame rectangles through the plate. pins: indexes of mounting holes that
+    get a locating pin instead of a screw (where no screw boss fits). tube_od: {hole index: OD} for slimmer tubes.
+    `screw` is the kit's cover-screw length, checked. Rotation 0 only."""
+    if place[2] % 360:
+        raise ValueError(f'{name}: covers need an unrotated board')
+    pcb_top = TB + standoff + board['t']
+    holes = list(board['holes'])
+    screws = [h for i, h in enumerate(holes) if i not in pins]
+    seat, n = cover_screw(board, standoff, screws)
+    if screw is not None and screw != n:
+        raise ValueError(f'{name}: the hardware kit lists M2 x {screw} for the cover, it needs M2 x {n}')
+    z0 = pcb_top + board_top(board) + COVER_CLR
+    z1 = z0 + COVER_T
+    bx0, by0, bx1, by1 = board_bbox(board)
+    k = COVER_CLR + COVER_SKIRT
+    fx0, fy0, fx1, fy1 = board_rect(place, bx0 - k, by0 - k, bx1 + k, by1 + k)[1:]
+    kx0, ky0, kx1, ky1 = key_band(nx, ny)
+    fx0, fy0, fx1, fy1 = max(fx0, kx0), max(fy0, ky0), min(fx1, kx1), min(fy1, ky1)
+    occ = L.new_component(parent, name, m)
+    c = occ.component
+    b = L.prism(c, [('rrect', fx0, fy0, fx1, fy1, 3.0)], z0, COVER_T, 'new', name='cover plate')
+    zs = TB + COVER_FLOAT
+    t = COVER_SKIRT
+    L.prism(c, [('rrect', fx0, fy0, fx1, fy1, 3.0)], zs, z0 - zs + 0.01, 'join', b, name='skirt')
+    L.prism(c, [('rrect', fx0 + t, fy0 + t, fx1 - t, fy1 - t, 2.0)], zs - 0.1, z0 - zs + 0.1, 'cut', b,
+            name='skirt hollow')
+    X = lambda v: board_pt(place, v, 0)[0]   # noqa: E731
+    Y = lambda v: board_pt(place, 0, v)[1]   # noqa: E731
+    ops = []
+    for side, a0, a1 in openings:
+        if side == 'S':
+            ops.append(('rect', X(a0), fy0 - 1, X(a1), fy0 + t + 0.5))
+        elif side == 'N':
+            ops.append(('rect', X(a0), fy1 - t - 0.5, X(a1), fy1 + 1))
+        elif side == 'W':
+            ops.append(('rect', fx0 - 1, Y(a0), fx0 + t + 0.5, Y(a1)))
+        else:
+            ops.append(('rect', fx1 - t - 0.5, Y(a0), fx1 + 1, Y(a1)))
+    L.prism(c, ops, zs - 0.1, z0 - zs + 0.1, 'cut', b, name='connector openings')
+    wins = [board_rect(place, *w_) for w_ in windows]
+    for i, (hx, hy, _) in enumerate(holes):
+        r = (tube_od or {}).get(i, COVER_TUBE) / 2 if i in pins else COVER_BOSS / 2
+        for _, a, b_, c_, d in wins:
+            tx, ty = board_pt(place, hx, hy)
+            if a - r < tx < c_ + r and b_ - r < ty < d + r and \
+                    math.hypot(max(a - tx, 0, tx - c_), max(b_ - ty, 0, ty - d)) < r + 0.05:
+                raise ValueError(f'{name}: a window cuts the cover tube at hole {i + 1}')
+    L.prism(c, wins, z0 - 0.1, COVER_T + 0.2, 'cut', b, name='access windows')
+    od = lambda i: (tube_od or {}).get(i, COVER_TUBE)   # noqa: E731
+    tubes = [('circle', *board_pt(place, hx, hy), od(i) / 2) for i, (hx, hy, _) in enumerate(holes)]
+    L.prism(c, tubes, pcb_top, z0 - pcb_top + 0.01, 'join', b, name='tubes on the mounting holes')
+    sp = [board_pt(place, hx, hy) for hx, hy, _ in screws]
+    L.prism(c, [('circle', x, y, COVER_BOSS / 2) for x, y in sp], pcb_top + seat, z0 - pcb_top - seat + 0.01, 'join',
+            b, name='screw bosses')
+    L.prism(c, [('circle', x, y, INSERT['M2']['clear'] / 2) for x, y in sp], pcb_top - 0.01, z1 - pcb_top + 0.02, 'cut',
+            b, name='screw bores')
+    L.prism(c, [('circle', x, y, COVER_CB / 2) for x, y in sp], pcb_top + seat, z1 - pcb_top - seat + 0.1, 'cut', b,
+            name='screw-head counterbores')
+    pp = [(board_pt(place, hx, hy), d) for i, (hx, hy, d) in enumerate(holes) if i in pins]
+    if pp:
+        L.prism(c, [('circle', x, y, d / 2 - COVER_PIN) for (x, y), d in pp], pcb_top - board['t'], board['t'] + 0.01,
+                'join', b, name='locating pins')
+    L.color(b, COLORS['cover'], 'Bench cover')
+    return c
+
+
 def _rows_along_x(board, place):
     """The two pins-down header rows of a cradle board as tile (y, x_first, x_last), sorted by y."""
     rows = []
@@ -339,23 +482,122 @@ def cradle_z(board):
     return TB + CRADLE_GALLERY
 
 
-def cradle_tile(parent, m, inserts, name, nx, ny, board, place):
+def snap_hooks(comp, body, hooks, z_base, z_contact, lip=CLAMP_LIP, lip_t=CLAMP_LIP_T, post_t=CLAMP_POST_T,
+               name='snap clamps', z_free=None, well=0.0):
+    """Snap clamps (see CLAMP_LIP). hooks: [(x_face, y0, y1, d[, lip[, post_t]])] in the tile frame. x_face is the edge
+    the post touches, d = +1 when the device lies on the +X side of the post and -1 when it lies on the -X side;
+    optional fifth and sixth values override the lip reach and the post thickness. Each post stands from z_base; its
+    lip underside is exactly z_contact. z_free: where the post is free to bend from (above webs; default z_base).
+    well > 0 sinks every post root that deep into the floor, in a well CLAMP_WELL_GAP wider in X and
+    CLAMP_WELL_SIDE in Y. Raises
+    ValueError if any post would strain or push past CLAMP_MAX_STRAIN / CLAMP_MAX_PUSH."""
+    z_root = z_base - well
+    z_free = z_root if z_free is None else z_free
+    posts, wells = [], []
+    for i, h in enumerate(hooks):
+        xf, y0, y1, d = h[:4]
+        r = h[4] if len(h) > 4 else lip
+        t = h[5] if len(h) > 5 else post_t
+        strain, push = clamp_flex(t, y1 - y0, z_contact - z_free, r)
+        if strain > CLAMP_MAX_STRAIN or push > CLAMP_MAX_PUSH:
+            raise ValueError(f'{name} {i + 1}: {t} x {y1 - y0:.1f} mm post, {z_contact - z_free:.1f} mm free, '
+                             f'{r} mm lip: strain {strain:.2%}, push {push:.1f} N')
+        posts.append(('rect', min(xf, xf - d * t), y0, max(xf, xf - d * t), y1))
+        g, gs = CLAMP_WELL_GAP, CLAMP_WELL_SIDE
+        wells.append(('rect', min(xf, xf - d * t) - g, y0 - gs, max(xf, xf - d * t) + g, y1 + gs))
+    if well > 0:
+        L.prism(comp, wells, z_root, well + 0.01, 'cut', body, name=name + ' root wells')
+    L.prism(comp, posts, z_root - 0.01, z_contact - z_root, 'join', body, name=name + ' posts')
+    for i, h in enumerate(hooks):
+        xf, y0, y1, d = h[:4]
+        r = h[4] if len(h) > 4 else lip
+        post_t = h[5] if len(h) > 5 else post_t
+        zt = z_contact + lip_t + r
+        pts = [(xf - d * post_t, 0.0, z_contact - 0.02), (xf, 0.0, z_contact - 0.02), (xf, 0.0, z_contact),
+               (xf + d * r, 0.0, z_contact), (xf + d * r, 0.0, z_contact + lip_t), (xf, 0.0, zt), (xf - d * post_t, 0.0, zt)]
+        L.prism_on(comp, comp.xZConstructionPlane, [('poly', pts)], y0, y1 - y0, 'join', body, (0.0, 1.0, 0.0),
+                   name=f'{name} lip {i + 1}')
+    return body
+
+
+BB_CLAMP = dict(w=10.0, post_t=1.2, lip=0.5, slot=0.6, pad_l=5.4, well=4.5)   # breadboard end clamps, side pads
+
+
+def breadboard_clamps(comp, body, pocket, l, w, h, rim_t, rim_h, pad_in):
+    """Hold a breadboard in its pocket without play or preload. pocket (x0, y0, x1, y1) keeps its fit clearance for
+    boards that vary; pads on both long walls (pad_in from each pocket end) take the nominal board width w line to
+    line, and a snap clamp at the middle of each end takes the nominal length l and the top (height h above the tile
+    top). Each clamp stands in a slot cut through the end rim, so the 1.5 mm post flexes by its full height."""
+    x0, y0, x1, y1 = pocket
+    k = BB_CLAMP
+    bx0, bx1 = (x0 + x1 - l) / 2, (x0 + x1 + l) / 2
+    by0, by1 = (y0 + y1 - w) / 2, (y0 + y1 + w) / 2
+    yc = (y0 + y1) / 2
+    pads = [('rect', xa, y0 - 0.01, xa + k['pad_l'], by0) for xa in (x0 + pad_in, x1 - pad_in - k['pad_l'])]
+    pads += [('rect', xa, by1, xa + k['pad_l'], y1 + 0.01) for xa in (x0 + pad_in, x1 - pad_in - k['pad_l'])]
+    L.prism(comp, pads, TB - 0.01, rim_h + 0.01, 'join', body, name='side pads')
+    hw, sl = k['w'] / 2, k['slot']
+    slots = [('rect', x0 - rim_t - 0.1, yc - hw - sl, x0 + 0.01, yc + hw + sl),
+             ('rect', x1 - 0.01, yc - hw - sl, x1 + rim_t + 0.1, yc + hw + sl)]
+    L.prism(comp, slots, TB, rim_h + 1.0, 'cut', body, name='clamp slots')
+    hooks = [(bx0, yc - hw, yc + hw, 1), (bx1, yc - hw, yc + hw, -1)]
+    snap_hooks(comp, body, hooks, TB, TB + h, lip=k['lip'], post_t=k['post_t'], name='end clamps', well=k['well'])
+
+
+def top_insert_columns(comp, body, pts, z_top, boss_d=None, size='M2', depth=CRADLE_TOP_BORE, name='hole columns'):
+    """Columns from the tile top to z_top (a PCB underside) with the heat-set insert pressed in from ABOVE, for a board
+    that stands too high for a floor insert. Returns the insert seats (top of each bore)."""
+    s = INSERT[size]
+    d = boss_d or s['boss']
+    L.prism(comp, [('circle', x, y, d / 2) for x, y in pts], TB - 0.01, z_top - TB + 0.01, 'join', body, name=name)
+    L.prism(comp, [('circle', x, y, s['hole'] / 2) for x, y in pts], z_top - depth, depth + 0.01, 'cut', body,
+            name=f'{name} {size} insert bores (from above)')
+    return [(x, y, z_top) for x, y in pts]
+
+
+def cradle_screw(board):
+    """M2 length for a screw cradle: through the PCB into the top insert, engaging it fully, tip inside the bore."""
+    s = INSERT['M2']
+    n = min(x for x in M2_LENGTHS if x - board['t'] >= s['length'])
+    if n - board['t'] > CRADLE_TOP_BORE - 0.3:
+        raise ValueError(f'M2 x {n} bottoms out in a {CRADLE_TOP_BORE} mm insert bore')
+    return n
+
+
+def cradle_tile(parent, m, inserts, name, nx, ny, board, place, retain='clamp', clamp_y=None, screw=None, boss_d=None):
     """Open header cradle for a board with two pins-down header rows (the ESP32 DevKitC pins-down layout, generalised).
 
     The board stands CRADLE_GALLERY above the tile top on two rails that touch its underside beside the header
     strips and locate the strips sideways; below the strips the rails step back so a Dupont housing fits on every
-    pin. A spine under the rails, CRADLE_RELIEF below the PCB, carries them. Posts at both board ends stop it
-    sliding; a low web ties each pair. The board lifts off: no screws."""
+    pin. A hollow spine, CRADLE_RELIEF below the PCB, carries them. Every cradle holds its board down:
+
+    retain='screws'  a column under every mounting hole with an M2 insert pressed into its top; the board screws down
+                     (`screw` is the kit length, checked; boss_d narrows the columns where a pin is close). End
+                     posts stop it sliding.
+    retain='clamp'   for boards without usable holes: snap clamps at both PCB ends (clamp_y: their board-frame Y
+                     spans, default the 3 mm corner bands). Rails and clamps touch the strips, the PCB ends and the PCB
+                     top line to line, so the board cannot wiggle and nothing presses on it. With stop_l (a family of
+                     two PCB lengths) the far clamp sits at stop_l with a longer lip, and stops at the ends of the
+                     header strips locate the board instead."""
     (ya, xa0, xa1), (yb, xb0, xb1) = _rows_along_x(board, place)
     zb = cradle_z(board)
+    zt = zb + board['t']
     relief = max(CRADLE_RELIEF, board.get('bottom', 0.0) + 0.5)
     fa, fb = ya + 1.27, yb - 1.27                  # inner faces of the two header strips
-    c0, w = CRADLE_STRIP_CLR, CRADLE_RAIL
+    clamp = retain == 'clamp'
+    c0, w = (0.0 if clamp else CRADLE_STRIP_CLR), CRADLE_RAIL
     if fb - fa < 2 * (c0 + w) + 3.0:
         raise ValueError(f'{name}: pin rows {yb - ya:.2f} mm apart leave no room for the spine')
-    px0, py0, px1, py1 = board_rect(place, 0, 0, board.get('stop_l', board['l']), board['w'])[1:]
+    stop_l = board.get('stop_l', board['l'])
+    px0, py0, px1, py1 = board_rect(place, 0, 0, stop_l, board['w'])[1:]
     pl, pw = CRADLE_POST
-    e = CRADLE_END_CLR
+    if clamp:
+        pl, e = CLAMP_POST_T, 0.0
+        spans = clamp_y or [(0.0, pw), (board['w'] - pw, board['w'])]
+        spans = [board_rect(place, 0, a, 1, b_)[2::2] for a, b_ in spans]
+    else:
+        e = CRADLE_END_CLR
+        spans = [(py0, py0 + pw), (py1 - pw, py1)]
     ends = [(px0 - e - pl, px0 - e), (px1 + e, px1 + e + pl)]
     x0, y0, x1, y1 = board_bbox(board)
     check_key_band([board_rect(place, x0, y0, x1, y1), ('rect', ends[0][0], py0, ends[1][1], py1)], nx, ny, name)
@@ -375,12 +617,33 @@ def cradle_tile(parent, m, inserts, name, nx, ny, board, place):
     high = [('rect', xa0 - 1.27, fa + c0, xa1 + 1.27, fa + c0 + w),
             ('rect', xb0 - 1.27, fb - c0 - w, xb1 + 1.27, fb - c0)]
     L.prism(c, high, zb - HDR_H - 0.01, HDR_H + 0.01, 'join', b, name='rails beside the strips')
-    posts = [('rrect', a, yy0, a2, yy1, 0.5) for a, a2 in ends for yy0, yy1 in ((py0, py0 + pw), (py1 - pw, py1))]
-    L.prism(c, posts, TB - 0.01, zb + board['t'] + 1.0 - TB + 0.01, 'join', b, name='end-stop posts')
-    webs = [('rect', a, py0, a2, py1) for a, a2 in ends]
-    L.prism(c, webs, TB - 0.01, zb - 6.0 - TB + 0.01, 'join', b, name='end-stop webs')
+    if clamp and stop_l != board['l']:
+        # strip-end stops: the header strips end at the same X on every length of the family
+        stops = [('rect', xa1 + 1.27, ya - 1.27, xa1 + 2.27, fa + c0 + w),
+                 ('rect', xb1 + 1.27, fb - c0 - w, xb1 + 2.27, yb + 1.27)]
+        L.prism(c, stops, zb - HDR_H - 0.01, HDR_H + 0.01, 'join', b, name='strip-end stops')
+    seats = []
+    if clamp:
+        # a far clamp set back for the longer PCB bends further: a thinner post keeps its strain down
+        far = (stop_l - board['l']) + CLAMP_FAR_LIP if stop_l != board['l'] else CLAMP_LIP
+        far_t = CLAMP_FAR_T if stop_l != board['l'] else CLAMP_POST_T
+        hooks = [(px0, a, b_, 1) for a, b_ in spans] + [(px1, a, b_, -1, far, far_t) for a, b_ in spans]
+        snap_hooks(c, b, hooks, TB, zt, name='snap clamps', z_free=TB + CLAMP_WEB_H)
+        webs = [('rect', a, py0, a2, py1) for a, a2 in ends]
+        L.prism(c, webs, TB - 0.01, CLAMP_WEB_H + 0.01, 'join', b, name='clamp post webs')
+    else:
+        length = cradle_screw(board)
+        if screw is not None and screw != length:
+            raise ValueError(f'{name}: the hardware kit lists M2 x {screw}, the cradle needs M2 x {length}')
+        posts = [('rrect', a, yy0, a2, yy1, 0.5) for a, a2 in ends for yy0, yy1 in spans]
+        L.prism(c, posts, TB - 0.01, zt + 1.0 - TB + 0.01, 'join', b, name='end-stop posts')
+        webs = [('rect', a, py0, a2, py1) for a, a2 in ends]
+        L.prism(c, webs, TB - 0.01, zb - 6.0 - TB + 0.01, 'join', b, name='end-stop webs')
+        seats = top_insert_columns(c, b, [board_pt(place, hx, hy) for hx, hy, _ in board['holes']], zb, boss_d,
+                                   name='hole columns')
     tile_sockets(c, b, nx, ny)
     L.color(b, COLORS['tile'], 'Bench tile')
+    place_inserts(c, seats, inserts, 'M2')
     return c
 
 

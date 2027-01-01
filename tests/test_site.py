@@ -258,6 +258,36 @@ class SiteIsCurrent(unittest.TestCase):
                         self.assertIn(BS.digikey(b['digikey']), page)
                 self.assertEqual(len(BS.buy_list(m)) > 0, bool(BS.MODS[m]['cells'][0]))
 
+    def test_every_tile_retains_its_device(self):
+        """Every tile holds its device down: screws through the board's holes, or clamps, or a screwed cover. A
+        cradle's page describes the same retention its script builds."""
+        for m in BS.D.MODULE_ORDER:
+            if not BS.MODS[m]['cells'][0]:
+                continue
+            src = read(os.path.join(COMP, m, f'{m}.py'))
+            kit = BS.MODS[m]['hardware_kit']
+            screws = any(k['kind'] == 'screw' for k in kit)
+            clamps = any(f in src for f in ('snap_hooks(', 'breadboard_clamps(')) or \
+                ('cradle_tile(' in src and "retain='screws'" not in src)
+            with self.subTest(module=m):
+                self.assertTrue(screws or clamps, f'{m}: no screws in its kit and no clamps')
+                retain = BS.D.MODULES[m].get('retain')
+                if retain == 'screws':
+                    self.assertTrue(screws)
+                elif retain == 'clamp':
+                    self.assertTrue(clamps)
+                elif retain == 'cover':
+                    self.assertIn('cover', BS.MODS[m]['parts'])
+                    self.assertTrue(screws)
+
+    def test_stiff_snap_clamp_is_rejected(self):
+        """A snap-clamp post too stiff to spring over its lip fails the build: the first logic-analyzer clamp
+        (2.5 x 8 mm, 16.2 mm free, 0.8 mm lip) needed about 20 N and 1.1 % strain across its layer lines."""
+        sys.path.insert(0, os.path.join(ROOT, 'mechanical', 'lib'))
+        import bench
+        with self.assertRaises(ValueError):
+            bench.snap_hooks(None, None, [(0.0, 0.0, 8.0, 1)], bench.TB, bench.TB + 16.2, post_t=2.5)
+
     def test_join_animation(self):
         """Printing and assembly shows the key-joining animation, and the GIF really animates."""
         from PIL import Image

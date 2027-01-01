@@ -14,6 +14,11 @@ Board frame: origin at the lower-left corner of the PCB outline seen from the co
 Connector and chip envelopes are approximate, read off the manufacturer drawing for the reference model and the key-path check;
 the tile itself uses only the outline and the mounting holes.
 
+Optional cover (Nucleo style): a plate 1 mm over the GPIO pins, on a skirt open along the power/HDMI/audio
+edge, beside the USB-A, along the card/DSI end and along the GPIO edge. Windows open the GPIO header, the CSI
+connector, the DSI connector and LEDs, and the south connectors from above. The board screws hold it: fit
+4 x M2 x 16 through the cover tubes instead of the M2 x 14. Connector positions are approximate: check the first print.
+
 Run from Fusion to build the module in a new design and export its STL and STP beside this file.
 """
 import os
@@ -33,12 +38,13 @@ from bench import *  # noqa: E402,F401,F403  (shared grid, inserts, board tiles,
 
 MODULE = dict(
     id='raspberry_pi_3a_plus',
-    title='Raspberry Pi 3 Model A+ tile',
+    title='Raspberry Pi 3 Model A+ tile and optional cover',
     hardware='Raspberry Pi 3 Model A+, 65 x 56 mm, M2.5 holes on 58 x 49 mm',
     cells=(2, 2),
-    parts={'tile': 'Tile - Raspberry Pi 3 Model A+'},
+    parts={'tile': 'Tile - Raspberry Pi 3 Model A+', 'cover': 'Cover - Raspberry Pi 3 Model A+'},
     hardware_kit=[dict(qty=4, kind='insert', thread='M2', use='board columns, pressed in from below'),
-                  dict(qty=4, kind='screw', thread='M2', length=14, use='board to tile')],
+                  dict(qty=4, kind='screw', thread='M2', length=14, use='board to tile'),
+                  dict(qty=4, kind='screw', thread='M2', length=16, use='optional cover: through the cover, board and column into the floor insert (replaces the board screw)')],
 )
 
 BOARDS = ['Raspberry Pi 3 Model A+']
@@ -70,12 +76,24 @@ PLACE = (11.25, 18.0, 0)
 STANDOFF = 6.0      # PCB underside above the tile top
 SCREW = 14           # M2 x 14: from the PCB top into the floor insert, tip 0.6 mm above the underside
 
+COVER = dict(
+    openings=[('S', 3.0, 60.0), ('E', 20.0, 43.0), ('W', 7.0, 49.0), ('N', 6.0, 60.0)],
+    windows=[(6.9, 47.0, 58.1, 56.5),     # J8 GPIO
+             (7.0, -1.0, 58.0, 13.0),     # micro USB power, HDMI, audio
+             (42.0, 13.0, 49.0, 26.0),    # CSI camera
+             (-1.0, 7.0, 9.0, 49.0)],     # DSI, LEDs, microSD
+)
+COVER_SCREW = 16          # M2 length through the cover (checked by bench.sbc_cover)
+
 
 def build_parts(parent, m=None, inserts=None, hw=None):
-    """Builder: the tile in the module frame. Returns {part_id: component}."""
+    """Builder: the tile and its optional cover in the module frame. Returns {part_id: component}."""
     inserts = {} if inserts is None else inserts
-    return {'tile': standoff_tile(part_parent(parent, 'tile'), m or L.xform(), inserts, MODULE['parts']['tile'],
-                                  *MODULE['cells'], BOARD, PLACE, STANDOFF, SCREW)}
+    m = m or L.xform()
+    return {'tile': standoff_tile(part_parent(parent, 'tile'), m, inserts, MODULE['parts']['tile'],
+                                  *MODULE['cells'], BOARD, PLACE, STANDOFF, SCREW),
+            'cover': sbc_cover(part_parent(parent, 'cover'), m, MODULE['parts']['cover'], *MODULE['cells'], BOARD,
+                               PLACE, STANDOFF, COVER_SCREW, **COVER)}
 
 
 def build_refs(parent, ox=0.0, oy=0.0):

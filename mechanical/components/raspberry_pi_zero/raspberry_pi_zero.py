@@ -14,6 +14,11 @@ Board frame: origin at the lower-left corner of the PCB outline seen from the co
 Connector and chip envelopes are approximate, read off the manufacturer drawing for the reference model and the key-path check;
 the tile itself uses only the outline and the mounting holes.
 
+Optional cover (Nucleo style): a plate 1 mm over the GPIO pins, on a skirt open along the HDMI/USB edge,
+at the microSD end, at the camera end and along the GPIO edge; windows open the GPIO header, the card slot and the
+camera connector from above. The board screws hold it: fit 4 x M2 x 16 through the cover tubes instead of the
+M2 x 12. Connector positions are approximate: check the first print.
+
 Run from Fusion to build the module in a new design and export its STL and STP beside this file.
 """
 import os
@@ -33,12 +38,13 @@ from bench import *  # noqa: E402,F401,F403  (shared grid, inserts, board tiles,
 
 MODULE = dict(
     id='raspberry_pi_zero',
-    title='Raspberry Pi Zero / Zero W / Zero 2 W tile',
+    title='Raspberry Pi Zero / Zero W / Zero 2 W tile and optional cover',
     hardware='Raspberry Pi Zero 2 W / Zero W / Zero, 65 x 30 mm, M2.5 holes on 58 x 23 mm',
     cells=(2, 2),
-    parts={'tile': 'Tile - Raspberry Pi Zero (65 x 30)'},
+    parts={'tile': 'Tile - Raspberry Pi Zero (65 x 30)', 'cover': 'Cover - Raspberry Pi Zero (65 x 30)'},
     hardware_kit=[dict(qty=4, kind='insert', thread='M2', use='board columns, pressed in from below'),
-                  dict(qty=4, kind='screw', thread='M2', length=12, use='board to tile')],
+                  dict(qty=4, kind='screw', thread='M2', length=12, use='board to tile'),
+                  dict(qty=4, kind='screw', thread='M2', length=16, use='optional cover: through the cover, board and column into the floor insert (replaces the board screw)')],
 )
 
 BOARDS = ['Raspberry Pi Zero 2 W', 'Raspberry Pi Zero W', 'Raspberry Pi Zero']
@@ -71,12 +77,23 @@ PLACE = (13.25, 30.5, 0)
 STANDOFF = 6.0      # PCB underside above the tile top
 SCREW = 12           # M2 x 12: from the PCB top into the floor insert, tip 2.0 mm above the underside
 
+COVER = dict(
+    openings=[('S', 4.0, 61.0), ('W', 7.0, 23.0), ('E', 7.0, 23.0), ('N', 6.0, 59.0)],
+    windows=[(6.9, 22.5, 58.1, 30.5),     # J8 GPIO
+             (-1.5, 7.0, 12.5, 22.0),     # microSD
+             (57.0, 7.0, 65.5, 22.0)],    # camera FPC (Zero W / 2 W)
+)
+COVER_SCREW = 16          # M2 length through the cover (checked by bench.sbc_cover)
+
 
 def build_parts(parent, m=None, inserts=None, hw=None):
-    """Builder: the tile in the module frame. Returns {part_id: component}."""
+    """Builder: the tile and its optional cover in the module frame. Returns {part_id: component}."""
     inserts = {} if inserts is None else inserts
-    return {'tile': standoff_tile(part_parent(parent, 'tile'), m or L.xform(), inserts, MODULE['parts']['tile'],
-                                  *MODULE['cells'], BOARD, PLACE, STANDOFF, SCREW)}
+    m = m or L.xform()
+    return {'tile': standoff_tile(part_parent(parent, 'tile'), m, inserts, MODULE['parts']['tile'],
+                                  *MODULE['cells'], BOARD, PLACE, STANDOFF, SCREW),
+            'cover': sbc_cover(part_parent(parent, 'cover'), m, MODULE['parts']['cover'], *MODULE['cells'], BOARD,
+                               PLACE, STANDOFF, COVER_SCREW, **COVER)}
 
 
 def build_refs(parent, ox=0.0, oy=0.0):

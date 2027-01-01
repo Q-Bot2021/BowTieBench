@@ -16,6 +16,11 @@ gives the hole spacing, not the edge offset. Check a board with callipers before
 Connector and chip envelopes are approximate, read off the manufacturer drawing for the reference model and the key-path check;
 the tile itself uses only the outline and the mounting holes.
 
+Optional cover (Nucleo style): a frame plate 1 mm over the connectors with a large window over the
+heatsink and fan (keep it open for airflow), on a skirt open across both connector ends and along both long edges.
+The board screws hold it: fit 4 x M2 x 20 through the cover tubes instead of the M2 x 18. The hole positions and
+connector envelopes are unverified (see BOARD): measure the board before printing.
+
 Run from Fusion to build the module in a new design and export its STL and STP beside this file.
 """
 import os
@@ -35,12 +40,13 @@ from bench import *  # noqa: E402,F401,F403  (shared grid, inserts, board tiles,
 
 MODULE = dict(
     id='lattepanda_3_delta',
-    title='LattePanda 3 Delta tile',
+    title='LattePanda 3 Delta tile and optional cover',
     hardware='LattePanda 3 Delta (864), 125 x 78 mm, four 3.2 mm holes on 118 x 71 mm',
     cells=(4, 3),
-    parts={'tile': 'Tile - LattePanda 3 Delta'},
+    parts={'tile': 'Tile - LattePanda 3 Delta', 'cover': 'Cover - LattePanda 3 Delta'},
     hardware_kit=[dict(qty=4, kind='insert', thread='M2', use='board columns, pressed in from below'),
-                  dict(qty=4, kind='screw', thread='M2', length=18, use='board to tile')],
+                  dict(qty=4, kind='screw', thread='M2', length=18, use='board to tile'),
+                  dict(qty=4, kind='screw', thread='M2', length=20, use='optional cover: through the cover, board and column into the floor insert (replaces the board screw)')],
 )
 
 BOARDS = ['LattePanda 3 Delta 864']
@@ -69,12 +75,21 @@ PLACE = (27.5, 28.5, 0)
 STANDOFF = 10.0      # PCB underside above the tile top
 SCREW = 18           # M2 x 18: from the PCB top into the floor insert, tip 0.6 mm above the underside
 
+COVER = dict(
+    openings=[('W', -3.0, 81.0), ('E', -3.0, 81.0), ('S', 8.0, 117.0), ('N', 8.0, 117.0)],
+    windows=[(28.0, 10.0, 97.0, 68.0)],   # heatsink and fan: airflow
+)
+COVER_SCREW = 20          # M2 length through the cover (checked by bench.sbc_cover)
+
 
 def build_parts(parent, m=None, inserts=None, hw=None):
-    """Builder: the tile in the module frame. Returns {part_id: component}."""
+    """Builder: the tile and its optional cover in the module frame. Returns {part_id: component}."""
     inserts = {} if inserts is None else inserts
-    return {'tile': standoff_tile(part_parent(parent, 'tile'), m or L.xform(), inserts, MODULE['parts']['tile'],
-                                  *MODULE['cells'], BOARD, PLACE, STANDOFF, SCREW)}
+    m = m or L.xform()
+    return {'tile': standoff_tile(part_parent(parent, 'tile'), m, inserts, MODULE['parts']['tile'],
+                                  *MODULE['cells'], BOARD, PLACE, STANDOFF, SCREW),
+            'cover': sbc_cover(part_parent(parent, 'cover'), m, MODULE['parts']['cover'], *MODULE['cells'], BOARD,
+                               PLACE, STANDOFF, COVER_SCREW, **COVER)}
 
 
 def build_refs(parent, ox=0.0, oy=0.0):
