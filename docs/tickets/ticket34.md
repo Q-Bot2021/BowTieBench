@@ -86,3 +86,7 @@
 - All 22 tests pass.
 - No module has been print-proven yet.
 - The 5i and 7i stands must be reprinted.
+
+## Resolution
+
+Merged in [PR #35](https://github.com/Q-Bot2021/BowTieBench/pull/35) (2f54975), CI green.
