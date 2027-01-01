@@ -36,9 +36,9 @@
   "exporter": "OpenCascade (mechanical/tools/occ_export); Fusion re-export with tools/export_all pending",
   "tile": {
    "solid_bodies": 1,
-   "volume_cm3": 10.42,
+   "volume_cm3": 10.53,
    ".stl": 256684,
-   ".stp": 211896,
+   ".stp": 211513,
    "ok": true
   },
   "ok": true
@@ -49,9 +49,9 @@
   "exporter": "OpenCascade (mechanical/tools/occ_export); Fusion re-export with tools/export_all pending",
   "tile": {
    "solid_bodies": 1,
-   "volume_cm3": 21.39,
+   "volume_cm3": 21.68,
    ".stl": 320684,
-   ".stp": 281310,
+   ".stp": 280861,
    "ok": true
   },
   "ok": true
@@ -62,9 +62,9 @@
   "exporter": "OpenCascade (mechanical/tools/occ_export); Fusion re-export with tools/export_all pending",
   "tile": {
    "solid_bodies": 1,
-   "volume_cm3": 32.36,
+   "volume_cm3": 32.82,
    ".stl": 384684,
-   ".stp": 350902,
+   ".stp": 350451,
    "ok": true
   },
   "ok": true
@@ -75,9 +75,9 @@
   "exporter": "OpenCascade (mechanical/tools/occ_export); Fusion re-export with tools/export_all pending",
   "tile": {
    "solid_bodies": 1,
-   "volume_cm3": 43.33,
+   "volume_cm3": 43.97,
    ".stl": 448684,
-   ".stp": 420239,
+   ".stp": 419790,
    "ok": true
   },
   "ok": true
@@ -88,9 +88,9 @@
   "exporter": "OpenCascade (mechanical/tools/occ_export); Fusion re-export with tools/export_all pending",
   "tile": {
    "solid_bodies": 1,
-   "volume_cm3": 9.54,
+   "volume_cm3": 9.67,
    ".stl": 259884,
-   ".stp": 275276,
+   ".stp": 268297,
    "ok": true
   },
   "ok": true

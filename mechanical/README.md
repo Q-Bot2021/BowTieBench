@@ -85,10 +85,13 @@ geometry is in each module. The interface contract is in the
 ## Cable streets
 
 Straight streets and the four-way junction share one slot recessed into the
-tile top: 8.8 mm mouth, 11.2 mm undercut and 4.65 mm depth. No raised rail is
-needed. It is sized from the common mounting tabs in Ravenex's
-[Cable Clips for 2020 Extrusion](https://www.thingiverse.com/thing:4612080),
-not intended as a universal extrusion profile or a structural rail.
+tile top. It copies the T-slot of 20×20 aluminium extrusion: a 6.2 mm
+opening through 2 mm lips, 11 mm wide under the lips and 5 mm deep, leaving
+a 2 mm floor. No raised rail is needed. Ravenex's
+[Cable Clips for 2020 Extrusion](https://www.thingiverse.com/thing:4612080)
+spring their 7.1 mm legs through the opening and hook barbs up to 10.4 mm
+wide under the lips; the clip foot reaches 4.5 mm deep. The lip undersides
+are flat, as on the extrusion, and print as a 2.4 mm overhang without supports.
 
 Join the straight pieces end-to-end with standard bowtie keys. For a corner,
 use two adjacent arms of the four-way junction; use three for a T or all

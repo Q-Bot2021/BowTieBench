@@ -81,10 +81,13 @@ class ModelMatchesExports(unittest.TestCase):
         for mid, center, axis, pos in modules:
             with self.subTest(module=mid, axis=axis):
                 tris = C.load_stl(tile_stl(mid))
-                for z, width in ((6.5, 8.8), (4.0, 11.2)):
+                # 2020 profile: 6.2 mm opening through a 2 mm roof, 11 mm under the lips, 5 mm deep.
+                for z, width in ((6.5, 6.2), (5.1, 6.2), (4.9, 11.0), (2.1, 11.0)):
                     edges = crossings(C.slice_segments(tris, z), axis, pos)
                     opening = edges[(edges > center - 6) & (edges < center + 6)]
                     np.testing.assert_allclose(opening, [center - width / 2, center + width / 2], atol=0.01)
+                floor = crossings(C.slice_segments(tris, 1.9), axis, pos)
+                self.assertFalse(np.any((floor > center - 6) & (floor < center + 6)))
                 self.assertAlmostEqual(tris[:, :, 2].max(), 7.0, delta=0.01)
                 end = crossings(C.slice_segments(tris, 6.5), axis, 8.0)
                 self.assertFalse(np.any((end > center - 6) & (end < center + 6)))

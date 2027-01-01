@@ -24,8 +24,8 @@ MODULE_ORDER = ['dovetail_key', 'esp32_devkitc_32e', 'nucleo_h723zg', 'arduino_u
                 'cable_street_1x1', 'cable_street_2x1', 'cable_street_3x1', 'cable_street_4x1', 'cable_street_cross']
 
 CLIP_LINK = '<a href="https://www.thingiverse.com/thing:4612080">Ravenex’s CR-10 cable clips</a>'
-RAIL_FEATURE = ('Flush top-facing slot with an 8.8 mm mouth and 11.2 mm undercut, sized from the six '
-                f'mounting tabs in {CLIP_LINK}. Physical fit is not yet tested.')
+RAIL_FEATURE = ('Flush top-facing 20x20 aluminium-profile slot: 6.2 mm opening, 2 mm lips, 11 mm under the lips '
+                f'and 5 mm deep, so {CLIP_LINK} snap in as on an extrusion. Physical fit is not yet tested.')
 
 
 def cable_street(cells, junction=False):

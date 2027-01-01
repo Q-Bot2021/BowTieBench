@@ -1,8 +1,13 @@
-"""Top-facing 2020-style clip interface for BowTieBench cable streets."""
+"""Top-facing 20x20 aluminium-profile slot for BowTieBench cable streets.
+
+Matches a 20x20 extrusion T-slot: 6.2 mm opening, 2.0 mm lips and 11.0 mm
+under the lips. Ravenex's clips spring their 7.1 mm legs through the opening
+and hook barbs up to 10.4 mm wide under the lips; the foot reaches 4.5 mm deep.
+"""
 import bench
 import benchlib as L
 
-MOUTH, UNDERCUT, DEPTH = 8.8, 11.2, 4.65
+MOUTH, ROOF, UNDERCUT, DEPTH = 6.2, 2.0, 11.0, 5.0
 SETBACK = 8.2  # leaves a wall between the slot and the adjacent bowtie socket
 
 
@@ -10,11 +15,8 @@ def cut_clip_slots(comp, body, runs):
     """Recess (axis, centre, start, end) clip slots into the tile's top surface."""
     top = bench.TB
     m, u = MOUTH / 2, UNDERCUT / 2
-    # The 45-degree lead into the undercut avoids a flat overhang beneath either lip.
-    land = 0.55
-    ramp = land + u - m
-    section = [(-m, 0.1), (m, 0.1), (m, -land), (u, -ramp), (u, -DEPTH),
-               (-u, -DEPTH), (-u, -ramp), (-m, -land)]
+    section = [(-m, 0.1), (m, 0.1), (m, -ROOF), (u, -ROOF), (u, -DEPTH),
+               (-u, -DEPTH), (-u, -ROOF), (-m, -ROOF)]
     for axis, mid, lo, hi in runs:
         if axis == 'x':
             plane, direction = 'yZConstructionPlane', (1, 0, 0)
