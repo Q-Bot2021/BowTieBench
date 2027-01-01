@@ -480,7 +480,8 @@ def buy_list(m):
             raise ValueError(f'{m}: unknown hardware kind {k["kind"]!r}')
     if MODS[m]['cells'][0]:
         d = P['FOOT_D'] - 0.5
-        rows.append(dict(qty=4, item='Self-adhesive rubber bumper',
+        tiles = sum(1 for k in MODS[m]['parts'] if k.split('_')[0] == 'tile')     # a stand pair has two tiles
+        rows.append(dict(qty=4 * tiles, item='Self-adhesive rubber bumper',
                          size=f'&Oslash;{d:.0f} mm, taller than {f1(P["FOOT_H"])} mm',
                          note=f'sits in a &Oslash;{f1(P["FOOT_D"])} &times; {f1(P["FOOT_H"])} mm recess',
                          use='underside corners, optional', search=f'bumper {d:.0f}mm self adhesive'))

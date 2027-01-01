@@ -70,7 +70,7 @@ def load(mid, part, loc=(0, 0, 0), rot=0.0):
     o = bpy.context.selected_objects[0]
     o.location = loc
     o.rotation_euler = (0, 0, math.radians(rot))
-    o.color = lin(RGB[part])
+    o.color = lin(RGB[part.split('_')[0]])     # 'tile_east' is a tile
     return o
 
 

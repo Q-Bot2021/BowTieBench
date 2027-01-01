@@ -128,6 +128,8 @@ PCB top) and its `PLACE = (x, y, rot)` on the tile.
 | `snap_hooks(...)` | Snap clamp: a post touching the device edge and a lip over its top face, both line to line (no wiggle, no preload), with a 45° lead-in. Every post is checked as a cantilever from its free root to the lip: root strain 3·t·d/(2·L²) ≤ `CLAMP_MAX_STRAIN` = 0.6 % (it bends across its layer lines) and push ≤ `CLAMP_MAX_PUSH` = 5 N, or the build raises. `well=` sinks short posts into floor wells to lengthen them. |
 | `breadboard_clamps(...)` | Side pads for the nominal board width and 1.2 mm end clamps in slots through the rim, rooted 4.5 mm down in floor wells. The pocket keeps its clearance for boards that vary. |
 | `sbc_cover(...)` | Optional SBC cover: a plate `COVER_CLR` = 1 mm above the tallest part and a skirt floating 0.3 mm above the tile, open over every connector. Tubes land on the PCB round the mounting holes; a longer M2 screw (`cover_screw`) goes through cover and board into the board's insert. Windows may not cut a screw boss or pin tube, and the plate stays one piece. |
+| `standoff_tile(..., size=)` | `size` = 'M2' (default), 'M3' or 'M4' for boards whose holes take it: the insert, column (`COL_OD`) and screw length (`SCREW_LENGTHS`) follow. `sbc_cover` takes the same `size`. |
+| `DisplayStand(...)` | Inclined display stand (72°): leg strips under the hole columns, a boss with a 45° underside wedge on each hole (prints without supports), and the screw through board and boss into an insert pressed into the back of the leg. `notches` cut a leg where a back-side plug passes; `gussets` keep the braces clear of plugs. Two stands can share a display wider than one tile. |
 | `check_key_band(...)` | Every raised feature stays at least 7.15 mm (socket reach plus `NOTCH_END`) inside each grid edge, so keys drop in from above. |
 | `build_board_ref(...)` | Non-printed reference board (PCB, holes, part envelopes, headers and optional Dupont housings) for the fit checks and renders. |
 
@@ -171,6 +173,14 @@ own tile. The audit is in
 | Other SBC | `lattepanda_3_delta` | 4×3 | tile, optional cover |
 | NVIDIA Jetson | `jetson_orin_nano` (Orin Nano, Orin Nano Super, Nano 2GB developer kits) | 3×3 | tile |
 | NVIDIA Jetson | `jetson_agx_thor` (print two, end to end) | 3×4 each | end cradle, strap |
+| Duet3D | `duet3d_100x123` (Mini 5+, Duet 2 WiFi/Ethernet/Maestro, DueX5/DueX2) | 3×4 | tile |
+| Duet3D | `duet3_mb6hc`, `duet3_mb6xd` | 4×4 | tile |
+| Duet3D | `duet3_exp3hc` | 3×3 | tile |
+| Duet3D | `duet3_exp1hcl` | 2×3 | tile |
+| Duet3D | `duet3_exp1xd`, `duet3_tool_distribution` | 2×2 | tile |
+| Duet3D | `duet3_szp` | 2×1 | tile |
+| Duet3D | `paneldue_5i` | 4×2 | stand |
+| Duet3D | `paneldue_7i` (west and east stands, side by side) | 3×2 each | stand pair |
 | Other microcontrollers | `nucleo_h723zg` | 2×4 | tile, cover |
 | UI and displays | `adafruit_938_oled` | 1×2 | tile, cover |
 | Prototyping | `sparkfun_prt12615_breadboard` | 4×2 | tile |
