@@ -34,6 +34,7 @@
  "mechanical/components/esp32_c6_devkitm_1/esp32_c6_devkitm_1_tile.stl": "9aab0ad6dbb228b622285223c8f355bfd83a82710fb720b1593faa40357c1d93",
  "mechanical/components/esp32_devkitc_32e/esp32_devkitc_32e_cover.stl": "ed4cf904906aa769b8626e2e6b74f3ce28444720fd763ba6e64b4f4d24b454a3",
  "mechanical/components/esp32_devkitc_32e/esp32_devkitc_32e_tile.stl": "da14560505367f5f9a212f8d98677861a9de008e03c60edf589afdd1d8e3b75d",
+ "mechanical/components/esp32_devkitc_cradle/esp32_devkitc_cradle_tile.stl": "35083d23dcc06f8b74c3a1cc48959e715fe1e0dd207e4fbb6299a757a068d6fa",
  "mechanical/components/esp32_devkitm_1/esp32_devkitm_1_tile.stl": "bc9b9238d37cbb90801b21f2fd378e329345db38f34b1b0aed4ef8ac89a8f759",
  "mechanical/components/esp32_s3_devkitc_1/esp32_s3_devkitc_1_tile.stl": "5057feb6d101b861e75f2ec74a5c70c7981c6788dacad3a71b558c46f4f8619f",
  "mechanical/components/jetson_agx_thor/jetson_agx_thor_clamp.stl": "2b89ecd0b530501f216a2bfec952e3f5db95dee4fb45e2bd343280b74a6ffb35",

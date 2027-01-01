@@ -166,7 +166,7 @@ own tile. The audit is in
 | Arduino | `arduino_micro` | 2×1 | cradle tile |
 | Arduino | `arduino_mkr` | 2×1 | cradle tile |
 | ESP32 | `esp32_devkitc_32e` | 1×2 | tile, cover |
-| ESP32 | `esp32_s3_devkitc_1`, `esp32_c6_devkitc_1`, `esp32_c6_devkitm_1`, `esp32_c5_devkitc_1`, `esp32_c3_devkitm_1`, `esp32_devkitm_1` | 2×1 | cradle tile |
+| ESP32 | `esp32_devkitc_cradle`, `esp32_s3_devkitc_1`, `esp32_c6_devkitc_1`, `esp32_c6_devkitm_1`, `esp32_c5_devkitc_1`, `esp32_c3_devkitm_1`, `esp32_devkitm_1` | 2×1 | cradle tile |
 | ESP32 | `adafruit_feather` | 2×1 | cradle tile |
 | ESP32 | `adafruit_qt_py` | 1×1 | cradle tile |
 | Other SBC | `beaglebone_black` | 3×2 | tile, optional cover |

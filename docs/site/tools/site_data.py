@@ -27,7 +27,7 @@ CATEGORIES = [
     ('cat-arduino', 'Arduino', 'Arduino boards Arduino sells now, one tile per footprint.',
      ['arduino_uno_r3', 'arduino_mega', 'arduino_nano', 'arduino_micro', 'arduino_mkr']),
     ('cat-esp32', 'ESP32', 'Espressif DevKits and Adafruit ESP32 boards.',
-     ['esp32_devkitc_32e', 'esp32_s3_devkitc_1', 'esp32_c6_devkitc_1', 'esp32_c6_devkitm_1', 'esp32_c5_devkitc_1',
+     ['esp32_devkitc_32e', 'esp32_devkitc_cradle', 'esp32_s3_devkitc_1', 'esp32_c6_devkitc_1', 'esp32_c6_devkitm_1', 'esp32_c5_devkitc_1',
       'esp32_c3_devkitm_1', 'esp32_devkitm_1', 'adafruit_feather', 'adafruit_qt_py',
       ('alias', 'arduino_uno_r3', 'Adafruit Metro ESP32-S3 / S2 (UNO tile)')]),
     ('cat-other-sbc', 'Other SBC', 'Single-board computers stocked by Micro Center, other than Raspberry Pi.',
@@ -653,6 +653,17 @@ MODULES.update({
              cad='rows')],
         'cradle',
         ['The S3 DXF outline measures 62.865 mm; its dimension text reads 62.74 mm. The posts follow the outline.']),
+    'esp32_devkitc_cradle': family(
+        'ESP32-DevKitC-32E (clips)', 'ESP32-DevKitC cradle', 'A clip-on header cradle for the ESP32-DevKitC-32E',
+        'The <b>ESP32-DevKitC-32E</b> has two 19-pin rows 25.4 mm apart on a 48.26 mm PCB. This cradle clips it in '
+        'pins down, with no cover and no screws; the reversible tile and cover remain for pins-up use.',
+        [brd('Espressif ESP32-DevKitC-32E', 'ESP32-DEVKITC-32E', '48.26 x 27.94 mm PCB (54.30 mm over the antenna), '
+             'two 19-pin rows', 'Espressif DXF', 'https://www.espressif.com/en/products/devkits/esp32-devkitc',
+             '1965-ESP32-DEVKITC-32E-ND', cad='rows')],
+        'cradle',
+        ['The clips sit at the four PCB corners, clear of the micro-USB and of the WROOM module, which overhangs '
+         'the antenna end by 6 mm.',
+         'The EN and BOOT buttons and the micro-USB stay open from above.']),
     'esp32_c6_devkitc_1': family(
         'ESP32-C6-DevKitC-1 / C61', 'ESP32-C6 DevKitC', 'A header cradle for the ESP32-C6-DevKitC-1 and C61',
         'The <b>ESP32-C6-DevKitC-1 and ESP32-C61-DevKitC-1</b> have two 16-pin rows on a 51.8 mm PCB. The module '
