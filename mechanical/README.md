@@ -18,8 +18,9 @@ its exported STL (for slicing) and STP (for CAD) files beside it.
 | [nucleo_h723zg](components/nucleo_h723zg/) | ST NUCLEO-H723ZG | 2×4 | tile, cover |
 | [arduino_uno_r3](components/arduino_uno_r3/) | Arduino UNO R3 (A000066) | 2×2 | tile |
 | [usb_logic_analyzer_8ch](components/usb_logic_analyzer_8ch/) | USB logic analyzer, 24 MHz 8 channels | 2×1 | tile |
-| Cable streets: [1×1](components/cable_street_1x1/), [2×1](components/cable_street_2x1/), [3×1](components/cable_street_3x1/), [4×1](components/cable_street_4x1/) | 2020-style cable clips | 1–4×1 | tile |
-| [cable_street_cross](components/cable_street_cross/) | 2020-style cable clips; corner, T or four-way junction | 1×1 | tile |
+| Cable streets: [1×1](components/cable_street_1x1/), [2×1](components/cable_street_2x1/), [3×1](components/cable_street_3x1/), [4×1](components/cable_street_4x1/) | 2020-style slot with 45° lips | 1–4×1 | tile |
+| [cable_street_cross](components/cable_street_cross/) | 2020-style slot; corner, T or four-way junction | 1×1 | tile |
+| [cable_clip](components/cable_clip/) | Snap-in cable clips for the street slot | — | d4, d6, d8, d10, d12 |
 | [dovetail_key](components/dovetail_key/) | Bowtie key joining two tiles | — | key |
 
 Each module folder contains:
@@ -85,13 +86,20 @@ geometry is in each module. The interface contract is in the
 ## Cable streets
 
 Straight streets and the four-way junction share one slot recessed into the
-tile top. It copies the T-slot of 20×20 aluminium extrusion: a 6.2 mm
-opening through 2 mm lips, 11 mm wide under the lips and 5 mm deep, leaving
-a 2 mm floor. No raised rail is needed. Ravenex's
-[Cable Clips for 2020 Extrusion](https://www.thingiverse.com/thing:4612080)
-spring their 7.1 mm legs through the opening and hook barbs up to 10.4 mm
-wide under the lips; the clip foot reaches 4.5 mm deep. The lip undersides
-are flat, as on the extrusion, and print as a 2.4 mm overhang without supports.
+tile top ([lib/cable_rail.py](lib/cable_rail.py)). It keeps the 20×20
+aluminium extrusion opening: 6.2 mm through 2 mm lips, 11 mm wide below and
+5.5 mm deep, leaving a 1.5 mm floor. No raised rail is needed. The lip
+undersides are 45° chamfers, not the extrusion's flat ledges, so no overhang
+in the printed tile exceeds 45°.
+
+Extrusion clips with flat-topped barbs, such as Ravenex's
+[Cable Clips for 2020 Extrusion](https://www.thingiverse.com/thing:4612080),
+do not fit the chamfered slot. Use the matching
+[cable_clip](components/cable_clip/) set instead: five sizes for 4, 6, 8,
+10 and 12 mm bundles. Each clip is a closed loop with a split bottom. Its
+lead-in ramps close the legs through the opening, and its barbs spring out
+1.2 mm under each lip, with faces cut at 45° parallel to the chamfers. Thread
+the cables through the loop, then push the clip in.
 
 Join the straight pieces end-to-end with standard bowtie keys. For a corner,
 use two adjacent arms of the four-way junction; use three for a T or all
@@ -100,6 +108,6 @@ tile seam. The slots stop 8.2 mm before each joint line to leave room for
 the keys. Cables bridge those gaps; the clips snap into individual rails
 and do not slide across the seams. Leave slack at corners for the cable bend.
 
-The street STL/STEP pairs were made with OpenCascade from the Fusion module
-sources. Print a 1×1 street first to check snap force and retention with
-your material.
+The street and clip STL/STEP files were made with OpenCascade from the
+Fusion module sources. Print a 1×1 street and one clip first to check snap
+force and retention with your material.

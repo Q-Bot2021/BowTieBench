@@ -127,6 +127,7 @@ drawings are on the site's
 | `usb_logic_analyzer_8ch` | 2×1 | tile |
 | `cable_street_1x1` through `cable_street_4x1` | 1×1 through 4×1 | tile |
 | `cable_street_cross` | 1×1 | tile (four-way junction) |
+| `cable_clip` | — | d4, d6, d8, d10, d12 (clips for the street slot) |
 | `dovetail_key` | — | key |
 
 ## Testing decisions

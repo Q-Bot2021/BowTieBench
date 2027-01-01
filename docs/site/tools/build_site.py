@@ -466,7 +466,7 @@ def buy_table(m):
             for r in buy_list(m)]
     if not rows:
         rows = [['<b>0</b>', 'Nothing to buy<small>printed part only</small>', '&mdash;',
-                 'print one key per shared tile edge cell', '&mdash;']]
+                 D.MODULES[m].get('buy_note', 'print one key per shared tile edge cell'), '&mdash;']]
     return ('<p class="ve-label caps" id="buy">Hardware to buy</p>'
             + table(['Qty', 'Item', 'Size', 'Where it goes', 'Buy'], rows, 'buy')
             + '<p class="note">Fasteners and bumpers are generic: the DigiKey links search by size. Pick any brand '
@@ -516,8 +516,8 @@ def proof_banner(m):
         what = (f'It is designed for the <b>{designed}</b> and passes the CAD fit check only: the reference board '
                 'model sits in the tile with no interference.')
     else:
-        what = ('The key passes the CAD checks only: it enters all 23 joints of the reference tray with no blocked '
-                'path.')
+        what = D.MODULES[m].get('cad_note', 'The key passes the CAD checks only: it enters all 23 joints of the '
+                                            'reference tray with no blocked path.')
     return ('<div class="proof warn" data-proof="none"><p class="ve-label caps">Proven hardware: none yet</p>'
             f'<p>No real board has been trial-fitted in a print of this module and recorded. {what} '
             f'{dd.get("proof_note", "")}<a href="contributing.html#record">Record a trial fit</a> to make it proven.'
@@ -599,9 +599,12 @@ def p_module(m):
             brows.append([f'{name}<small>{E(b["pn"])}</small>', size, E(b['source']), dk, chip('ok', 'pass'),
                           chip('ok', 'proven') if b['board'] in proven_set else chip('warn', 'not yet proven')])
         hw = table(['Board', 'Size', 'Dimension source', 'DigiKey', 'CAD fit', 'Proven to work'], brows)
-    else:
+    elif m == 'dovetail_key':
         hw = ('<p>The key holds no board. It is checked in every joint of the reference tray: '
               + chip('ok', '0 blocked key paths') + ' ' + chip('warn', 'press fit not yet proven') + '</p>')
+    else:
+        hw = '<p>' + dd.get('hw_note', 'This tile holds cable clips, not a board. Physical clip fit has not been '
+                                   'recorded.') + '</p>'
     if fits:
         hw += table(['Board', 'Print', 'Result', 'Date', 'Record'],
                     [[E(f['board']) + ('<small>earlier geometry, superseded</small>' if f.get('superseded') else ''),
@@ -615,6 +618,9 @@ def p_module(m):
         drawing = figure(DW.fig_footprint(nx, ny, dd['nav']), fign,
                          f'Footprint: {nx} &times; {ny} cells, {2 * (nx + ny)} sockets. Grid sizes in parentheses are '
                          'reference. Board-specific features are in the renders and the STP file.')
+    elif m == 'cable_clip':
+        drawing = figure(DW.fig_clip_section(), fign, 'A clip seated in a cable street slot. The slot and clip '
+                         'outlines come from the same code that builds the STL files.')
     else:
         drawing = figure(DW.fig_key(), fign, 'The key. Its outline comes from the same code that builds the STL. '
                          f'Every face is {DW.n(F["flank_int"])} mm outside its socket.') + \
@@ -632,13 +638,13 @@ def p_module(m):
     body = (header(E(dd['headline']), dd['lead'])
             + renders
             + f'<div class="kpis"><div class="kpi"><p class="ve-label caps">Cells</p><p class="val">{cells_txt(m)}</p>'
-              f'<p class="meta">{f1(nx * G - 2 * GAP) + " &times; " + f1(ny * G - 2 * GAP) + " mm" if nx else "joins two tiles"}'
+              f'<p class="meta">{f1(nx * G - 2 * GAP) + " &times; " + f1(ny * G - 2 * GAP) + " mm" if nx else dd.get("size_note", "joins two tiles")}'
               f'</p></div><div class="kpi"><p class="ve-label caps">Printed parts</p><p class="val">{len(parts)}</p>'
               f'<p class="meta">{", ".join(parts)}</p></div><div class="kpi"><p class="ve-label caps">Proven hardware</p>'
               f'<p class="val">{len(proven_set)}</p><p class="meta">'
               f'{"boards trial-fitted and recorded" if proven_set else "none yet: CAD fit only"}</p></div></div>'
             + section('Design', 'What the module does', feat)
-            + section('Drawing', 'Footprint and sockets' if nx else 'Key dimensions', drawing)
+            + section('Drawing', 'Footprint and sockets' if nx else dd.get('drawing_title', 'Key dimensions'), drawing)
             + section('Hardware', 'Hardware proven to work' if proven_set else 'Hardware: designed for, not yet proven',
                       hw + '<p class="note">Screws, inserts and bumpers are listed under <a href="#buy">Hardware to '
                       'buy</a>.</p>', 'hardware')
