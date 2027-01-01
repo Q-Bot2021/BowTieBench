@@ -1,7 +1,10 @@
 """BowTieBench module raspberry_pi_pico: 2 x 1 cell header cradle for the Raspberry Pi Pico footprint (51 x 21 mm, two 20-pin rows).
 
 The board stands on its pin headers, pins down, over an open gallery with room for a Dupont housing on
-every pin. Rails beside the header strips carry the PCB and locate the strips; posts stop it at both ends.
+every pin. Rails beside the header strips carry the PCB and locate the strips. Snap clamps at both PCB ends touch the ends and the PCB top line to line:
+no gap, no preload. Press the board down between them; spread a clamp to lift it out.
+Its holes sit 0.1 mm from the pin-1 Dupont housings, so no screw column fits: snap clamps
+hold it, placed beside the holes (clear of the USB socket and the pin pads).
 
 Boards this tile takes (identical outline and pin rows): Raspberry Pi Pico 2 W, Raspberry Pi Pico 2, Raspberry Pi Pico W, Raspberry Pi Pico.
 The reference model is the Raspberry Pi Pico 2 W.
@@ -64,13 +67,16 @@ BOARD = dict(
 # Board origin on the tile and its rotation: the board and everything that overhangs it sit centred on the tile,
 # clear of every key drop path (bench.check_key_band raises otherwise).
 PLACE = (19.5, 12.0, 0)
+# snap clamps beside the holes (board-frame Y spans): clear of the micro-USB (6.5-14.5) and the pin pads
+CLAMP_Y = [(3.5, 6.2), (14.8, 17.5)]
 
 
 def build_parts(parent, m=None, inserts=None, hw=None):
     """Builder: the cradle tile in the module frame. Returns {part_id: component}."""
     inserts = {} if inserts is None else inserts
     return {'tile': cradle_tile(part_parent(parent, 'tile'), m or L.xform(), inserts, MODULE['parts']['tile'],
-                                *MODULE['cells'], BOARD, PLACE)}
+                                *MODULE['cells'], BOARD, PLACE,
+                                clamp_y=CLAMP_Y)}
 
 
 def build_refs(parent, ox=0.0, oy=0.0):

@@ -1,7 +1,9 @@
 """BowTieBench module adafruit_qt_py: 1 x 1 cell header cradle for the Adafruit QT Py footprint (20.7 x 17.78 mm, two 7-pin rows).
 
 The board stands on its pin headers, pins down, over an open gallery with room for a Dupont housing on
-every pin. Rails beside the header strips carry the PCB and locate the strips; posts stop it at both ends.
+every pin. Rails beside the header strips carry the PCB and locate the strips. Snap clamps at both PCB ends touch the ends and the PCB top line to line:
+no gap, no preload. Press the board down between them; spread a clamp to lift it out.
+It has no mounting holes, so snap clamps hold it.
 
 Boards this tile takes (identical outline and pin rows): Adafruit QT Py ESP32-S3, Adafruit QT Py ESP32-S2, Adafruit QT Py ESP32 Pico, Adafruit QT Py ESP32-C3.
 The reference model is the Adafruit QT Py ESP32-S3.

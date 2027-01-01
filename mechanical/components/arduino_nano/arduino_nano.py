@@ -1,8 +1,10 @@
 """BowTieBench module arduino_nano: 2 x 1 cell header cradle for the Arduino Nano footprint (43.18-44 x 17.78 mm, two 15-pin rows).
 
 The board stands on its pin headers, pins down, over an open gallery with room for a Dupont housing on
-every pin. Rails beside the header strips carry the PCB and locate the strips; posts stop it at both ends.
-The posts are spaced for the longest Nano PCB (44 mm), so a 43.18 mm Nano has 0.8 mm of end play.
+every pin. Rails beside the header strips carry the PCB and locate the strips. Snap clamps at both PCB ends touch the ends and the PCB top line to line:
+no gap, no preload. Press the board down between them; spread a clamp to lift it out.
+Its holes are 1.65 mm, too small for M2, so snap clamps hold it. The far clamp sits at the 44 mm
+end with a 1.32 mm lip on a thinner post, so it holds a 43.18 mm Nano too; stops at the ends of the header strips locate both lengths.
 
 Boards this tile takes (identical outline and pin rows): Arduino Nano, Arduino Nano 33 IoT, Arduino Nano Every, Arduino Nano 33 BLE Rev2, Arduino Nano 33 BLE Sense Rev2, Arduino Nano RP2040 Connect, Arduino Nano ESP32, Arduino Nano Matter, Arduino Nano R4.
 The reference model is the Arduino Nano.
@@ -47,6 +49,7 @@ BOARDS = ['Arduino Nano', 'Arduino Nano 33 IoT', 'Arduino Nano Every', 'Arduino 
 
 BOARD = dict(
     l=43.18,
+    stop_l=44.0,        # the Nano 33 IoT and other 44 mm Nanos: the far clamp sits at this end
     w=17.78,
     t=1.6,
     r=0.0,

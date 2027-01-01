@@ -12,9 +12,9 @@ its exported STL (for slicing) and STP (for CAD) files beside it.
 | Category | Module | Boards | Cells | Printable parts |
 |---|---|---|---|---|
 | Joint | [dovetail_key](components/dovetail_key/) | Bowtie key joining two tiles | ? | key |
-| Raspberry Pi | [raspberry_pi_b](components/raspberry_pi_b/) | Raspberry Pi 5 / 4B / 3B+ / 3B; Libre Computer boards | 3?2 | tile |
-| Raspberry Pi | [raspberry_pi_3a_plus](components/raspberry_pi_3a_plus/) | Raspberry Pi 3 Model A+ | 2?2 | tile |
-| Raspberry Pi | [raspberry_pi_zero](components/raspberry_pi_zero/) | Raspberry Pi Zero / Zero W / Zero 2 W | 2?2 | tile |
+| Raspberry Pi | [raspberry_pi_b](components/raspberry_pi_b/) | Raspberry Pi 5 / 4B / 3B+ / 3B; Libre Computer boards | 3?2 | tile, optional cover |
+| Raspberry Pi | [raspberry_pi_3a_plus](components/raspberry_pi_3a_plus/) | Raspberry Pi 3 Model A+ | 2?2 | tile, optional cover |
+| Raspberry Pi | [raspberry_pi_zero](components/raspberry_pi_zero/) | Raspberry Pi Zero / Zero W / Zero 2 W | 2?2 | tile, optional cover |
 | Raspberry Pi | [raspberry_pi_pico](components/raspberry_pi_pico/) | Raspberry Pi Pico / Pico W / Pico 2 / Pico 2 W | 2?1 | cradle tile |
 | Arduino | [arduino_uno_r3](components/arduino_uno_r3/) | Arduino UNO R3 / R4 and UNO-footprint boards; Adafruit Metro ESP32-S3/S2 | 2?2 | tile |
 | Arduino | [arduino_mega](components/arduino_mega/) | Arduino Mega 2560 Rev3 / Due / GIGA R1 WiFi | 3?2 | tile |
@@ -30,8 +30,8 @@ its exported STL (for slicing) and STP (for CAD) files beside it.
 | ESP32 | [esp32_devkitm_1](components/esp32_devkitm_1/) | Espressif ESP32-DevKitM-1 | 2?1 | cradle tile |
 | ESP32 | [adafruit_feather](components/adafruit_feather/) | Adafruit Feather ESP32 family | 2?1 | cradle tile |
 | ESP32 | [adafruit_qt_py](components/adafruit_qt_py/) | Adafruit QT Py ESP32 family | 1?1 | cradle tile |
-| Other SBC | [beaglebone_black](components/beaglebone_black/) | BeagleBone Black | 3?2 | tile |
-| Other SBC | [lattepanda_3_delta](components/lattepanda_3_delta/) | LattePanda 3 Delta | 4?3 | tile |
+| Other SBC | [beaglebone_black](components/beaglebone_black/) | BeagleBone Black | 3?2 | tile, optional cover |
+| Other SBC | [lattepanda_3_delta](components/lattepanda_3_delta/) | LattePanda 3 Delta | 4?3 | tile, optional cover |
 | Other microcontrollers | [nucleo_h723zg](components/nucleo_h723zg/) | ST NUCLEO-H723ZG | 2?4 | tile, cover |
 | UI and displays | [adafruit_938_oled](components/adafruit_938_oled/) | Adafruit 938 128?64 OLED, inclined stand | 1?2 | tile, bezel cover |
 | Prototyping | [sparkfun_prt12615_breadboard](components/sparkfun_prt12615_breadboard/) | SparkFun PRT-12615 breadboard | 4?2 | tile |
@@ -95,6 +95,13 @@ geometry is in each module. The interface contract is in the
   notches are sized from the socket, so no tile or cover needs re-printing.
 - Cover markings are debossed 0.01 mm: enough for a second colour on a
   multi-material printer, too shallow to see on a single-colour print.
+- Every tile holds its device down: screws through the board's own holes,
+  an optional screwed cover (SBCs), or snap clamps where there are no
+  usable holes. Clamps touch the device line to line (no wiggle, no
+  compression). Each post is checked in `bench.snap_hooks` to bend clear
+  of its lip at no more than 0.6 % root strain and 5 N: it prints upright,
+  so it bends across its layer lines. Press the board in until it clicks;
+  spread a post to lift it out.
 - Heat-set inserts (M2 and M3) and screws are listed in each module's
   `hardware_kit`, a list of `dict(qty, kind, thread, length, use)`. The
   site turns it into a buy list on each module page, with insert sizes from

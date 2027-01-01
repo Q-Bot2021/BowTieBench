@@ -1,7 +1,9 @@
 """BowTieBench module arduino_micro: 2 x 1 cell header cradle for the Arduino Micro (48.26 x 17.78 mm, two 17-pin rows).
 
 The board stands on its pin headers, pins down, over an open gallery with room for a Dupont housing on
-every pin. Rails beside the header strips carry the PCB and locate the strips; posts stop it at both ends.
+every pin. Rails beside the header strips carry the PCB and locate the strips. Snap clamps at both PCB ends touch the ends and the PCB top line to line:
+no gap, no preload. Press the board down between them; spread a clamp to lift it out.
+Its holes are 1.2 mm, too small for M2, so snap clamps hold it.
 
 Boards this tile takes (identical outline and pin rows): Arduino Micro.
 The reference model is the Arduino Micro.

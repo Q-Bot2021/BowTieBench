@@ -2,6 +2,8 @@
 
 The board stands on its pin headers, pins down, over an open gallery with room for a Dupont housing on
 every pin. Rails beside the header strips carry the PCB and locate the strips; posts stop it at both ends.
+Four M2 screws through its corner holes hold it down, into inserts pressed into the tops of the hole
+columns. The columns are 5.4 mm (1.05 mm round the insert): the far holes sit 2.8 mm from the last pins.
 The MKR WAN 1310 and NB 1500 share the pin rows but are 67.7 mm long: they do not fit between the posts.
 
 Boards this tile takes (identical outline and pin rows): Arduino MKR WiFi 1010, Arduino MKR Zero.
@@ -39,7 +41,8 @@ MODULE = dict(
     hardware='Arduino MKR WiFi 1010 ABX00023 / MKR Zero ABX00012, 61.5 x 25 mm, pins down',
     cells=(2, 1),
     parts={'tile': 'Tile - Arduino MKR cradle'},
-    hardware_kit=[],
+    hardware_kit=[dict(qty=4, kind='insert', thread='M2', use='hole columns, pressed in from above'),
+                  dict(qty=4, kind='screw', thread='M2', length=6, use='board to hole columns')],
 )
 
 BOARDS = ['Arduino MKR WiFi 1010', 'Arduino MKR Zero']
@@ -72,7 +75,8 @@ def build_parts(parent, m=None, inserts=None, hw=None):
     """Builder: the cradle tile in the module frame. Returns {part_id: component}."""
     inserts = {} if inserts is None else inserts
     return {'tile': cradle_tile(part_parent(parent, 'tile'), m or L.xform(), inserts, MODULE['parts']['tile'],
-                                *MODULE['cells'], BOARD, PLACE)}
+                                *MODULE['cells'], BOARD, PLACE, retain='screws', screw=6,
+                                boss_d=5.4)}
 
 
 def build_refs(parent, ox=0.0, oy=0.0):

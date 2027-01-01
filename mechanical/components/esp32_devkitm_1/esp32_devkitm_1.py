@@ -1,7 +1,9 @@
 """BowTieBench module esp32_devkitm_1: 2 x 1 cell header cradle for the ESP32-DevKitM-1 footprint (43.815 x 25.4 mm, two 17-pin rows).
 
 The board stands on its pin headers, pins down, over an open gallery with room for a Dupont housing on
-every pin. Rails beside the header strips carry the PCB and locate the strips; posts stop it at both ends.
+every pin. Rails beside the header strips carry the PCB and locate the strips. Snap clamps at both PCB ends touch the ends and the PCB top line to line:
+no gap, no preload. Press the board down between them; spread a clamp to lift it out.
+It has no mounting holes, so snap clamps hold it.
 
 Boards this tile takes (identical outline and pin rows): Espressif ESP32-DevKitM-1.
 The reference model is the Espressif ESP32-DevKitM-1.

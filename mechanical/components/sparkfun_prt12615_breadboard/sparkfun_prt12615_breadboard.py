@@ -1,5 +1,9 @@
 """BowTieBench module sparkfun_prt12615_breadboard: 4 x 2 cell full-size breadboard tile.
 
+The board drops into an open-top pocket. Pads on the long walls and two snap clamps, one at each end, touch the
+board's sides, ends and top line to line (no gap, no preload), so it cannot wiggle or lift. The clamps stand free of
+the rim so they flex; press the board down between them.
+
 Run from Fusion to build the module in a new design and export its STL and STP beside this file.
 """
 import os
@@ -20,11 +24,11 @@ from bench import _label_extent  # noqa: E402,F401
 
 MODULE = dict(
     id='sparkfun_prt12615_breadboard',
-    title='SparkFun PRT-12615 full-size breadboard tile (no cover)',
+    title='SparkFun PRT-12615 full-size breadboard tile with snap clamps (no cover)',
     hardware='SparkFun PRT-12615 830-point breadboard, 165.1 x 54.29 x 9.68 mm',
     cells=(4, 2),
     parts={'tile': 'Tile - Breadboard (PRT-12615)'},
-    hardware_kit=[],   # the board drops into its pocket; its adhesive backing is optional
+    hardware_kit=[],   # snap clamps hold the board; its adhesive backing is optional
 )
 
 # ------------------------------------------------------------------ Breadboard module (4 x 2 cells), SparkFun PRT-12615
@@ -48,6 +52,7 @@ def build_breadboard_tile(parent, m):
     L.prism(c, corners, TB, BB_RIM_H + 1, 'cut', b, name='corner reliefs')
     notches = [('circle', xc, yc, 10.0) for xc in (W / 2 - 45, W / 2 + 45) for yc in (y0 - t / 2, y1 + t / 2)]
     L.prism(c, notches, TB + 1.0, BB_RIM_H + 1, 'cut', b, name='finger notches')
+    breadboard_clamps(c, b, (x0, y0, x1, y1), BB['l'], BB['w'], BB['h'], t, BB_RIM_H, 2.0)
     tile_sockets(c, b, nx, ny)
     L.color(b, COLORS['tile'], 'Bench tile')
     return c, ((W - BB['l']) / 2, (H - BB['w']) / 2, TB)

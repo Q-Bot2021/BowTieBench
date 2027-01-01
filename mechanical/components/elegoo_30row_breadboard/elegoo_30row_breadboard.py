@@ -10,7 +10,9 @@ Why 3 x 2 cells: an 84 mm board in a 2 x 2 tile (90 mm) would sit over the west 
 (each socket reaches 6.8 mm in from the edge, leaving a 76 mm free band). The 3 x 2 tile (135 x 90 mm) keeps
 every socket and key path clear and leaves room for finger notches.
 
-The board drops into an open-top pocket: every row, column and rail stays reachable. No cover.
+The board drops into an open-top pocket: every row, column and rail stays reachable. No cover. Pads on the long
+walls and two snap clamps, one at each end, touch the board's sides, ends and top line to line (no gap, no preload),
+so it cannot wiggle or lift. The clamps stand free of the rim so they flex; press the board down between them.
 Run from Fusion to build the module in a new design and export its STL and STP beside this file.
 """
 import os
@@ -30,11 +32,11 @@ from bench import *  # noqa: E402,F401,F403  (shared grid, inserts, mounts, labe
 
 MODULE = dict(
     id='elegoo_30row_breadboard',
-    title='ELEGOO 400-point 30-row A-J breadboard tile (no cover)',
+    title='ELEGOO 400-point 30-row A-J breadboard tile with snap clamps (no cover)',
     hardware='ELEGOO 400 tie-point half-size breadboard, 30 rows A-J + 2 rail pairs, 84 x 55 x 8 mm (published)',
     cells=(3, 2),
     parts={'tile': 'Tile - Breadboard (ELEGOO 400, 30 rows A-J)'},
-    hardware_kit=[],   # the board drops into its pocket; its adhesive backing is optional
+    hardware_kit=[],   # snap clamps hold the board; its adhesive backing is optional
 )
 
 ELG = dict(l=84.0, w=55.0, h=8.0, pitch=2.54, rows=30, row_span=29 * 2.54, ef_gap=7.62)
@@ -69,6 +71,7 @@ def build_tile(parent, m):
     L.prism(c, clips, TB, ELG_RIM_H + 1, 'cut', b, name='clip reliefs')
     notches = [('circle', xc, yc, ELG_NOTCH_R) for xc in (W / 2 - 25, W / 2 + 25) for yc in (y0 - t / 2, y1 + t / 2)]
     L.prism(c, notches, TB + 1.0, ELG_RIM_H + 1, 'cut', b, name='finger notches')
+    breadboard_clamps(c, b, (x0, y0, x1, y1), ELG['l'], ELG['w'], ELG['h'], t, ELG_RIM_H, 1.6)
     tile_sockets(c, b, nx, ny)
     L.color(b, COLORS['tile'], 'Bench tile')
     return c
