@@ -48,6 +48,7 @@ class Comp:
     """A recorded component: its placement in the parent, its bodies and its child components."""
 
     xZConstructionPlane = 'xz'
+    yZConstructionPlane = 'yz'
 
     def __init__(self, name, xf):
         self.name, self.xf, self.bodies, self.children = name, xf or (0, 0, 0, 0, 0), [], []

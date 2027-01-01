@@ -37,6 +37,9 @@ its exported STL (for slicing) and STP (for CAD) files beside it.
 | Prototyping | [sparkfun_prt12615_breadboard](components/sparkfun_prt12615_breadboard/) | SparkFun PRT-12615 breadboard | 4?2 | tile |
 | Prototyping | [elegoo_30row_breadboard](components/elegoo_30row_breadboard/) | ELEGOO 400-point, 30 rows A?J | 3?2 | tile |
 | Test equipment | [usb_logic_analyzer_8ch](components/usb_logic_analyzer_8ch/) | USB logic analyzer, 24 MHz 8 channels | 2?1 | tile |
+| Connectivity | [rshtech_rsh_a37s](components/rshtech_rsh_a37s/) | RSHTECH RSH-A37S 7-port powered USB 3.0 hub | 4?2 | tile, clamp |
+| Cable streets | [cable_street_1x1](components/cable_street_1x1/), [2x1](components/cable_street_2x1/), [3x1](components/cable_street_3x1/), [4x1](components/cable_street_4x1/) | 2020-style cable clips | 1?4?1 | tile |
+| Cable streets | [cable_street_cross](components/cable_street_cross/) | 2020-style cable clips; corner, T or four-way junction | 1?1 | tile |
 
 The [module catalogue](https://q-bot2021.github.io/BowTieBench/site/catalogue.html) lists every board each tile takes.
 
@@ -109,3 +112,22 @@ geometry is in each module. The interface contract is in the
 - See the [trial-fit record](https://github.com/Q-Bot2021/BowTieBench/issues/9#issuecomment-8207813244)
   for the original board modules. The logic-analyzer tile and 0.05 mm bowtie
   key have not been printed yet.
+
+## Cable streets
+
+Straight streets and the four-way junction share one slot recessed into the
+tile top: 8.8 mm mouth, 11.2 mm undercut and 4.65 mm depth. No raised rail is
+needed. It is sized from the common mounting tabs in Ravenex's
+[Cable Clips for 2020 Extrusion](https://www.thingiverse.com/thing:4612080),
+not intended as a universal extrusion profile or a structural rail.
+
+Join the straight pieces end-to-end with standard bowtie keys. For a corner,
+use two adjacent arms of the four-way junction; use three for a T or all
+four for a crossing. Place clips along the arms, not across the centre or a
+tile seam. The slots stop 8.2 mm before each joint line to leave room for
+the keys. Cables bridge those gaps; the clips snap into individual rails
+and do not slide across the seams. Leave slack at corners for the cable bend.
+
+The street STL/STEP pairs were made with OpenCascade from the Fusion module
+sources. Print a 1×1 street first to check snap force and retention with
+your material.

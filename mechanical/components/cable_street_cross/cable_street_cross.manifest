@@ -1,0 +1,8 @@
+{
+	"autodeskProduct": "Fusion",
+	"type": "script",
+	"author": "BowTieBench",
+	"description": {"": "BowTieBench 1 x 1 four-way cable street junction."},
+	"supportedOS": "windows|mac",
+	"editEnabled": true
+}
