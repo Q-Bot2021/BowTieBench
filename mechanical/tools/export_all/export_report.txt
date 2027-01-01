@@ -235,7 +235,7 @@
    "solid_bodies": 1,
    "volume_cm3": 0.82,
    ".stl": 284884,
-   ".stp": 84086,
+   ".stp": 84055,
    "ok": true
   },
   "ok": true,

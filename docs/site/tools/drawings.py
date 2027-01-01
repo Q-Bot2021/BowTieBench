@@ -568,7 +568,7 @@ def fig_joint_plan(detail='B', section='A'):
         v.sharp(es, i)
     hk, he = F['key_len'] / 2, F['key_end_w'] / 2
     sr, sw = F['sock_reach'], F['sock_in_w'] / 2
-    v.dim((-hk, he), (hk, he), VY + 2.6, n(F['key_len']), key=True)
+    v.dim((-hk, he), (hk, he), VY + 2.6, n(F['key_len'], 3), key=True)
     v.dim((-sr, -sw), (sr, -sw), -VY - 2.6, n(F['sock_pair']))
     v.dim((hk, -he), (hk, he), VX + 2.6, n(F['key_end_w']), axis='y', key=True)
     v.dim((-sr, -sw), (-sr, sw), -VX - 2.6, n(F['sock_in_w']), axis='y')
@@ -619,7 +619,7 @@ def fig_joint_section(section='A', detail='C'):
         v.line((x, -0.6), (x, TB + 0.6), 'dw-break-l')
     fl, sr, hk = F['sock_floor'], F['sock_reach'], F['key_len'] / 2
     top = fl + F['key_h']
-    v.dim((-hk, top), (hk, top), TB + 2.4, n(F['key_len']), key=True)
+    v.dim((-hk, top), (hk, top), TB + 2.4, n(F['key_len'], 3), key=True)
     v.dim((-sr, TB), (sr, TB), TB + 4.6, n(F['sock_pair']))
     v.dim((-VX + 1, 0), (-VX + 1, TB), -VX - 2.4, n(TB), axis='y')
     v.dim((-sr, fl), (-sr, TB), -sr - 4.0, n(F['sock_depth']), axis='y')
@@ -667,8 +667,8 @@ def fig_details(plan_letter='B', sec_letter='C'):
     xs = 5.3                    # both flanks are straight here (the key end fillet starts further out)
     yk = F['key_waist'] / 2 + xs * tan
     ys = yk - F['flank_int']
-    v.dim((sr, 6.1), (F['key_len'] / 2, 6.1), 6.1, n(F['end_int'], 3), key=True, ext=(False, False))
-    v.dim((xs, ys), (xs, yk), xs - 0.45, n(F['flank_int'], 3), axis='y', key=True)
+    v.dim((sr, 6.1), (F['key_len'] / 2, 6.1), 6.1, n(F['end_int'], 4), key=True, ext=(False, False))
+    v.dim((xs, ys), (xs, yk), xs - 0.45, n(F['flank_int'], 4), axis='y', key=True)
     v.text((5.7, 6.7), 'KEY', 'dw-t', 'middle')
     v.text((6.0, 8.5), 'TILE B', 'dw-t', 'middle')
     sh.text(215, 384, lab)
@@ -693,7 +693,7 @@ def fig_details(plan_letter='B', sec_letter='C'):
     v.dim((hk - F['ch_run'], fl), (hk, fl + F['ch_rise']), fl - 0.55, n(F['ch_run']), key=True)
     v.dim((hk - F['ch_run'], fl), (hk, fl + F['ch_rise']), hk + 0.55, n(F['ch_rise']), axis='y', key=True,
           ext=(False, True))
-    v.dim((sr, 3.9), (hk, 3.9), 3.9, n(F['end_int'], 3), key=True, ext=(False, False))
+    v.dim((sr, 3.9), (hk, 3.9), 3.9, n(F['end_int'], 4), key=True, ext=(False, False))
     v.text((5.85, 3.3), 'KEY', 'dw-t', 'middle')
     sh.text(215, 384, lab)
     out.append(f'<div class="frame">{sh.svg()}</div>')
@@ -714,7 +714,7 @@ def fig_key():
     v.centre((-hk - 1.2, 0), (hk + 1.2, 0))
     for i in range(6):
         v.sharp(ks, i)
-    v.dim((-hk, he), (hk, he), he + 2.0, n(F['key_len']), key=True)
+    v.dim((-hk, he), (hk, he), he + 2.0, n(F['key_len'], 3), key=True)
     v.dim((hk, -he), (hk, he), hk + 2.4, n(F['key_end_w']), axis='y', key=True)
     v.dim((0, -hw), (0, hw), 0, f'({n(F["key_waist"])})', axis='y', ext=(False, False))
     v.angle(ks[1][0], 180, 180 + F['key_angle'], 4.2, f'{n(F["key_angle"])}&#176;', key=True)
@@ -738,8 +738,8 @@ def fig_key():
         f'1. CHAMFER {n(ru)} &#215; {n(ri)} ON ALL BOTTOM EDGES:',
         f'   RISE {n(ri / kh * 100, 0)}% OF HEIGHT, RUN : RISE = 1 : {n(ri / ru)}.',
         '2. TOP EDGES SHARP. PRINT CHAMFER DOWN.',
-        f'3. EVERY FACE {n(F["flank_int"])} OUTSIDE ITS SOCKET',
-        f'   ({n(2 * F["flank_int"])} INTERFERENCE ACROSS AND ALONG).',
+        f'3. EVERY FACE {n(F["flank_int"], 4)} OUTSIDE ITS SOCKET',
+        f'   ({n(2 * F["flank_int"], 3)} INTERFERENCE ACROSS AND ALONG).',
         '4. DIMENSIONS TO VIRTUAL SHARPS.',
     ]
     for i, t in enumerate(notes):
