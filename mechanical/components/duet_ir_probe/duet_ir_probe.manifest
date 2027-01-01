@@ -1,0 +1,10 @@
+{
+	"autodeskProduct": "Fusion",
+	"type": "script",
+	"author": "BowTieBench",
+	"description": {
+		"": "BowTieBench duet_ir_probe: Duet3D IR probe tile (1 x 1). Builds the module in a new design and exports its STL and STP beside the script."
+	},
+	"supportedOS": "windows|mac",
+	"editEnabled": true
+}

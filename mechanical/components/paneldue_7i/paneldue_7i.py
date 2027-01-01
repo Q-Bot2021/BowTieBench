@@ -7,8 +7,8 @@ the two stands are mirror images. Fit the keys at the joint between them before 
 them.
 
 The display leans back at 72 degrees and faces south. Its controller is on the display PCB, so the stands take the
-whole unit. Each hole sits on a boss; an M3 screw goes through the PCB and the boss into an insert pressed into the
-back of the leg. The PCB back stands 11.5 mm off the legs, clear of the back-side connectors (10.67 mm with their
+whole unit. Each hole sits on a boss with an M3 insert pressed into its top from the front, before the display goes on;
+an M3 x 6 screw goes through the PCB into it. The PCB back stands 11.5 mm off the legs, clear of the back-side connectors (10.67 mm with their
 pins). Nothing is behind the connectors at the east end: the serial cable (X1), the SD ribbon (X5), the 5-pin
 header (X4) and USB (X2) plug in from behind. The east leg is notched where the ribbon and 5-pin plugs pass.
 
@@ -49,8 +49,8 @@ MODULE = dict(
     hardware='Duet3D PanelDue 7i: 192 x 104 mm PCB, four M3 holes on 174 x 98 mm, display at 72 degrees',
     cells=(3, 2),
     parts={'tile': 'Tile - PanelDue 7i west stand', 'tile_east': 'Tile - PanelDue 7i east stand'},
-    hardware_kit=[dict(qty=4, kind='insert', thread='M3', use='stand legs, pressed in from the back'),
-                  dict(qty=4, kind='screw', thread='M3', length=20, use='display to stands, through the PCB and boss')],
+    hardware_kit=[dict(qty=4, kind='insert', thread='M3', use='boss tops, pressed in from the front'),
+                  dict(qty=4, kind='screw', thread='M3', length=6, use='display to stands, through the PCB into the boss insert')],
 )
 
 BOARDS = ['Duet3D PanelDue 7i']
@@ -85,7 +85,7 @@ WEST = DisplayStand(3, 2, BOARD, BX0, legs=[(BX0 - 1.0, BX0 + 15.0)], holes=BOAR
 EX = BX0 - 3 * G                              # board origin in the east stand's own frame
 EAST = DisplayStand(3, 2, BOARD, EX, legs=[(EX + 165.0, EX + 181.0)], holes=BOARD['holes'][1::2], standoff=11.5,
                     vb=VB, notches=[(EX + 178.6, EX + 181.2, 28.0, 86.0)], gussets=[(EX + 165.0, EX + 172.0)])
-SCREW = 20          # M3 x 20 through the PCB and boss into the leg insert (checked by bench.DisplayStand)
+SCREW = 6           # M3 x 6 through the PCB into the boss-top insert (checked by bench.DisplayStand)
 
 
 def build_parts(parent, m=None, inserts=None, hw=None):

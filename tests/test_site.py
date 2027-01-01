@@ -262,7 +262,7 @@ class SiteIsCurrent(unittest.TestCase):
                 ins = {k['thread']: k['qty'] for k in kit if k['kind'] == 'insert'}
                 for k in kit:
                     self.assertIn(k['thread'], BS.P['INSERT'])
-                    if k['kind'] == 'screw':
+                    if k['kind'] == 'screw' and k.get('into') != 'board':     # 'board': the board's own tapped posts
                         self.assertGreater(k['length'], BS.P['INSERT'][k['thread']]['length'])
                         self.assertEqual(ins.get(k['thread'], 0) >= k['qty'], True, f'{k["thread"]} screws without inserts')
                 page = read(os.path.join(SITE, f'module-{m}.html'))
