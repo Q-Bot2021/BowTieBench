@@ -49,3 +49,7 @@
   models need an NVIDIA developer login.
 - Thor: the strap covers the first 6 mm of the top vent at the non-I/O end.
   The corner stops assume the chassis end faces are solid up to 4 mm.
+
+## Resolution
+
+Merged in [PR #31](https://github.com/Q-Bot2021/BowTieBench/pull/31) (7354bea), CI green.
