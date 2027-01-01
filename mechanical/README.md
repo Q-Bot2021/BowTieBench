@@ -21,6 +21,7 @@ its exported STL (for slicing) and STP (for CAD) files beside it.
 | Arduino | [arduino_nano](components/arduino_nano/) | Arduino Nano family (Nano, Every, 33, RP2040, ESP32, Matter, R4) | 2×1 | cradle tile |
 | Arduino | [arduino_micro](components/arduino_micro/) | Arduino Micro | 2×1 | cradle tile |
 | Arduino | [arduino_mkr](components/arduino_mkr/) | Arduino MKR WiFi 1010 / MKR Zero | 2×1 | cradle tile |
+| ESP32 | [esp32_devkitc_cradle](components/esp32_devkitc_cradle/) | Espressif ESP32-DevKitC-32E, snap clips | 2×1 | cradle tile |
 | ESP32 | [esp32_devkitc_32e](components/esp32_devkitc_32e/) | Espressif ESP32-DevKitC-32E, reversible (up/down) | 1×2 | tile, cover |
 | ESP32 | [esp32_s3_devkitc_1](components/esp32_s3_devkitc_1/) | Espressif ESP32-S3-DevKitC-1 / S3-DevKitM-1 / S2-DevKitC-1 | 2×1 | cradle tile |
 | ESP32 | [esp32_c6_devkitc_1](components/esp32_c6_devkitc_1/) | Espressif ESP32-C6-DevKitC-1 / C61 | 2×1 | cradle tile |
