@@ -669,8 +669,8 @@ def p_module(m):
         if len(dd['boards']) > 1:
             hw += ('<p class="note"><b>CAD fit</b>: <i>pass</i>, the reference board model sits in the tile with no '
                    'interference; <i>holes match</i> or <i>pin rows match</i>, the board\'s official CAD files have the '
-                   'same holes or pin rows, but its parts are not modelled; <i>form factor only</i>, the maker states '
-                   'the form factor and its CAD files have not been compared.</p>')
+                   'same holes or pin rows, but its parts are not modelled. A board that only shares a maker\'s '
+                   'form factor is not listed: it gets its own tile.</p>')
     else:
         hw = ('<p>The key holds no board. It is checked in every joint of the reference tray: '
               + chip('ok', '0 blocked key paths') + ' ' + chip('warn', 'press fit not yet proven') + '</p>')

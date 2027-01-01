@@ -299,6 +299,18 @@ class SiteIsCurrent(unittest.TestCase):
                     self.assertIn('cover', BS.MODS[m]['parts'])
                     self.assertTrue(screws)
 
+    def test_every_listed_board_fits_as_printed(self):
+        """A board may share a tile only if the tile's retention fits it as printed: a tile that screws the board
+        down needs its holes checked ('holes'), a clamp cradle its outline and pin rows ('rows'). A maker's
+        form-factor claim is not enough: such a board gets its own tile."""
+        for m in BS.D.MODULE_ORDER:
+            dd = BS.D.MODULES[m]
+            ok = {'pass', None, 'rows'} if dd.get('retain') == 'clamp' else {'pass', None, 'holes'}
+            for b in dd['boards']:
+                with self.subTest(module=m, board=b['board']):
+                    self.assertIn(b.get('cad'), ok, f'{b["board"]} is only "{b.get("cad")}" on {m}: verify it '
+                                                    'against the tile or give it its own module')
+
     def test_stiff_snap_clamp_is_rejected(self):
         """A snap-clamp post too stiff to spring over its lip fails the build: the first logic-analyzer clamp
         (2.5 x 8 mm, 16.2 mm free, 0.8 mm lip) needed about 20 N and 1.1 % strain across its layer lines."""

@@ -125,7 +125,7 @@ PCB top) and its `PLACE = (x, y, rot)` on the tile.
 |---|---|
 | `standoff_tile(...)` | Ø4 mm columns (`BOARD_COL_OD`) under every mounting hole, `BOARD_STANDOFF` = 6 mm high, M2 heat-set inserts pressed in from below. The module's `SCREW` length is checked so the tip stays inside the column. Optional `tails` cut reliefs for through-hole pins under the board. |
 | `cradle_tile(...)` | For boards with two pins-down header rows. The PCB underside sits `CRADLE_GALLERY` = 28 mm above the tile top, so a female Dupont housing fits on every pin. Two rails touch the PCB underside beside the header strips, with `CRADLE_STRIP_CLR` = 0.15 mm each side. Rails sit on a hollow spine (`CRADLE_SPINE_WALL` = 2 mm). `retain='clamp'` (default): the rails meet the strips line to line and `snap_hooks` clamps at both PCB ends touch the ends and the PCB top line to line. `retain='screws'`: columns under the mounting holes carry M2 inserts pressed into their tops (`top_insert_columns`, `cradle_screw`), rails keep 0.15 mm clearance and end posts stop sliding. A two-length family sets `BOARD['stop_l']`: the far clamp sits at the longer PCB end, and stops at the header-strip ends locate both. |
-| `snap_hooks(...)` | Snap clamp: a post touching the device edge and a lip over its top face, both line to line (no wiggle, no preload), with a 45? lead-in. Every post is checked as a cantilever from its free root to the lip: root strain 3?t?d/(2?L?) ? `CLAMP_MAX_STRAIN` = 0.6 % (it bends across its layer lines) and push ? `CLAMP_MAX_PUSH` = 5 N, or the build raises. `well=` sinks short posts into floor wells to lengthen them. |
+| `snap_hooks(...)` | Snap clamp: a post touching the device edge and a lip over its top face, both line to line (no wiggle, no preload), with a 45° lead-in. Every post is checked as a cantilever from its free root to the lip: root strain 3·t·d/(2·L²) ≤ `CLAMP_MAX_STRAIN` = 0.6 % (it bends across its layer lines) and push ≤ `CLAMP_MAX_PUSH` = 5 N, or the build raises. `well=` sinks short posts into floor wells to lengthen them. |
 | `breadboard_clamps(...)` | Side pads for the nominal board width and 1.2 mm end clamps in slots through the rim, rooted 4.5 mm down in floor wells. The pocket keeps its clearance for boards that vary. |
 | `sbc_cover(...)` | Optional SBC cover: a plate `COVER_CLR` = 1 mm above the tallest part and a skirt floating 0.3 mm above the tile, open over every connector. Tubes land on the PCB round the mounting holes; a longer M2 screw (`cover_screw`) goes through cover and board into the board's insert. Windows may not cut a screw boss or pin tube, and the plate stays one piece. |
 | `check_key_band(...)` | Every raised feature stays at least 7.15 mm (socket reach plus `NOTCH_END`) inside each grid edge, so keys drop in from above. |
@@ -143,6 +143,13 @@ printed parts (`ref_check` in `export_report.txt`). A Fusion re-export with
 Modules are grouped into categories (`CATEGORIES` in
 `docs/site/tools/site_data.py`). A category can also list a module again
 under another board family's name (an alias) without a second page.
+
+Every board listed on a module must fit that tile as printed. Tiles that
+screw the board down need its mounting holes checked against the maker's
+CAD (`cad='holes'`). Clamp cradles need its outline and pin rows checked
+(`cad='rows'`). A form-factor claim is not enough: such a board gets its
+own tile. The audit is in
+[research/board-fit-audit.md](research/board-fit-audit.md).
 
 | Category | Module | Cells | Parts |
 |---|---|---|---|
@@ -162,14 +169,16 @@ under another board family's name (an alias) without a second page.
 | ESP32 | `adafruit_qt_py` | 1×1 | cradle tile |
 | Other SBC | `beaglebone_black` | 3×2 | tile, optional cover |
 | Other SBC | `lattepanda_3_delta` | 4×3 | tile, optional cover |
+| NVIDIA Jetson | `jetson_orin_nano` (Orin Nano, Orin Nano Super, Nano 2GB developer kits) | 3×3 | tile |
+| NVIDIA Jetson | `jetson_agx_thor` (print two, end to end) | 3×4 each | end cradle, strap |
 | Other microcontrollers | `nucleo_h723zg` | 2×4 | tile, cover |
 | UI and displays | `adafruit_938_oled` | 1×2 | tile, cover |
 | Prototyping | `sparkfun_prt12615_breadboard` | 4×2 | tile |
 | Prototyping | `elegoo_30row_breadboard` | 3×2 | tile ([research](research/elegoo-400-breadboard.md)) |
 | Test equipment | `usb_logic_analyzer_8ch` | 2×1 | tile |
-| Connectivity | `rshtech_rsh_a37s` | 4?2 | tile, clamp |
-| Cable streets | `cable_street_1x1` through `cable_street_4x1` | 1?1 through 4?1 | tile |
-| Cable streets | `cable_street_cross` | 1?1 | tile (four-way junction) |
+| Connectivity | `rshtech_rsh_a37s` | 4×2 | tile, clamp |
+| Cable streets | `cable_street_1x1` through `cable_street_4x1` | 1×1 through 4×1 | tile |
+| Cable streets | `cable_street_cross` | 1×1 | tile (four-way junction) |
 
 ## Testing decisions
 

@@ -387,6 +387,49 @@
   }
  },
  {
+  "module": "jetson_agx_thor",
+  "label_issues": [],
+  "exporter": "OpenCascade (mechanical/tools/occ_export); Fusion re-export with tools/export_all pending",
+  "tile": {
+   "solid_bodies": 1,
+   "volume_cm3": 172.79,
+   ".stl": 680684,
+   ".stp": 641109,
+   "ok": true
+  },
+  "clamp": {
+   "solid_bodies": 1,
+   "volume_cm3": 4.22,
+   ".stl": 77084,
+   ".stp": 39669,
+   "ok": true
+  },
+  "ok": true,
+  "ref_check": {
+   "overlap_mm3": 0.0,
+   "min_gap_mm": 0.0,
+   "ok": true
+  }
+ },
+ {
+  "module": "jetson_orin_nano",
+  "label_issues": [],
+  "exporter": "OpenCascade (mechanical/tools/occ_export); Fusion re-export with tools/export_all pending",
+  "tile": {
+   "solid_bodies": 1,
+   "volume_cm3": 121.32,
+   ".stl": 814284,
+   ".stp": 517967,
+   "ok": true
+  },
+  "ok": true,
+  "ref_check": {
+   "overlap_mm3": 0.0,
+   "min_gap_mm": 0.0,
+   "ok": true
+  }
+ },
+ {
   "module": "lattepanda_3_delta",
   "label_issues": [],
   "exporter": "OpenCascade (mechanical/tools/occ_export); Fusion re-export with tools/export_all pending",
