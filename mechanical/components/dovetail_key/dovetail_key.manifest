@@ -3,7 +3,7 @@
 	"type": "script",
 	"author": "BowTieBench",
 	"description": {
-		"": "BowTieBench dovetail_key: Universal bowtie dovetail key (0.5 mm interference fit). Builds the module in a new design and exports its STL and STP beside the script."
+		"": "BowTieBench dovetail_key: Universal bowtie dovetail key (0.075 mm interference fit). Builds the module in a new design and exports its STL and STP beside the script."
 	},
 	"supportedOS": "windows|mac",
 	"editEnabled": true

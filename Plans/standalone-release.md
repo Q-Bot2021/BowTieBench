@@ -8,7 +8,7 @@ the published modules.
    and public release boundary.
 2. [#2: Existing tray modules](../docs/tickets/ticket02.md) provides six
    board modules and the key, with exports and assembly validation. The
-   key now has a 0.05 mm interference fit (0.5 mm printed too tight, #14; 0.1 mm fitted but a little less was wanted, #20).
+   key now has a 0.075 mm interference fit (0.5 mm printed too tight, #14; 0.1 mm fitted but a little less was wanted, #20; 0.05 mm did not fit as wanted, #38).
 3. [#3: Elegoo tile](../docs/tickets/ticket03.md) adds a 3×2 tile for the
    ELEGOO 30-row A–J breadboard.
 4. [#6: Documentation site and key fit](../docs/tickets/ticket06.md) applies

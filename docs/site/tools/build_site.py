@@ -101,7 +101,7 @@ def f1(v):
 
 
 def f2(v):
-    return f'{v:.2f}'.rstrip('0').rstrip('.') if abs(v - round(v, 1)) > 1e-9 else f'{v:.1f}'
+    return f'{v:.3f}'.rstrip('0').rstrip('.') if abs(v - round(v, 1)) > 1e-9 else f'{v:.1f}'
 
 
 # ------------------------------------------------------------------ page shell
@@ -298,10 +298,10 @@ def p_spec(n_example_keys):
         ['Socket: flank angle', f'{n(F["sock_angle"])}&deg;', 'to the key axis'],
         ['Socket: depth from tile top / floor', f'{n(F["sock_depth"])} / {n(F["sock_floor"])}', 'floor above the underside'],
         ['Socket: corner radii', f'R{n(F["r_mouth"])} mouth, R{n(F["r_sock_in"])} inner', ''],
-        ['Key: length / socket pair', f'<b>{n(F["key_len"])}</b> / {n(F["sock_pair"])}',
-         f'<b>{n(F["end_int"])} interference</b> at each end'],
-        ['Key: end width / socket at that point', f'<b>{n(F["key_end_w"])}</b> / {n(F["key_end_w"] - 2 * F["flank_int"])}',
-         f'<b>{n(F["flank_int"])} interference</b> at each flank'],
+        ['Key: length / socket pair', f'<b>{n(F["key_len"], 3)}</b> / {n(F["sock_pair"])}',
+         f'<b>{n(F["end_int"], 4)} interference</b> at each end'],
+        ['Key: end width / socket at that point', f'<b>{n(F["key_end_w"], 3)}</b> / {n(F["key_end_w"] - 2 * F["flank_int"], 3)}',
+         f'<b>{n(F["flank_int"], 4)} interference</b> at each flank'],
         ['Key: waist (reference)', n(F['key_waist']), 'at the joint line'],
         ['Key: height', n(F['key_h']), f'top {n(F["key_top_gap"])} below the tile top'],
         ['Key: bottom chamfer (rise &times; run)', f'{n(F["ch_rise"])} &times; {n(F["ch_run"])}',
