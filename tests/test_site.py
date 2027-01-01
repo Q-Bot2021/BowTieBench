@@ -76,6 +76,7 @@ class ModelMatchesExports(unittest.TestCase):
                     self.assertEqual(far, 0, f'{m} z={z}: {far} of {n} socket-zone points disagree with the code')
 
 
+
 class DrawingsMatchExports(unittest.TestCase):
     """The numbers printed on the drawings, measured again on the STL files."""
 
@@ -220,6 +221,19 @@ class SiteIsCurrent(unittest.TestCase):
                 with self.subTest(module=m):
                     self.assertTrue(os.path.exists(os.path.join(SITE, f'module-{m}.html')),
                                     f'{m} has no module page: add it to docs/site/tools/site_data.py')
+
+    def test_every_module_has_one_category(self):
+        listed = BS.D.MODULE_ORDER
+        comps = sorted(m for m in os.listdir(COMP) if os.path.isdir(os.path.join(COMP, m)) and not m.startswith(('_', '.')))
+        self.assertEqual(sorted(listed), comps, 'every module folder needs exactly one CATEGORIES entry')
+        self.assertEqual(len(listed), len(set(listed)), 'a module is in two categories: use an alias for the second')
+
+    def test_reference_boards_clear_the_tiles(self):
+        """Every OpenCascade export placed its reference board with no overlap into the printed parts."""
+        for m, rep in BS.REPORT.items():
+            if 'ref_check' in rep:
+                with self.subTest(module=m):
+                    self.assertTrue(rep['ref_check']['ok'], f'{m}: {rep["ref_check"]}')
 
     def test_buy_list_matches_kit(self):
         """Every module page lists what to buy; every screw has an insert of the same thread to bite into."""

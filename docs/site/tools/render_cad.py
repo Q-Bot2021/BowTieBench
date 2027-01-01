@@ -28,16 +28,24 @@ REFS = os.path.join(HERE, '_refs')
 
 G, TB, SOCK_Z = 45.0, 7.0, 5.0     # mechanical/lib/bench.py: G, TB, DT.sock_z
 RGB = {'tile': (38, 84, 150), 'cover': (225, 225, 225), 'key': (240, 140, 20)}
-MODULES = {
-    'esp32_devkitc_32e': (1, 2, ['tile', 'cover']),
-    'sparkfun_prt12615_breadboard': (4, 2, ['tile']),
-    'elegoo_30row_breadboard': (3, 2, ['tile']),
-    'adafruit_938_oled': (1, 2, ['tile', 'cover']),
-    'nucleo_h723zg': (2, 4, ['tile', 'cover']),
-    'arduino_uno_r3': (2, 2, ['tile']),
-    'usb_logic_analyzer_8ch': (2, 1, ['tile']),
-    'dovetail_key': (0, 0, ['key']),
-}
+
+
+def _modules():
+    """{module id: (nx, ny, parts)} read from every component script's MODULE dict."""
+    out = {}
+    for mid in sorted(os.listdir(COMP)):
+        src = os.path.join(COMP, mid, mid + '.py')
+        if not os.path.isfile(src):
+            continue
+        for n in ast.parse(open(src, encoding='utf-8').read()).body:
+            if isinstance(n, ast.Assign) and getattr(n.targets[0], 'id', '') == 'MODULE':
+                kw = {k.arg: k.value for k in n.value.keywords}
+                nx, ny = ast.literal_eval(kw['cells'])
+                out[mid] = (nx, ny, list(ast.literal_eval(kw['parts'])))
+    return out
+
+
+MODULES = _modules()
 _TRAY = os.path.join(ROOT, 'mechanical', 'assembly', 'bench_tray', 'bench_tray.py')
 LAYOUT = [v for v in ast.literal_eval(next(
     n.value for n in ast.parse(open(_TRAY, encoding='utf-8').read()).body
@@ -115,15 +123,16 @@ def shot(name, direction, w=1600, h=1100):
     print('wrote', name)
 
 
-def load_refs(region=None, shift=(0.0, 0.0)):
-    """Reference boards from _refs/. region (x0, y0, x1, y1) keeps only faces whose centre lies inside it."""
-    meta = os.path.join(REFS, 'colors.json')
+def load_refs(region=None, shift=(0.0, 0.0), base=REFS):
+    """Reference boards from base (default _refs/, the tray). region (x0, y0, x1, y1) keeps only faces whose centre
+    lies inside it."""
+    meta = os.path.join(base, 'colors.json')
     if not os.path.exists(meta):
-        print('no reference boards in', REFS)
+        print('no reference boards in', base)
         return 0
     n = 0
     for f, info in sorted(json.load(open(meta, encoding='utf-8')).items()):
-        bpy.ops.wm.stl_import(filepath=os.path.join(REFS, f))
+        bpy.ops.wm.stl_import(filepath=os.path.join(base, f))
         o = bpy.context.selected_objects[0]
         if region:
             bm = bmesh.new()
@@ -230,9 +239,12 @@ def joints():
     return sorted((x, y, 0.0 if es[0] in 'EW' else 90.0) for (x, y), es in pts.items() if len(es) == 2)
 
 
-def main():
+def main(only=None):
+    """Render every module (or only the ids given after '--'), then the tray and the joining animation."""
     os.makedirs(OUT, exist_ok=True)
     for mid, (_, _, parts) in MODULES.items():
+        if only and mid not in only:
+            continue
         reset()
         objs = {p: load(mid, p) for p in parts}
         shot(f'{mid}_iso', ISO if mid != 'dovetail_key' else (1.0, -1.4, 1.6))
@@ -241,12 +253,17 @@ def main():
             objs['cover'].location.z += 60.0
             shot(f'{mid}_exploded', ISO)
         placed = [v for v in LAYOUT if v[0] == mid]
+        own = os.path.join(REFS, 'modules', mid)
         if placed:      # the module with its reference board, cut from the first tray instance (cover lifted)
             _, gx, gy, nx, ny = placed[0]
             if load_refs((gx * G, gy * G, (gx + nx) * G, (gy + ny) * G), (gx * G, gy * G)):
                 if 'cover' in objs:
                     objs['cover'].location.z = 60.0
                 shot(f'{mid}_boards', ISO)
+        elif os.path.isdir(own) and load_refs(base=own):    # the OpenCascade export's reference board, tile frame
+            shot(f'{mid}_boards', ISO)
+    if only and 'tray' not in only:
+        return
     reset()
     for mid, gx, gy, _, _ in LAYOUT:
         for p in MODULES[mid][2]:
@@ -258,5 +275,4 @@ def main():
     shot('bench_tray_iso', ISO, 2000, 1300)
     join_animation()
 
-
-main()
+main(sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else None)

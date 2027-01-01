@@ -1,0 +1,10 @@
+{
+	"autodeskProduct": "Fusion",
+	"type": "script",
+	"author": "BowTieBench",
+	"description": {
+		"": "BowTieBench raspberry_pi_b: Raspberry Pi 3B / 3B+ / 4B / 5 tile (85 x 56 mm boards). Builds the module in a new design and exports its STL and STP beside the script."
+	},
+	"supportedOS": "windows|mac",
+	"editEnabled": true
+}

@@ -9,16 +9,36 @@ its exported STL (for slicing) and STP (for CAD) files beside it.
 
 ## Modules
 
-| Module | Board | Cells | Printable parts |
-|---|---|---|---|
-| [esp32_devkitc_32e](components/esp32_devkitc_32e/) | Espressif ESP32-DevKitC-32E, reversible (up/down) | 1×2 | tile, cover |
-| [sparkfun_prt12615_breadboard](components/sparkfun_prt12615_breadboard/) | SparkFun PRT-12615 breadboard | 4×2 | tile |
-| [elegoo_30row_breadboard](components/elegoo_30row_breadboard/) | ELEGOO 400-point, 30 rows A–J | 3×2 | tile |
-| [adafruit_938_oled](components/adafruit_938_oled/) | Adafruit 938 128×64 OLED, inclined stand | 1×2 | tile, bezel cover |
-| [nucleo_h723zg](components/nucleo_h723zg/) | ST NUCLEO-H723ZG | 2×4 | tile, cover |
-| [arduino_uno_r3](components/arduino_uno_r3/) | Arduino UNO R3 (A000066) | 2×2 | tile |
-| [usb_logic_analyzer_8ch](components/usb_logic_analyzer_8ch/) | USB logic analyzer, 24 MHz 8 channels | 2×1 | tile |
-| [dovetail_key](components/dovetail_key/) | Bowtie key joining two tiles | — | key |
+| Category | Module | Boards | Cells | Printable parts |
+|---|---|---|---|---|
+| Joint | [dovetail_key](components/dovetail_key/) | Bowtie key joining two tiles | ? | key |
+| Raspberry Pi | [raspberry_pi_b](components/raspberry_pi_b/) | Raspberry Pi 5 / 4B / 3B+ / 3B; Libre Computer boards | 3?2 | tile |
+| Raspberry Pi | [raspberry_pi_3a_plus](components/raspberry_pi_3a_plus/) | Raspberry Pi 3 Model A+ | 2?2 | tile |
+| Raspberry Pi | [raspberry_pi_zero](components/raspberry_pi_zero/) | Raspberry Pi Zero / Zero W / Zero 2 W | 2?2 | tile |
+| Raspberry Pi | [raspberry_pi_pico](components/raspberry_pi_pico/) | Raspberry Pi Pico / Pico W / Pico 2 / Pico 2 W | 2?1 | cradle tile |
+| Arduino | [arduino_uno_r3](components/arduino_uno_r3/) | Arduino UNO R3 / R4 and UNO-footprint boards; Adafruit Metro ESP32-S3/S2 | 2?2 | tile |
+| Arduino | [arduino_mega](components/arduino_mega/) | Arduino Mega 2560 Rev3 / Due / GIGA R1 WiFi | 3?2 | tile |
+| Arduino | [arduino_nano](components/arduino_nano/) | Arduino Nano family (Nano, Every, 33, RP2040, ESP32, Matter, R4) | 2?1 | cradle tile |
+| Arduino | [arduino_micro](components/arduino_micro/) | Arduino Micro | 2?1 | cradle tile |
+| Arduino | [arduino_mkr](components/arduino_mkr/) | Arduino MKR WiFi 1010 / MKR Zero | 2?1 | cradle tile |
+| ESP32 | [esp32_devkitc_32e](components/esp32_devkitc_32e/) | Espressif ESP32-DevKitC-32E, reversible (up/down) | 1?2 | tile, cover |
+| ESP32 | [esp32_s3_devkitc_1](components/esp32_s3_devkitc_1/) | Espressif ESP32-S3-DevKitC-1 / S3-DevKitM-1 / S2-DevKitC-1 | 2?1 | cradle tile |
+| ESP32 | [esp32_c6_devkitc_1](components/esp32_c6_devkitc_1/) | Espressif ESP32-C6-DevKitC-1 / C61 | 2?1 | cradle tile |
+| ESP32 | [esp32_c6_devkitm_1](components/esp32_c6_devkitm_1/) | Espressif ESP32-C6-DevKitM-1 / H2 | 2?1 | cradle tile |
+| ESP32 | [esp32_c5_devkitc_1](components/esp32_c5_devkitc_1/) | Espressif ESP32-C5-DevKitC-1 | 2?1 | cradle tile |
+| ESP32 | [esp32_c3_devkitm_1](components/esp32_c3_devkitm_1/) | Espressif ESP32-C3-DevKitM-1 | 2?1 | cradle tile |
+| ESP32 | [esp32_devkitm_1](components/esp32_devkitm_1/) | Espressif ESP32-DevKitM-1 | 2?1 | cradle tile |
+| ESP32 | [adafruit_feather](components/adafruit_feather/) | Adafruit Feather ESP32 family | 2?1 | cradle tile |
+| ESP32 | [adafruit_qt_py](components/adafruit_qt_py/) | Adafruit QT Py ESP32 family | 1?1 | cradle tile |
+| Other SBC | [beaglebone_black](components/beaglebone_black/) | BeagleBone Black | 3?2 | tile |
+| Other SBC | [lattepanda_3_delta](components/lattepanda_3_delta/) | LattePanda 3 Delta | 4?3 | tile |
+| Other microcontrollers | [nucleo_h723zg](components/nucleo_h723zg/) | ST NUCLEO-H723ZG | 2?4 | tile, cover |
+| UI and displays | [adafruit_938_oled](components/adafruit_938_oled/) | Adafruit 938 128?64 OLED, inclined stand | 1?2 | tile, bezel cover |
+| Prototyping | [sparkfun_prt12615_breadboard](components/sparkfun_prt12615_breadboard/) | SparkFun PRT-12615 breadboard | 4?2 | tile |
+| Prototyping | [elegoo_30row_breadboard](components/elegoo_30row_breadboard/) | ELEGOO 400-point, 30 rows A?J | 3?2 | tile |
+| Test equipment | [usb_logic_analyzer_8ch](components/usb_logic_analyzer_8ch/) | USB logic analyzer, 24 MHz 8 channels | 2?1 | tile |
+
+The [module catalogue](https://q-bot2021.github.io/BowTieBench/site/catalogue.html) lists every board each tile takes.
 
 Each module folder contains:
 
@@ -36,6 +56,9 @@ Each module folder contains:
   validation.
 - `tools/export_all/`: rebuilds and re-exports every module, then writes
   `export_report.txt`.
+- `tools/occ_export/`: builds a module with CadQuery/OpenCascade instead of
+  Fusion (`python occ_export.py <ids>`), and checks that its reference board
+  does not overlap the printed parts.
 - `images/`: Fusion screenshots from earlier design reviews. Current renders
   are on the [documentation site](https://q-bot2021.github.io/BowTieBench/site/).
 
@@ -76,6 +99,6 @@ geometry is in each module. The interface contract is in the
   `hardware_kit`, a list of `dict(qty, kind, thread, length, use)`. The
   site turns it into a buy list on each module page, with insert sizes from
   `INSERT` and four bumpers per tile.
-- Every board module except `usb_logic_analyzer_8ch` has a recorded passing
-  trial fit ([#9](https://github.com/Q-Bot2021/BowTieBench/issues/9#issuecomment-8207813244)).
-  The logic-analyzer tile and the 0.05 mm bowtie key have not been printed yet.
+- See the [trial-fit record](https://github.com/Q-Bot2021/BowTieBench/issues/9#issuecomment-8207813244)
+  for the original board modules. The logic-analyzer tile and 0.05 mm bowtie
+  key have not been printed yet.
