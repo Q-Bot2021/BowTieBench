@@ -40,3 +40,7 @@
 - The site builds 73 pages, and the site check finds 0 problems.
 - All 22 tests pass.
 - The cradle has not been print-proven yet.
+
+## Resolution
+
+Merged in [PR #37](https://github.com/Q-Bot2021/BowTieBench/pull/37) (f2f6f71), CI green.
