@@ -9,17 +9,17 @@ The reference model is the LattePanda 3 Delta 864.
 Board frame: origin at the lower-left corner of the PCB outline seen from the component side, +X along the long edge,
 +Y along the short edge, Z = 0 the PCB top. Dimension sources:
 - LattePanda 3 Delta specification (125 x 78 x 16 mm): https://docs.lattepanda.com/content/3rd_delta_edition/specification/
-- LattePanda 3 Delta footprint library (3.2 mm holes on 118 x 71 mm centres): https://github.com/LattePandaTeam/LattePanda-3D-Models
+- LattePanda 3 Delta STEP model: https://github.com/LattePandaTeam/LattePanda-3D-Models
 
-The hole pattern is taken as centred on the 125 x 78 mm outline (3.5 mm from each edge): the footprint library
-gives the hole spacing, not the edge offset. Check a board with callipers before printing.
+The STEP model puts the four 3.2 mm holes 3.5 mm from each edge, on 118 x 71 mm centres; its underside parts are
+5.1 mm tall (under the 10 mm columns) and its tallest top part 9.2 mm.
 Connector and chip envelopes are approximate, read off the manufacturer drawing for the reference model and the key-path check;
 the tile itself uses only the outline and the mounting holes.
 
 Optional cover (Nucleo style): a frame plate 1 mm over the connectors with a large window over the
 heatsink and fan (keep it open for airflow), on a skirt open across both connector ends and along both long edges.
-The board screws hold it: fit 4 x M2 x 20 through the cover tubes instead of the M2 x 18. The hole positions and
-connector envelopes are unverified (see BOARD): measure the board before printing.
+The board screws hold it: fit 4 x M2 x 20 through the cover tubes instead of the M2 x 18. The connector envelopes
+are approximate: check the first cover print.
 
 Run from Fusion to build the module in a new design and export its STL and STP beside this file.
 """

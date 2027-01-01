@@ -32,6 +32,9 @@ CATEGORIES = [
       ('alias', 'arduino_uno_r3', 'Adafruit Metro ESP32-S3 / S2 (UNO tile)')]),
     ('cat-other-sbc', 'Other SBC', 'Single-board computers stocked by Micro Center, other than Raspberry Pi.',
      ['beaglebone_black', 'lattepanda_3_delta', ('alias', 'raspberry_pi_b', 'Libre Computer boards (Pi B tile)')]),
+    ('cat-jetson', 'NVIDIA Jetson', 'NVIDIA Jetson developer kits, measured from NVIDIA\u2019s own STEP models. '
+     'The AGX Orin, Xavier NX and original Nano kits follow once their CAD is checked.',
+     ['jetson_orin_nano', 'jetson_agx_thor']),
     ('cat-other-mcu', 'Other microcontrollers', 'Microcontroller boards from other makers.', ['nucleo_h723zg']),
     ('cat-ui', 'UI and displays', 'Displays and controls.', ['adafruit_938_oled']),
     ('cat-prototyping', 'Prototyping', 'Breadboards.', ['sparkfun_prt12615_breadboard', 'elegoo_30row_breadboard']),
@@ -47,9 +50,9 @@ MODULE_ORDER = [m for _, _, _, ms in CATEGORIES for m in ms if isinstance(m, str
 # How far a listed board's fit is checked (the module page shows it per board):
 #   'pass'  the reference board model sits in the tile in CAD with no interference (the default)
 #   'holes' / 'rows'  its mounting holes / pin rows match the official CAD files; its parts are not modelled
-#   'form'  its maker states the form factor; its CAD files have not been compared
-CAD_CHECK = {'pass': ('ok', 'pass'), 'holes': ('ok', 'holes match'), 'rows': ('ok', 'pin rows match'),
-             'form': ('warn', 'form factor only')}
+# A maker's form-factor claim is not enough: a board is listed on a tile only once its CAD is checked against it
+# (tests/test_site.py: test_every_listed_board_fits_as_printed); otherwise it gets its own tile.
+CAD_CHECK = {'pass': ('ok', 'pass'), 'holes': ('ok', 'holes match'), 'rows': ('ok', 'pin rows match')}
 
 
 def brd(board, pn, size, source, link=None, digikey=None, cad='pass', **kw):
@@ -94,11 +97,10 @@ SCREW_CRADLE_FEATURES = [
 
 def family(nav, short, headline, lead, boards, style, extra=(), print_notes=None, retain='clamp', cover=False, **kw):
     """A board-family module entry: the style's shared features follow the module's own. The first board is the
-    module's CAD reference model, so its check is a full pass unless its dimensions are only the maker's form factor.
+    module's CAD reference model, so its check is a full pass.
     retain: how a cradle holds its board ('clamp' or 'screws'); style 'standoff+cover' (or cover=True): a standoff
     tile with an optional cover."""
-    if boards[0]['cad'] != 'form':
-        boards[0]['cad'] = 'pass'
+    boards[0]['cad'] = 'pass'
     if style == 'standoff+cover':
         style, cover = 'standoff', True
     if style == 'standoff':
@@ -246,8 +248,9 @@ MODULES = {
                 brd('Arduino UNO R4 Minima', 'ABX00080', '68.58 x 53.34 mm PCB, USB-C',
                     'Arduino ABX00080 CAD files: holes match the UNO R3', 'https://docs.arduino.cc/hardware/uno-r4-minima/',
                     'ABX00080', cad='holes'),
-                brd('Arduino UNO R4 WiFi', 'ABX00087', '68.58 x 53.34 mm PCB, USB-C', 'Arduino UNO form factor',
-                    'https://docs.arduino.cc/hardware/uno-r4-wifi/', 'ABX00087', cad='form'),
+                brd('Arduino UNO R4 WiFi', 'ABX00087', '68.58 x 53.34 mm PCB, USB-C',
+                    'Arduino ABX00087 CAD files (drill file): holes match the UNO R3',
+                    'https://docs.arduino.cc/hardware/uno-r4-wifi/', 'ABX00087', cad='holes'),
                 brd('Arduino UNO R3 SMD', 'A000073', '68.58 x 53.34 mm PCB',
                     'Arduino A000073 CAD files: holes match the UNO R3', 'https://docs.arduino.cc/hardware/uno-rev3-smd/',
                     'A000073', cad='holes'),
@@ -258,8 +261,9 @@ MODULES = {
                     'Arduino ABX00003 CAD files: holes match the UNO R3', 'https://docs.arduino.cc/hardware/zero/',
                     'ABX00003', cad='holes'),
                 brd('Arduino UNO Q', 'ABX00162', '68.58 x 53.34 mm PCB, bottom-side connectors',
-                    'Arduino UNO form factor; its bottom connectors are not in the CAD check',
-                    'https://docs.arduino.cc/hardware/uno-q/', 'ABX00162', cad='form'),
+                    'Arduino ABX00162 CAD files: holes match the UNO R3 (board file turned 90 degrees). Its bottom '
+                    'parts stay under 2 mm, below the 6 mm columns, and its bottom connectors clear them by 2.9 mm',
+                    'https://docs.arduino.cc/hardware/uno-q/', 'ABX00162', cad='holes'),
                 brd('Adafruit Metro ESP32-S3', '5500', '68.58 x 53.34 mm PCB, USB-C',
                     'Adafruit Eagle files: the UNO hole pattern, board turned 180 degrees',
                     'https://www.adafruit.com/product/5500', 'Adafruit 5500', cad='holes'),
@@ -393,7 +397,7 @@ MODULES = {
         ],
         boards=[brd('RSHTECH 7-port powered USB 3.0 hub', 'RSH-A37S', '140 x 47.5 x 25 mm case',
                     'Owner measurements; Amazon UK ASIN B083QJ87JJ identifies the model and port layout',
-                    'https://www.amazon.co.uk/dp/B083QJ87JJ', cad='form')],
+                    'https://www.amazon.co.uk/dp/B083QJ87JJ')],
         fits=[],
         print_notes=['Print the tile and clamp flat with supports off.',
                      'Press four M3 heat-set inserts into the tower tops. Place the hub ports-up and secure the clamp '
@@ -431,13 +435,13 @@ MODULES.update({
          brd('Libre Computer Tritium', 'ALL-H3-CC', '84 x 56 mm PCB', 'Libre Computer STEP model: Pi B hole pattern',
              'https://libre.computer/products/all-h3-cc/', 'ALL-H3-CC', cad='holes'),
          brd('Libre Computer Renegade', 'ROC-RK3328-CC', '85 x 56 mm PCB',
-             'Libre Computer: Raspberry Pi 3 B+ form factor', 'https://libre.computer/products/roc-rk3328-cc/',
-             'ROC-RK3328-CC', cad='form'),
-         brd('Libre Computer Alta', 'AML-A311D-CC', '85 x 56 mm PCB', 'Libre Computer: Raspberry Pi 3 B+ form factor',
-             'https://libre.computer/products/aml-a311d-cc/', 'AML-A311D-CC', cad='form'),
+             'Libre Computer STEP model: Pi B hole pattern', 'https://libre.computer/products/roc-rk3328-cc/',
+             'ROC-RK3328-CC', cad='holes'),
+         brd('Libre Computer Alta', 'AML-A311D-CC', '85 x 56 mm PCB', 'Libre Computer STEP model: Pi B hole pattern',
+             'https://libre.computer/products/aml-a311d-cc/', 'AML-A311D-CC', cad='holes'),
          brd('Libre Computer Solitude', 'AML-S905D3-CC', '85 x 56 mm PCB',
-             'Libre Computer: Raspberry Pi 3 B+ form factor', 'https://libre.computer/products/aml-s905d3-cc/',
-             'AML-S905D3-CC', cad='form')],
+             'Libre Computer STEP model: Pi B hole pattern', 'https://libre.computer/products/aml-s905d3-cc/',
+             'AML-S905D3-CC', cad='holes')],
         'standoff+cover',
         ['3 &times; 2 cells: the USB and Ethernet overhang makes the board 88 mm long, more than the 76 mm between two '
          'sockets on a 2-cell tile.',
@@ -484,8 +488,8 @@ MODULES.update({
              ARD + 'mega-2560/', 'A000067'),
          brd('Arduino Due', 'A000062', '101.6 x 53.34 mm PCB', 'Arduino Due CAD files: holes match within 0.03 mm',
              ARD + 'due/', 'A000062', cad='holes'),
-         brd('Arduino GIGA R1 WiFi', 'ABX00063', '101.6 x 53.34 mm PCB', 'Arduino Mega form factor',
-             ARD + 'giga-r1-wifi/', 'ABX00063', cad='form')],
+         brd('Arduino GIGA R1 WiFi', 'ABX00063', '101.6 x 53.34 mm PCB', 'Arduino ABX00063 CAD files: holes match within 0.03 mm',
+             ARD + 'giga-r1-wifi/', 'ABX00063', cad='holes')],
         'standoff',
         ['The six columns are relieved 0.3 mm around the USB-B and DC-jack tails, which sit where they do on the '
          'UNO.']),
@@ -496,20 +500,27 @@ MODULES.update({
         [brd('Arduino Nano', 'A000005', '43.18 x 17.78 mm PCB', 'Arduino A000005 CAD files', ARD + 'nano/', 'A000005'),
          brd('Arduino Nano 33 IoT', 'ABX00027', '44 x 17.78 mm PCB', 'Arduino ABX00027 CAD files: same pin rows',
              ARD + 'nano-33-iot/', 'ABX00027', cad='rows'),
-         brd('Arduino Nano Every', 'ABX00028', 'Nano form factor', 'Arduino Nano form factor', ARD + 'nano-every/',
-             'ABX00028', cad='form'),
-         brd('Arduino Nano 33 BLE Rev2', 'ABX00071', 'Nano form factor', 'Arduino Nano form factor',
-             ARD + 'nano-33-ble-rev2/', 'ABX00071', cad='form'),
-         brd('Arduino Nano 33 BLE Sense Rev2', 'ABX00069', 'Nano form factor', 'Arduino Nano form factor',
-             ARD + 'nano-33-ble-sense-rev2/', 'ABX00069', cad='form'),
-         brd('Arduino Nano RP2040 Connect', 'ABX00052', 'Nano form factor', 'Arduino Nano form factor',
-             ARD + 'nano-rp2040-connect/', 'ABX00052', cad='form'),
-         brd('Arduino Nano ESP32', 'ABX00083', 'Nano form factor', 'Arduino Nano form factor', ARD + 'nano-esp32/',
-             'ABX00083', cad='form'),
-         brd('Arduino Nano Matter', 'ABX00112', 'Nano form factor', 'Arduino Nano form factor', ARD + 'nano-matter/',
-             'ABX00112', cad='form'),
-         brd('Arduino Nano R4', 'ABX00142', 'Nano form factor', 'Arduino Nano form factor', ARD + 'nano-r4/',
-             'ABX00142', cad='form')],
+         brd('Arduino Nano Every', 'ABX00028', '43.18 x 17.78 mm PCB',
+             'Arduino ABX00028 DXF: same outline and pin rows', ARD + 'nano-every/',
+             'ABX00028', cad='rows'),
+         brd('Arduino Nano 33 BLE Rev2', 'ABX00071', '43.18 x 17.78 mm PCB',
+             'Arduino ABX00071 CAD files: same outline and pin rows',
+             ARD + 'nano-33-ble-rev2/', 'ABX00071', cad='rows'),
+         brd('Arduino Nano 33 BLE Sense Rev2', 'ABX00069', '43.18 x 17.78 mm PCB',
+             'Arduino ABX00069 CAD files: same outline and pin rows',
+             ARD + 'nano-33-ble-sense-rev2/', 'ABX00069', cad='rows'),
+         brd('Arduino Nano RP2040 Connect', 'ABX00052', '43.18 x 17.78 mm PCB',
+             'Arduino ABX00052 CAD files: same outline and pin rows',
+             ARD + 'nano-rp2040-connect/', 'ABX00052', cad='rows'),
+         brd('Arduino Nano ESP32', 'ABX00083', '43.18 x 17.78 mm PCB',
+             'Arduino ABX00083 CAD files: same outline and pin rows', ARD + 'nano-esp32/',
+             'ABX00083', cad='rows'),
+         brd('Arduino Nano Matter', 'ABX00112', '43.18 x 17.78 mm PCB',
+             'Arduino ABX00112 CAD files: same outline and pin rows', ARD + 'nano-matter/',
+             'ABX00112', cad='rows'),
+         brd('Arduino Nano R4', 'ABX00142', '43.18 x 17.78 mm PCB',
+             'Arduino ABX00142 CAD files: same outline and pin rows', ARD + 'nano-r4/',
+             'ABX00142', cad='rows')],
         'cradle',
         ['The far clamp sits at the longest Nano PCB (44 mm). Its lip reaches 1.32 mm, 0.5 mm over the 43.18 mm PCB, '
          'on a thinner 1.6 mm post so it still flexes easily. It holds both PCB lengths. Stops at the header-strip ends locate the board along its length, so the 43.18 mm Nano has no '
@@ -525,8 +536,8 @@ MODULES.update({
         'The <b>MKR WiFi 1010 and MKR Zero</b> stand pins down on their two 14-pin headers, 20.32 mm apart.',
         [brd('Arduino MKR WiFi 1010', 'ABX00023', '61.5 x 25 mm PCB', 'Arduino ABX00023 CAD files', ARD + 'mkr-wifi-1010/',
              'ABX00023'),
-         brd('Arduino MKR Zero', 'ABX00012', '61.5 x 25 mm PCB', 'Arduino ABX00012 CAD files: same outline and rows',
-             ARD + 'mkr-zero/', 'ABX00012', cad='rows')],
+         brd('Arduino MKR Zero', 'ABX00012', '61.5 x 25 mm PCB', 'Arduino ABX00012 CAD files: same outline, rows and holes',
+             ARD + 'mkr-zero/', 'ABX00012', cad='holes')],
         'cradle',
         ['The MKR WAN 1310 and MKR NB 1500 share the pin rows but are 67.7 mm long, so they do not fit the cradle.',
          'Its four &Oslash;2.25 mm corner holes sit clear of the pins, so it screws down with M2 &times; 6 screws '
@@ -544,17 +555,65 @@ MODULES.update({
          'convention. M2 screws fit with room to spare.']),
     'lattepanda_3_delta': family(
         'LattePanda 3 Delta', 'LattePanda', 'A 4 x 3 tile for the LattePanda 3 Delta',
-        'The <b>LattePanda 3 Delta</b> sits on four 10 mm columns, clear of the M.2 slot underneath. Measure your '
-        'board before printing: see the hole note below.',
+        'The <b>LattePanda 3 Delta</b> sits on four 10 mm columns, clear of the M.2 slot underneath.',
         [brd('LattePanda 3 Delta 864', 'DFR0981', '125 x 78 mm PCB',
-             'LattePanda specification and footprint library: holes on 118 x 71 mm',
-             'https://docs.lattepanda.com/content/3rd_delta_edition/specification/', 'DFR0981', cad='form')],
+             'LattePanda 3 Delta STEP model (LattePandaTeam/LattePanda-3D-Models): holes 3.5 mm from each edge',
+             'https://docs.lattepanda.com/content/3rd_delta_edition/specification/', 'DFR0981')],
         'standoff+cover',
-        ['The footprint library gives the hole spacing (118 &times; 71 mm), not the edge offset. The tile centres the '
-         'pattern on the 125 &times; 78 mm outline, 3.5 mm from each edge. <b>Check your board with callipers before '
-         'printing.</b>',
+        ['The official STEP model puts the four holes on a 118 &times; 71 mm pattern, 3.5 mm from each edge of the '
+         '125 &times; 78 mm PCB. Its underside parts are 5.1 mm tall.',
          'The columns are 10 mm tall, for the M.2 slot and the parts on the underside.',
          '4 &times; 3 cells, 179.6 mm long: the largest tile that fits a 180 mm bed.']),
+    'jetson_orin_nano': family(
+        'Jetson Orin Nano / Nano 2GB', 'Jetson Orin Nano', 'A 3 x 3 tile for the Jetson Orin Nano developer kits',
+        'The <b>Jetson Orin Nano Super, Orin Nano and Nano 2GB developer kits</b> share the 100 &times; 79 mm carrier '
+        'outline and its four corner holes. The carrier screws to the tile in place of the kit&rsquo;s plastic base; '
+        'its USB, Ethernet, DisplayPort and power edge faces south.',
+        [brd('NVIDIA Jetson Orin Nano Developer Kit', 'P3766', '100 x 79 mm carrier, 2.75 mm holes on 86 x 58 mm',
+             'NVIDIA STEP model P3766-P3768SKU4-P3767ENVELOPE.stp',
+             'https://developer.nvidia.com/embedded/learn/get-started-jetson-orin-nano-devkit', '945-13766-0000-000'),
+         brd('NVIDIA Jetson Orin Nano Super Developer Kit', '945-13766-0005-000',
+             '100 x 79 mm carrier, 2.75 mm holes on 86 x 58 mm',
+             'NVIDIA: the same P3766 kit hardware as the Orin Nano Developer Kit',
+             'https://www.nvidia.com/en-us/autonomous-machines/embedded-systems/jetson-orin/nano-super-developer-kit/',
+             '945-13766-0005-000', cad='holes'),
+         brd('NVIDIA Jetson Nano 2GB Developer Kit', 'P3541', '100 x 79 mm carrier, 2.75 mm holes on 86 x 58 mm',
+             'NVIDIA STEP model 675_13541_batuu_dev_kit_top_ass_asm.stp: same outline and holes',
+             'https://developer.nvidia.com/embedded/learn/get-started-jetson-nano-2gb-devkit', '945-13541-0000-000',
+             cad='holes')],
+        'standoff',
+        ['3 &times; 3 cells: the carrier and its connector overhang are 100 &times; 80.7 mm, more than the 75.7 mm '
+         'between two sockets on a 2-cell tile.',
+         'The columns are 7 mm tall, clear of the 4.8 mm parts under the carrier.',
+         'No cover: the module&rsquo;s heatsink fan needs open air.']),
+    'jetson_agx_thor': dict(
+        nav='Jetson AGX Thor',
+        short='Jetson AGX Thor',
+        kind='Tile + strap',
+        headline='Two 3 x 4 end cradles for the Jetson AGX Thor developer kit',
+        lead='The <b>Jetson AGX Thor Developer Kit</b> is a 243 mm enclosed box, longer than one tile. Print two '
+             'cradles and place them end to end, the second turned 180&deg;: each holds one chassis end, and '
+             'together they span 6 &times; 4 cells.',
+        features=[
+            'The kit stands on its own rubber feet on the tile tops. The middle feet straddle the joint between the '
+            'cradles, which is flush, so all six land on flat floor.',
+            'Two corner stops touch each chassis end face and two side guides touch each long side, line to line with '
+            'NVIDIA&rsquo;s CAD: no wiggle room and no compression. The two chassis ends are symmetric, so one cradle '
+            'fits either end.',
+            'A removable 8 mm strap crosses the top 0.5&ndash;8.5 mm in from each chassis end and screws to a tower on '
+            'each side. The towers stop exactly at the top face, so the tightened strap touches it line to line.',
+            'At the I/O end the strap clears the top buttons by 4.7 mm. At the other end it covers the first 6 mm of '
+            'the 109 mm top vent; the rest stays open for airflow.',
+        ],
+        boards=[brd('NVIDIA Jetson AGX Thor Developer Kit', '945-14070-0080-000', '243 x 112.4 x 56.9 mm enclosure',
+                    'NVIDIA STEP model Jetson_Thor_DevKit_V01.stp',
+                    'https://developer.nvidia.com/embedded/jetson-thor', '945-14070-0080-000')],
+        fits=[],
+        print_notes=['Print two cradles and two straps, all flat with supports off.',
+                     'Press two M3 heat-set inserts into each cradle&rsquo;s tower tops.',
+                     'Join the cradles with bowtie keys, the second turned 180&deg;, then set the kit between the '
+                     'stops and guides. Fit each strap with two M3 &times; 10 screws.'],
+    ),
     'esp32_s3_devkitc_1': family(
         'ESP32-S3-DevKitC-1 / S2-DevKitC-1', 'ESP32-S3 DevKitC', 'A header cradle for the 62.9 mm ESP32 DevKitC boards',
         'The <b>ESP32-S3-DevKitC-1, ESP32-S3-DevKitM-1 and ESP32-S2-DevKitC-1</b> have two 22-pin rows 22.86 mm '
@@ -618,19 +677,19 @@ MODULES.update({
         [brd('Adafruit ESP32-S3 Feather (8 MB flash)', '5323', '50.8 x 22.86 mm PCB, 16 + 12 pins',
              'Adafruit Eagle files', 'https://www.adafruit.com/product/5323', 'Adafruit 5323', cad='rows'),
          brd('Adafruit ESP32-S3 Feather (4 MB flash, 2 MB PSRAM)', '5477', '50.8 x 22.86 mm PCB, 16 + 12 pins',
-             'Feather specification', 'https://www.adafruit.com/product/5477', 'Adafruit 5477', cad='form'),
-         brd('Adafruit ESP32 Feather V2', '5400', '50.8 x 22.86 mm PCB, 16 + 12 pins', 'Feather specification',
-             'https://www.adafruit.com/product/5400', 'Adafruit 5400', cad='form'),
-         brd('Adafruit ESP32-S2 Feather', '5000', '50.8 x 22.86 mm PCB, 16 + 12 pins', 'Feather specification',
-             'https://www.adafruit.com/product/5000', 'Adafruit 5000', cad='form'),
-         brd('Adafruit ESP32-S2 TFT Feather', '5300', '50.8 x 22.86 mm PCB, 16 + 12 pins', 'Feather specification',
-             'https://www.adafruit.com/product/5300', 'Adafruit 5300', cad='form'),
-         brd('Adafruit ESP32-S3 TFT Feather', '5483', '50.8 x 22.86 mm PCB, 16 + 12 pins', 'Feather specification',
-             'https://www.adafruit.com/product/5483', 'Adafruit 5483', cad='form'),
-         brd('Adafruit ESP32-C6 Feather', '5933', '50.8 x 22.86 mm PCB, 16 + 12 pins', 'Feather specification',
-             'https://www.adafruit.com/product/5933', 'Adafruit 5933', cad='form'),
-         brd('Adafruit HUZZAH32 ESP32 Feather', '3405', '50.8 x 22.86 mm PCB, 16 + 12 pins', 'Feather specification',
-             'https://www.adafruit.com/product/3405', 'Adafruit 3405', cad='form')],
+             'Adafruit: same PCB design as 5323', 'https://www.adafruit.com/product/5477', 'Adafruit 5477', cad='rows'),
+         brd('Adafruit ESP32 Feather V2', '5400', '50.8 x 22.86 mm PCB, 16 + 12 pins', 'Adafruit Eagle files: same outline and pin rows',
+             'https://www.adafruit.com/product/5400', 'Adafruit 5400', cad='rows'),
+         brd('Adafruit ESP32-S2 Feather', '5000', '50.8 x 22.86 mm PCB, 16 + 12 pins', 'Adafruit Eagle files: same outline and pin rows',
+             'https://www.adafruit.com/product/5000', 'Adafruit 5000', cad='rows'),
+         brd('Adafruit ESP32-S2 TFT Feather', '5300', '50.8 x 22.86 mm PCB, 16 + 12 pins', 'Adafruit Eagle files: same outline and pin rows',
+             'https://www.adafruit.com/product/5300', 'Adafruit 5300', cad='rows'),
+         brd('Adafruit ESP32-S3 TFT Feather', '5483', '50.8 x 22.86 mm PCB, 16 + 12 pins', 'Adafruit Eagle files: same outline and pin rows',
+             'https://www.adafruit.com/product/5483', 'Adafruit 5483', cad='rows'),
+         brd('Adafruit ESP32-C6 Feather', '5933', '50.8 x 22.86 mm PCB, 16 + 12 pins', 'Adafruit Eagle files: same outline and pin rows',
+             'https://www.adafruit.com/product/5933', 'Adafruit 5933', cad='rows'),
+         brd('Adafruit HUZZAH32 ESP32 Feather', '3405', '50.8 x 22.86 mm PCB, 16 + 12 pins', 'Adafruit Eagle files: same outline and pin rows',
+             'https://www.adafruit.com/product/3405', 'Adafruit 3405', cad='rows')],
         'cradle',
         ['The Reverse TFT Feather is not listed: its parts face the pins, so they would face down into the cradle.',
          'Its corner holes sit too close to the pin housings for an insert column, so it is clamped.']),

@@ -11,35 +11,37 @@ its exported STL (for slicing) and STP (for CAD) files beside it.
 
 | Category | Module | Boards | Cells | Printable parts |
 |---|---|---|---|---|
-| Joint | [dovetail_key](components/dovetail_key/) | Bowtie key joining two tiles | ? | key |
-| Raspberry Pi | [raspberry_pi_b](components/raspberry_pi_b/) | Raspberry Pi 5 / 4B / 3B+ / 3B; Libre Computer boards | 3?2 | tile, optional cover |
-| Raspberry Pi | [raspberry_pi_3a_plus](components/raspberry_pi_3a_plus/) | Raspberry Pi 3 Model A+ | 2?2 | tile, optional cover |
-| Raspberry Pi | [raspberry_pi_zero](components/raspberry_pi_zero/) | Raspberry Pi Zero / Zero W / Zero 2 W | 2?2 | tile, optional cover |
-| Raspberry Pi | [raspberry_pi_pico](components/raspberry_pi_pico/) | Raspberry Pi Pico / Pico W / Pico 2 / Pico 2 W | 2?1 | cradle tile |
-| Arduino | [arduino_uno_r3](components/arduino_uno_r3/) | Arduino UNO R3 / R4 and UNO-footprint boards; Adafruit Metro ESP32-S3/S2 | 2?2 | tile |
-| Arduino | [arduino_mega](components/arduino_mega/) | Arduino Mega 2560 Rev3 / Due / GIGA R1 WiFi | 3?2 | tile |
-| Arduino | [arduino_nano](components/arduino_nano/) | Arduino Nano family (Nano, Every, 33, RP2040, ESP32, Matter, R4) | 2?1 | cradle tile |
-| Arduino | [arduino_micro](components/arduino_micro/) | Arduino Micro | 2?1 | cradle tile |
-| Arduino | [arduino_mkr](components/arduino_mkr/) | Arduino MKR WiFi 1010 / MKR Zero | 2?1 | cradle tile |
-| ESP32 | [esp32_devkitc_32e](components/esp32_devkitc_32e/) | Espressif ESP32-DevKitC-32E, reversible (up/down) | 1?2 | tile, cover |
-| ESP32 | [esp32_s3_devkitc_1](components/esp32_s3_devkitc_1/) | Espressif ESP32-S3-DevKitC-1 / S3-DevKitM-1 / S2-DevKitC-1 | 2?1 | cradle tile |
-| ESP32 | [esp32_c6_devkitc_1](components/esp32_c6_devkitc_1/) | Espressif ESP32-C6-DevKitC-1 / C61 | 2?1 | cradle tile |
-| ESP32 | [esp32_c6_devkitm_1](components/esp32_c6_devkitm_1/) | Espressif ESP32-C6-DevKitM-1 / H2 | 2?1 | cradle tile |
-| ESP32 | [esp32_c5_devkitc_1](components/esp32_c5_devkitc_1/) | Espressif ESP32-C5-DevKitC-1 | 2?1 | cradle tile |
-| ESP32 | [esp32_c3_devkitm_1](components/esp32_c3_devkitm_1/) | Espressif ESP32-C3-DevKitM-1 | 2?1 | cradle tile |
-| ESP32 | [esp32_devkitm_1](components/esp32_devkitm_1/) | Espressif ESP32-DevKitM-1 | 2?1 | cradle tile |
-| ESP32 | [adafruit_feather](components/adafruit_feather/) | Adafruit Feather ESP32 family | 2?1 | cradle tile |
-| ESP32 | [adafruit_qt_py](components/adafruit_qt_py/) | Adafruit QT Py ESP32 family | 1?1 | cradle tile |
-| Other SBC | [beaglebone_black](components/beaglebone_black/) | BeagleBone Black | 3?2 | tile, optional cover |
-| Other SBC | [lattepanda_3_delta](components/lattepanda_3_delta/) | LattePanda 3 Delta | 4?3 | tile, optional cover |
-| Other microcontrollers | [nucleo_h723zg](components/nucleo_h723zg/) | ST NUCLEO-H723ZG | 2?4 | tile, cover |
-| UI and displays | [adafruit_938_oled](components/adafruit_938_oled/) | Adafruit 938 128?64 OLED, inclined stand | 1?2 | tile, bezel cover |
-| Prototyping | [sparkfun_prt12615_breadboard](components/sparkfun_prt12615_breadboard/) | SparkFun PRT-12615 breadboard | 4?2 | tile |
-| Prototyping | [elegoo_30row_breadboard](components/elegoo_30row_breadboard/) | ELEGOO 400-point, 30 rows A?J | 3?2 | tile |
-| Test equipment | [usb_logic_analyzer_8ch](components/usb_logic_analyzer_8ch/) | USB logic analyzer, 24 MHz 8 channels | 2?1 | tile |
-| Connectivity | [rshtech_rsh_a37s](components/rshtech_rsh_a37s/) | RSHTECH RSH-A37S 7-port powered USB 3.0 hub | 4?2 | tile, clamp |
-| Cable streets | [cable_street_1x1](components/cable_street_1x1/), [2x1](components/cable_street_2x1/), [3x1](components/cable_street_3x1/), [4x1](components/cable_street_4x1/) | 2020-style cable clips | 1?4?1 | tile |
-| Cable streets | [cable_street_cross](components/cable_street_cross/) | 2020-style cable clips; corner, T or four-way junction | 1?1 | tile |
+| Joint | [dovetail_key](components/dovetail_key/) | Bowtie key joining two tiles | — | key |
+| Raspberry Pi | [raspberry_pi_b](components/raspberry_pi_b/) | Raspberry Pi 5 / 4B / 3B+ / 3B; Libre Computer boards | 3×2 | tile, optional cover |
+| Raspberry Pi | [raspberry_pi_3a_plus](components/raspberry_pi_3a_plus/) | Raspberry Pi 3 Model A+ | 2×2 | tile, optional cover |
+| Raspberry Pi | [raspberry_pi_zero](components/raspberry_pi_zero/) | Raspberry Pi Zero / Zero W / Zero 2 W | 2×2 | tile, optional cover |
+| Raspberry Pi | [raspberry_pi_pico](components/raspberry_pi_pico/) | Raspberry Pi Pico / Pico W / Pico 2 / Pico 2 W | 2×1 | cradle tile |
+| Arduino | [arduino_uno_r3](components/arduino_uno_r3/) | Arduino UNO R3 / R4 and UNO-footprint boards; Adafruit Metro ESP32-S3/S2 | 2×2 | tile |
+| Arduino | [arduino_mega](components/arduino_mega/) | Arduino Mega 2560 Rev3 / Due / GIGA R1 WiFi | 3×2 | tile |
+| Arduino | [arduino_nano](components/arduino_nano/) | Arduino Nano family (Nano, Every, 33, RP2040, ESP32, Matter, R4) | 2×1 | cradle tile |
+| Arduino | [arduino_micro](components/arduino_micro/) | Arduino Micro | 2×1 | cradle tile |
+| Arduino | [arduino_mkr](components/arduino_mkr/) | Arduino MKR WiFi 1010 / MKR Zero | 2×1 | cradle tile |
+| ESP32 | [esp32_devkitc_32e](components/esp32_devkitc_32e/) | Espressif ESP32-DevKitC-32E, reversible (up/down) | 1×2 | tile, cover |
+| ESP32 | [esp32_s3_devkitc_1](components/esp32_s3_devkitc_1/) | Espressif ESP32-S3-DevKitC-1 / S3-DevKitM-1 / S2-DevKitC-1 | 2×1 | cradle tile |
+| ESP32 | [esp32_c6_devkitc_1](components/esp32_c6_devkitc_1/) | Espressif ESP32-C6-DevKitC-1 / C61 | 2×1 | cradle tile |
+| ESP32 | [esp32_c6_devkitm_1](components/esp32_c6_devkitm_1/) | Espressif ESP32-C6-DevKitM-1 / H2 | 2×1 | cradle tile |
+| ESP32 | [esp32_c5_devkitc_1](components/esp32_c5_devkitc_1/) | Espressif ESP32-C5-DevKitC-1 | 2×1 | cradle tile |
+| ESP32 | [esp32_c3_devkitm_1](components/esp32_c3_devkitm_1/) | Espressif ESP32-C3-DevKitM-1 | 2×1 | cradle tile |
+| ESP32 | [esp32_devkitm_1](components/esp32_devkitm_1/) | Espressif ESP32-DevKitM-1 | 2×1 | cradle tile |
+| ESP32 | [adafruit_feather](components/adafruit_feather/) | Adafruit Feather ESP32 family | 2×1 | cradle tile |
+| ESP32 | [adafruit_qt_py](components/adafruit_qt_py/) | Adafruit QT Py ESP32 family | 1×1 | cradle tile |
+| Other SBC | [beaglebone_black](components/beaglebone_black/) | BeagleBone Black | 3×2 | tile, optional cover |
+| Other SBC | [lattepanda_3_delta](components/lattepanda_3_delta/) | LattePanda 3 Delta | 4×3 | tile, optional cover |
+| NVIDIA Jetson | [jetson_orin_nano](components/jetson_orin_nano/) | Jetson Orin Nano, Orin Nano Super and Nano 2GB developer kits | 3×3 | tile |
+| NVIDIA Jetson | [jetson_agx_thor](components/jetson_agx_thor/) | Jetson AGX Thor developer kit (print two cradles, end to end) | 3×4 each | end cradle, strap |
+| Other microcontrollers | [nucleo_h723zg](components/nucleo_h723zg/) | ST NUCLEO-H723ZG | 2×4 | tile, cover |
+| UI and displays | [adafruit_938_oled](components/adafruit_938_oled/) | Adafruit 938 128×64 OLED, inclined stand | 1×2 | tile, bezel cover |
+| Prototyping | [sparkfun_prt12615_breadboard](components/sparkfun_prt12615_breadboard/) | SparkFun PRT-12615 breadboard | 4×2 | tile |
+| Prototyping | [elegoo_30row_breadboard](components/elegoo_30row_breadboard/) | ELEGOO 400-point, 30 rows A–J | 3×2 | tile |
+| Test equipment | [usb_logic_analyzer_8ch](components/usb_logic_analyzer_8ch/) | USB logic analyzer, 24 MHz 8 channels | 2×1 | tile |
+| Connectivity | [rshtech_rsh_a37s](components/rshtech_rsh_a37s/) | RSHTECH RSH-A37S 7-port powered USB 3.0 hub | 4×2 | tile, clamp |
+| Cable streets | [cable_street_1x1](components/cable_street_1x1/), [2x1](components/cable_street_2x1/), [3x1](components/cable_street_3x1/), [4x1](components/cable_street_4x1/) | 2020-style cable clips | 1×1 to 4×1 | tile |
+| Cable streets | [cable_street_cross](components/cable_street_cross/) | 2020-style cable clips; corner, T or four-way junction | 1×1 | tile |
 
 The [module catalogue](https://q-bot2021.github.io/BowTieBench/site/catalogue.html) lists every board each tile takes.
 
