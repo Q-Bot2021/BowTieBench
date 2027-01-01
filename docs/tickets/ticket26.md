@@ -104,3 +104,11 @@ Before the wells, the first logic-analyzer and breadboard clamps needed
 - Blender renders checked.
 - `python -m unittest discover -s tests`: 20 tests, including
   `test_every_tile_retains_its_device` and `test_stiff_snap_clamp_is_rejected`.
+
+## Resolution
+
+Merged in [PR #27](https://github.com/Q-Bot2021/BowTieBench/pull/27) (3472a59), CI green.
+Every tile now retains its device. The clamps were re-checked after review: the
+logic-analyzer and breadboard posts were too stiff (17-32 N) and now flex at
+under 4 N. Re-print the cradles, breadboards and logic analyzer; print the new
+SBC covers as wanted.
