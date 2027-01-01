@@ -38,3 +38,7 @@
 - The site builds 73 pages, and the site check finds 0 problems.
 - All 22 tests pass.
 - The 0.075 mm key has not been printed yet.
+
+## Resolution
+
+Merged in [PR #39](https://github.com/Q-Bot2021/BowTieBench/pull/39) (e1e95a8), CI green.
