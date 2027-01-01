@@ -75,6 +75,25 @@ class ModelMatchesExports(unittest.TestCase):
                 with self.subTest(module=m, z=z):
                     self.assertEqual(far, 0, f'{m} z={z}: {far} of {n} socket-zone points disagree with the code')
 
+    def test_cable_streets_keep_key_paths_clear(self):
+        modules = [(f'cable_street_{n}x1', 22.5, 'x', 11.0) for n in range(1, 5)]
+        modules += [('cable_street_cross', 22.5, 'x', 11.0), ('cable_street_cross', 22.5, 'y', 11.0)]
+        for mid, center, axis, pos in modules:
+            with self.subTest(module=mid, axis=axis):
+                tris = C.load_stl(tile_stl(mid))
+                for z, width in ((6.5, 8.8), (4.0, 11.2)):
+                    edges = crossings(C.slice_segments(tris, z), axis, pos)
+                    opening = edges[(edges > center - 6) & (edges < center + 6)]
+                    np.testing.assert_allclose(opening, [center - width / 2, center + width / 2], atol=0.01)
+                self.assertAlmostEqual(tris[:, :, 2].max(), 7.0, delta=0.01)
+                end = crossings(C.slice_segments(tris, 6.5), axis, 8.0)
+                self.assertFalse(np.any((end > center - 6) & (end < center + 6)))
+                if mid == 'cable_street_cross':
+                    # A 6.35 mm clip fits entirely on either arm, clear of the crossed slot.
+                    for point in (9.0, 15.35, 29.65, 36.0):
+                        edges = crossings(C.slice_segments(tris, 4.0), axis, point)
+                        self.assertEqual(len(edges[(edges > center - 6) & (edges < center + 6)]), 2)
+
 
 class DrawingsMatchExports(unittest.TestCase):
     """The numbers printed on the drawings, measured again on the STL files."""

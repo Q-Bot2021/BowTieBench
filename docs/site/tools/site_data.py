@@ -20,7 +20,27 @@ SITE = 'https://q-bot2021.github.io/BowTieBench/site/'
 
 # Order of the module pages in the navigation tree and the catalogue.
 MODULE_ORDER = ['dovetail_key', 'esp32_devkitc_32e', 'nucleo_h723zg', 'arduino_uno_r3', 'adafruit_938_oled',
-                'sparkfun_prt12615_breadboard', 'elegoo_30row_breadboard', 'usb_logic_analyzer_8ch']
+                'sparkfun_prt12615_breadboard', 'elegoo_30row_breadboard', 'usb_logic_analyzer_8ch',
+                'cable_street_1x1', 'cable_street_2x1', 'cable_street_3x1', 'cable_street_4x1', 'cable_street_cross']
+
+CLIP_LINK = '<a href="https://www.thingiverse.com/thing:4612080">Ravenex’s CR-10 cable clips</a>'
+RAIL_FEATURE = ('Flush top-facing slot with an 8.8 mm mouth and 11.2 mm undercut, sized from the six '
+                f'mounting tabs in {CLIP_LINK}. Physical fit is not yet tested.')
+
+
+def cable_street(cells, junction=False):
+    name = 'Four-way cable junction' if junction else f'{cells} x 1 cable street'
+    return dict(nav=name, short=name, kind='Street', headline=name,
+                lead=('Join straight runs at right angles, as a T, or as a four-way crossing.' if junction else
+                      'Chain end-to-end with standard bowtie keys, or turn through a four-way cable junction.'),
+                features=[
+                    RAIL_FEATURE,
+                    'Slots end 8.2 mm short of the joint line so keys can still drop in. Cables bridge the joint; '
+                    'clips do not slide across it.',
+                    'Place clips on the arms, not across the open centre.' if junction else
+                    'The slot is centred on the cell so it aligns with the next street.',
+                ],
+                boards=[], fits=[], print_notes=['Print flat. Check one clip on a 1 x 1 tile before a long print.'])
 
 MODULES = {
     'dovetail_key': dict(
@@ -222,6 +242,8 @@ MODULES = {
                      'These STL and STP files were exported with OpenCascade from the same build operations as the '
                      'Fusion script, which reproduces Fusion\'s volumes. A Fusion re-export is still pending.'],
     ),
+    **{f'cable_street_{n}x1': cable_street(n) for n in range(1, 5)},
+    'cable_street_cross': cable_street(1, junction=True),
 }
 
 # Navigation tree: (slug, title, children). Module pages are added under 'catalogue' by build_site.py.

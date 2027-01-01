@@ -18,6 +18,8 @@ its exported STL (for slicing) and STP (for CAD) files beside it.
 | [nucleo_h723zg](components/nucleo_h723zg/) | ST NUCLEO-H723ZG | 2×4 | tile, cover |
 | [arduino_uno_r3](components/arduino_uno_r3/) | Arduino UNO R3 (A000066) | 2×2 | tile |
 | [usb_logic_analyzer_8ch](components/usb_logic_analyzer_8ch/) | USB logic analyzer, 24 MHz 8 channels | 2×1 | tile |
+| Cable streets: [1×1](components/cable_street_1x1/), [2×1](components/cable_street_2x1/), [3×1](components/cable_street_3x1/), [4×1](components/cable_street_4x1/) | 2020-style cable clips | 1–4×1 | tile |
+| [cable_street_cross](components/cable_street_cross/) | 2020-style cable clips; corner, T or four-way junction | 1×1 | tile |
 | [dovetail_key](components/dovetail_key/) | Bowtie key joining two tiles | — | key |
 
 Each module folder contains:
@@ -79,3 +81,22 @@ geometry is in each module. The interface contract is in the
 - Every board module except `usb_logic_analyzer_8ch` has a recorded passing
   trial fit ([#9](https://github.com/Q-Bot2021/BowTieBench/issues/9#issuecomment-8207813244)).
   The logic-analyzer tile and the 0.05 mm bowtie key have not been printed yet.
+
+## Cable streets
+
+Straight streets and the four-way junction share one slot recessed into the
+tile top: 8.8 mm mouth, 11.2 mm undercut and 4.65 mm depth. No raised rail is
+needed. It is sized from the common mounting tabs in Ravenex's
+[Cable Clips for 2020 Extrusion](https://www.thingiverse.com/thing:4612080),
+not intended as a universal extrusion profile or a structural rail.
+
+Join the straight pieces end-to-end with standard bowtie keys. For a corner,
+use two adjacent arms of the four-way junction; use three for a T or all
+four for a crossing. Place clips along the arms, not across the centre or a
+tile seam. The slots stop 8.2 mm before each joint line to leave room for
+the keys. Cables bridge those gaps; the clips snap into individual rails
+and do not slide across the seams. Leave slack at corners for the cable bend.
+
+The street STL/STEP pairs were made with OpenCascade from the Fusion module
+sources. Print a 1×1 street first to check snap force and retention with
+your material.
