@@ -75,3 +75,7 @@
 - The site builds: 64 pages.
 - All 22 tests pass.
 - No module has been print-proven yet.
+
+## Resolution
+
+Merged in [PR #33](https://github.com/Q-Bot2021/BowTieBench/pull/33) (28ef585), CI green.
