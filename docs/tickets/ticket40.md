@@ -84,3 +84,7 @@ regenerated.
 - All 22 tests pass.
 - Not yet print-proven. Reprint the clip cradles to confirm the flex and
   the overhangs.
+
+## Resolution
+
+Merged in [PR #41](https://github.com/Q-Bot2021/BowTieBench/pull/41) (2208508), CI green.
