@@ -485,11 +485,15 @@ def sbc_cover(parent, m, name, nx, ny, board, place, standoff, screw=None, openi
 #   screw goes from the back of the leg into each post, its head in a counterbore. Gussets keep clear of those screws.
 # A second PCB stacked behind the display (the PanelDue Controller on the LCD header) is screwed the same way through
 # its own holes (hole entry (x, y, d, back)) and may rest on plain posts (rests).
+# A computer stacked behind the display (a Raspberry Pi on the back of a DSI screen) can cover the mounting holes' own
+# column. Then the legs stand outside it and bars, inclined plate strips across the stand above and below it, carry
+# the holes. A display post that is only a thin tapped boss sets `reach`, how far a screw tip may pass the leg front.
 DISPLAY_TILT = 72.0         # plate angle from horizontal (the OLED stand's)
 DISPLAY_T = 8.0             # leg thickness
 DISPLAY_BOSS = 9.0          # boss width across the plate and along it: an M3 insert needs 2.4 mm of wall
 DISPLAY_PCB = 1.6           # thickness of a PCB stacked behind the display
 DISPLAY_CB = (6.5, 4.0)     # 'posts' mount: head counterbore diameter and depth in the leg back (M3 socket head)
+DISPLAY_MIN_ENGAGE = 2.0    # 'posts' mount with a reach limit: the least thread a screw may engage
 
 
 class DisplayStand:
@@ -501,13 +505,24 @@ class DisplayStand:
     PCB, `back` mm behind the display PCB's back. standoff: display PCB back above the leg front; in 'posts' mode the
     height of the display's own posts. notches: [(u0, u1, by0, by1)] cut through a leg (tile x, board-frame y) where a
     plug on a back-side connector passes. reliefs: [(u0, u1, by0, by1, depth)] pockets in a leg front under a deep
-    back-side part. gussets: [(u0, u1)] tile-x spans of the back gussets (default: the legs), kept clear of plugs."""
+    back-side part. gussets: [(u0, u1)] tile-x spans of the back gussets (default: the legs), kept clear of plugs.
+    bars: [(by0, by1)] board-frame y spans of cross bars joining the legs; a hole may stand on a bar instead of a leg.
+    bar_t: bar thickness (default the leg's), thinner to clear ports on a computer behind the display.
+    A leg given as (u0, u1, y_top) stops at board-frame y_top, below a plug that must pass above it.
+    reach ('posts' mode): the furthest a screw tip may pass the leg front, for posts with a shallow thread; cb_depth:
+    the head counterbore depth. fit_parts: centre the stand so the back-side parts, not just the legs, stay in the
+    free band (a computer hanging behind the display)."""
 
     def __init__(self, nx, ny, board, bx0, legs, holes, standoff, vb=10.0, tilt=DISPLAY_TILT, size='M3', notches=(),
-                 gussets=None, rests=(), mount='insert', reliefs=()):
+                 gussets=None, rests=(), mount='insert', reliefs=(), bars=(), reach=None, cb_depth=DISPLAY_CB[1],
+                 fit_parts=False, bar_t=None):
+        self.leg_top = [lg[2] if len(lg) > 2 else None for lg in legs]
+        legs = [tuple(lg[:2]) for lg in legs]
         self.nx, self.ny, self.board, self.bx0, self.legs = nx, ny, board, bx0, legs
         self.holes = [tuple(h) + (None,) if len(h) == 3 else tuple(h) for h in holes]
         self.rests, self.mount, self.reliefs = rests, mount, reliefs
+        self.bars, self.reach, self.cb_depth = bars, reach, cb_depth
+        self.bar_t = DISPLAY_T if bar_t is None else bar_t
         self.notches, self.gussets = notches, gussets if gussets is not None else legs
         self.so, self.vb, self.size, self.T = standoff, vb, size, DISPLAY_T
         self.C, self.S = math.cos(math.radians(tilt)), math.sin(math.radians(tilt))
@@ -517,11 +532,15 @@ class DisplayStand:
             raise ValueError(f'standoff {standoff} does not clear the {board.get("bottom")} mm back-side parts')
         if mount == 'posts':
             # a part as deep as the posts must not sit over a leg, unless a relief pocket in the leg takes it
-            for name, x0, y0, x1, y1, z0, _, _ in board.get('parts', []):
-                depth = -z0 - t
+            for name, x0, y0, x1, y1, z0, p_z1, _ in board.get('parts', []):
+                depth, near = -z0 - t, -p_z1 - t
                 if depth <= standoff - 0.5 or any(x0 < h[0] < x1 and y0 < h[1] < y1 for h in self.holes):
                     continue        # shallow, or a post around a mounting hole: the part the legs carry
-                for u0, u1 in list(legs) + list(self.gussets):
+                if near >= standoff + DISPLAY_T:
+                    continue        # wholly behind the legs (a ribbon run)
+                for (u0, u1), top in list(zip(legs, self.leg_top)) + [(g, None) for g in self.gussets]:
+                    if top is not None and y0 >= top:
+                        continue    # above a short leg
                     if bx0 + x0 < u1 and bx0 + x1 > u0:
                         pk = [d for a0, a1, b0, b1, d in reliefs if a0 <= max(u0, bx0 + x0) and
                               min(u1, bx0 + x1) <= a1 and b0 <= y0 and y1 <= b1]
@@ -533,6 +552,10 @@ class DisplayStand:
         _, ky0, _, ky1 = key_band(nx, ny)
         y_front = vb * self.C - w_front * self.S
         y_back = self.vtop * self.C + self.T * self.S
+        if fit_parts:
+            for p in board.get('parts', []):
+                y_front = min(y_front, (vb + p[2]) * self.C - (standoff + t + p[6]) * self.S)
+                y_back = max(y_back, (vb + p[4]) * self.C - (standoff + t + p[5]) * self.S)
         self.yb = (ky0 - y_front + ky1 - y_back) / 2
         if y_back - y_front > ky1 - ky0:
             raise ValueError(f'display stand is {y_back - y_front:.1f} mm deep; the free band is {ky1 - ky0:.1f} mm')
@@ -540,10 +563,15 @@ class DisplayStand:
         for u0, u1 in list(legs) + list(self.gussets):
             if u0 < kx0 or u1 > kx1:
                 raise ValueError(f'display stand leg or gusset {u0:.1f}-{u1:.1f} enters a key path ({kx0:.2f}-{kx1:.2f})')
+        self.bar_u = (min(u0 for u0, _ in legs), max(u1 for _, u1 in legs))
         for hx, hy, _, back in self.holes:
             u = bx0 + hx
-            if not any(u0 <= u - s['hole'] / 2 - 0.6 and u + s['hole'] / 2 + 0.6 <= u1 for u0, u1 in legs):
-                raise ValueError(f'hole at board x {hx} (tile x {u:.1f}) has no leg under it')
+            m = s['hole'] / 2 + 0.6 if mount != 'posts' else DISPLAY_CB[0] / 2 + 1.0
+            on_bar = any(y0 <= hy - m and hy + m <= y1 for y0, y1 in bars) and \
+                self.bar_u[0] <= u - m and u + m <= self.bar_u[1]
+            if not on_bar and not any(u0 <= u - s['hole'] / 2 - 0.6 and u + s['hole'] / 2 + 0.6 <= u1 and
+                                      (top is None or hy + m <= top) for (u0, u1), top in zip(legs, self.leg_top)):
+                raise ValueError(f'hole at board x {hx} (tile x {u:.1f}) has no leg or bar under it')
             for n0, n1, y0, y1 in notches:
                 if n0 < u + r and u - r < n1 and y0 - r < hy < y1 + r:
                     raise ValueError(f'a leg notch cuts the boss or screw at board ({hx}, {hy})')
@@ -567,8 +595,14 @@ class DisplayStand:
     def _screw(self, back):
         s = INSERT[self.size]
         if self.mount == 'posts':     # head in the counterbore, tip in the post; at least 3 mm of thread engaged
-            under = self.T - DISPLAY_CB[1]
-            return min(n for n in SCREW_LENGTHS[self.size] if n - under >= 3.0)
+            under = self.T - self.cb_depth
+            if self.reach is None:
+                return min(n for n in SCREW_LENGTHS[self.size] if n - under >= 3.0)
+            fit = [n for n in SCREW_LENGTHS[self.size] if DISPLAY_MIN_ENGAGE <= n - under <= self.reach]
+            if not fit:
+                raise ValueError(f'no {self.size} screw engages {DISPLAY_MIN_ENGAGE} to {self.reach} mm past a '
+                                 f'{under:.1f} mm leg')
+            return max(fit)
         wf, wb = self._faces(back)
         if wb + self.T < s['depth'] + 1.0:
             raise ValueError(f'a boss {wb:.1f} mm tall on an {self.T} mm leg is too short for the insert bore')
@@ -607,14 +641,20 @@ class DisplayStand:
         c = occ.component
         b = tile_base(c, self.nx, self.ny, name)
         yz, T, r = c.yZConstructionPlane, self.T, DISPLAY_BOSS / 2
-        for u0, u1 in self.legs:
-            L.prism_on(c, yz, [self._vw([(0, -T), (self.vtop, -T), (self.vtop, 0), (0, 0)])], u0, u1 - u0, 'join', b,
+        for (u0, u1), top in zip(self.legs, self.leg_top):
+            vt = self.vtop if top is None else self.vb + top
+            L.prism_on(c, yz, [self._vw([(0, -T), (vt, -T), (vt, 0), (0, 0)])], u0, u1 - u0, 'join', b,
                        self.U, name='stand leg')
         v0 = T * self.C / self.S                     # where the leg back meets the tile top
         bt = self.OP(0, self.vtop - 3.0, -T + 0.2)
         gus = ('poly', [self.OP(0, v0, -T + 0.2), bt, (0, bt[1], TB)])
         for u0, u1 in self.gussets:
             L.prism_on(c, yz, [gus], u0, u1 - u0, 'join', b, self.U, name='stand gusset')
+        for y0, y1 in self.bars:
+            a0, a1 = self.bar_u
+            bt = self.bar_t
+            L.prism_on(c, yz, [self._vw([(self.vb + y0, -bt), (self.vb + y1, -bt), (self.vb + y1, 0), (self.vb + y0, 0)])],
+                       a0, a1 - a0, 'join', b, self.U, name='stand bar')
         for n0, n1, y0, y1 in self.notches:
             L.prism_on(c, yz, [self._vw([(self.vb + y0, -T - 0.2), (self.vb + y1, -T - 0.2), (self.vb + y1, 0.2),
                                          (self.vb + y0, 0.2)])], n0, n1 - n0, 'cut', b, self.U, name='plug notch')
@@ -628,7 +668,7 @@ class DisplayStand:
             bh = [self.OP(self.bx0 + hx, self.vb + hy, -T) for hx, hy, _, _ in self.holes]
             L.prism_on(c, back, [('circle', p, s['clear'] / 2) for p in bh], 0, -(T + 0.3), 'cut', b, back_n,
                        name='post screw bores')
-            L.prism_on(c, back, [('circle', p, DISPLAY_CB[0] / 2) for p in bh], 0, -DISPLAY_CB[1], 'cut', b, back_n,
+            L.prism_on(c, back, [('circle', p, DISPLAY_CB[0] / 2) for p in bh], 0, -self.cb_depth, 'cut', b, back_n,
                        name='screw-head counterbores (from the back)')
         else:
             tops = []
@@ -655,6 +695,41 @@ class DisplayStand:
                 else:
                     L.add_instance(c, inserts[self.size], mi)
         return c
+
+
+# Raspberry Pi Model B (3B, 3B+, 4B) envelope, for a Pi screwed to the back of a display (reference only). Pi frame:
+# x from the SD-card end, y from the edge opposite the GPIO header, z above the component side. Sources: the
+# Raspberry Pi 4 mechanical drawing (85 x 56 mm, holes 3.5 / 61.5 x 3.5 / 52.5, GPIO pin 1 8.37 mm from the SD end,
+# rows 3.5 -/+ 1.27 mm from the edge). Port heights and overhangs are rounded up: USB and Ethernet 16 mm tall and
+# 3 mm past the PCB end, the side ports 6 mm tall and 1 mm past the edge, through-hole tails 1.5 mm under the PCB.
+PI_B = dict(l=85.0, w=56.0, t=1.4, holes=[(3.5, 3.5), (61.5, 3.5), (3.5, 52.5), (61.5, 52.5)])
+PI_B_PARTS = [   # (name, x0, y0, x1, y1, z0, z1, colour); z0 < 0 is under the PCB
+    ('Pi PCB', 0.0, 0.0, 85.0, 56.0, -1.4, 0.0, 'pcb_green'),
+    ('Pi USB and Ethernet', 66.0, 1.5, 88.0, 54.5, 0.0, 16.0, 'metal'),
+    ('Pi GPIO header and pins', 7.1, 49.96, 57.9, 55.04, 0.0, 8.5, 'header'),
+    ('Pi USB-C, micro-HDMI and A/V', 6.5, -1.0, 57.5, 7.5, 0.0, 6.0, 'metal'),
+    ('Pi DSI and CSI connectors', 1.0, 14.0, 48.0, 38.0, 0.0, 5.5, 'black'),
+    ('Pi SD card', -2.5, 20.0, 12.0, 36.0, -2.9, -1.4, 'black'),
+    ('Pi header and port tails', 7.1, 49.96, 85.0, 55.04, -2.9, -1.4, 'metal'),
+]
+
+
+def pi_b_parts(h0, hx, hy, z_under):
+    """PI_B_PARTS in a display's board frame. h0, hx, hy: board-frame centres of the Pi holes at Pi (3.5, 3.5),
+    (61.5, 3.5) and (3.5, 52.5); z_under: board Z of the Pi's underside (the face toward the display). The Pi's
+    component side faces away from the display."""
+    ex = ((hx[0] - h0[0]) / 58.0, (hx[1] - h0[1]) / 58.0)
+    ey = ((hy[0] - h0[0]) / 49.0, (hy[1] - h0[1]) / 49.0)
+
+    def pt(x, y):
+        return h0[0] + (x - 3.5) * ex[0] + (y - 3.5) * ey[0], h0[1] + (x - 3.5) * ex[1] + (y - 3.5) * ey[1]
+
+    out = []
+    for name, x0, y0, x1, y1, z0, z1, col in PI_B_PARTS:
+        (ax, ay), (bx, by) = pt(x0, y0), pt(x1, y1)
+        out.append((name, round(min(ax, bx), 3), round(min(ay, by), 3), round(max(ax, bx), 3), round(max(ay, by), 3),
+                    round(z_under - 1.4 - z1, 3), round(z_under - 1.4 - z0, 3), col))
+    return out
 
 
 def _rows_along_x(board, place):

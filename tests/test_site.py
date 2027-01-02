@@ -387,7 +387,7 @@ class SiteIsCurrent(unittest.TestCase):
                     self.assertEqual(int(g[2]) * int(g[3]), parts[0])
                     self.assertEqual(int(g[1]), sum(parts))
                     self.assertEqual(BS.D.MODULES[m]['nav'], b['board'])
-        self.assertEqual(n, 2)
+        self.assertEqual(n, 3)
 
     def test_proven_hardware_matches_fit_records(self):
         """A page may call hardware proven only when site_data.py records a passing trial fit of the current

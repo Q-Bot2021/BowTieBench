@@ -1,5 +1,59 @@
 [
  {
+  "module": "adafruit_5190_scd41",
+  "label_issues": [],
+  "exporter": "OpenCascade (mechanical/tools/occ_export); Fusion re-export with tools/export_all pending",
+  "tile": {
+   "solid_bodies": 1,
+   "volume_cm3": 25.08,
+   ".stl": 622284,
+   ".stp": 309677,
+   "ok": true
+  },
+  "ok": true,
+  "ref_check": {
+   "overlap_mm3": 0.0,
+   "min_gap_mm": 0.0,
+   "ok": true
+  }
+ },
+ {
+  "module": "adafruit_5625_qt_hub",
+  "label_issues": [],
+  "exporter": "OpenCascade (mechanical/tools/occ_export); Fusion re-export with tools/export_all pending",
+  "tile": {
+   "solid_bodies": 1,
+   "volume_cm3": 11.83,
+   ".stl": 558284,
+   ".stp": 240334,
+   "ok": true
+  },
+  "ok": true,
+  "ref_check": {
+   "overlap_mm3": 0.0,
+   "min_gap_mm": 0.0,
+   "ok": true
+  }
+ },
+ {
+  "module": "adafruit_64_breadboard",
+  "label_issues": [],
+  "exporter": "OpenCascade (mechanical/tools/occ_export); Fusion re-export with tools/export_all pending",
+  "tile": {
+   "solid_bodies": 1,
+   "volume_cm3": 83.41,
+   ".stl": 572284,
+   ".stp": 723151,
+   "ok": true
+  },
+  "ok": true,
+  "ref_check": {
+   "overlap_mm3": 0.0,
+   "min_gap_mm": 0.0,
+   "ok": true
+  }
+ },
+ {
   "module": "adafruit_938_oled",
   "label_issues": [],
   "tile": {
@@ -286,6 +340,24 @@
    "ok": true
   },
   "ok": true
+ },
+ {
+  "module": "dfrobot_sen0466",
+  "label_issues": [],
+  "exporter": "OpenCascade (mechanical/tools/occ_export); Fusion re-export with tools/export_all pending",
+  "tile": {
+   "solid_bodies": 1,
+   "volume_cm3": 52.62,
+   ".stl": 686284,
+   ".stp": 378783,
+   "ok": true
+  },
+  "ok": true,
+  "ref_check": {
+   "overlap_mm3": 0.0,
+   "min_gap_mm": 0.0,
+   "ok": true
+  }
  },
  {
   "module": "dovetail_key",
@@ -662,6 +734,42 @@
   }
  },
  {
+  "module": "hosyond_dsi_5",
+  "label_issues": [],
+  "exporter": "OpenCascade (mechanical/tools/occ_export); Fusion re-export with tools/export_all pending",
+  "tile": {
+   "solid_bodies": 1,
+   "volume_cm3": 88.64,
+   ".stl": 600484,
+   ".stp": 449723,
+   "ok": true
+  },
+  "ok": true,
+  "ref_check": {
+   "overlap_mm3": 0.0,
+   "min_gap_mm": 0.0,
+   "ok": true
+  }
+ },
+ {
+  "module": "hosyond_dsi_7",
+  "label_issues": [],
+  "exporter": "OpenCascade (mechanical/tools/occ_export); Fusion re-export with tools/export_all pending",
+  "tile": {
+   "solid_bodies": 1,
+   "volume_cm3": 165.38,
+   ".stl": 779884,
+   ".stp": 613306,
+   "ok": true
+  },
+  "ok": true,
+  "ref_check": {
+   "overlap_mm3": 0.0,
+   "min_gap_mm": 0.0,
+   "ok": true
+  }
+ },
+ {
   "module": "jetson_agx_thor",
   "label_issues": [],
   "exporter": "OpenCascade (mechanical/tools/occ_export); Fusion re-export with tools/export_all pending",
@@ -842,7 +950,7 @@
    "solid_bodies": 1,
    "volume_cm3": 109.43,
    ".stl": 502284,
-   ".stp": 489540,
+   ".stp": 489538,
    "ok": true
   },
   "ok": true,
@@ -946,6 +1054,24 @@
   }
  },
  {
+  "module": "rpi_touch_display_2_5",
+  "label_issues": [],
+  "exporter": "OpenCascade (mechanical/tools/occ_export); Fusion re-export with tools/export_all pending",
+  "tile": {
+   "solid_bodies": 1,
+   "volume_cm3": 119.72,
+   ".stl": 653884,
+   ".stp": 499977,
+   "ok": true
+  },
+  "ok": true,
+  "ref_check": {
+   "overlap_mm3": 0.0,
+   "min_gap_mm": 0.0,
+   "ok": true
+  }
+ },
+ {
   "module": "rshtech_rsh_a37s",
   "label_issues": [],
   "exporter": "OpenCascade (mechanical/tools/occ_export); Fusion re-export with tools/export_all pending",
@@ -961,6 +1087,24 @@
    "volume_cm3": 7.55,
    ".stl": 141484,
    ".stp": 70917,
+   "ok": true
+  },
+  "ok": true,
+  "ref_check": {
+   "overlap_mm3": 0.0,
+   "min_gap_mm": 0.0,
+   "ok": true
+  }
+ },
+ {
+  "module": "sensirion_sen55",
+  "label_issues": [],
+  "exporter": "OpenCascade (mechanical/tools/occ_export); Fusion re-export with tools/export_all pending",
+  "tile": {
+   "solid_bodies": 1,
+   "volume_cm3": 54.37,
+   ".stl": 389884,
+   ".stp": 444828,
    "ok": true
   },
   "ok": true,

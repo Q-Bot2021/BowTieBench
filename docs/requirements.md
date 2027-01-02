@@ -129,7 +129,7 @@ PCB top) and its `PLACE = (x, y, rot)` on the tile.
 | `breadboard_clamps(...)` | Side pads for the nominal board width and 1.2 mm end clamps in slots through the rim, rooted 4.5 mm down in floor wells. The pocket keeps its clearance for boards that vary. |
 | `sbc_cover(...)` | Optional SBC cover: a plate `COVER_CLR` = 1 mm above the tallest part and a skirt floating 0.3 mm above the tile, open over every connector. Tubes land on the PCB round the mounting holes; a longer M2 screw (`cover_screw`) goes through cover and board into the board's insert. Windows may not cut a screw boss or pin tube, and the plate stays one piece. |
 | `standoff_tile(..., size=)` | `size` = 'M2' (default), 'M2.5', 'M3' or 'M4' for boards whose holes take it: the insert, column (`COL_OD`) and screw length (`SCREW_LENGTHS`) follow. `sbc_cover` takes the same `size`. |
-| `DisplayStand(...)` | Inclined display stand (72°): leg strips under the hole columns, a boss with a 45° underside wedge on each hole (prints without supports), an insert pressed into the boss top from the front, and a screw through the PCB into it. A hole `(x, y, d, back)` is in a PCB stacked `back` mm behind the display (the PanelDue Controller); `rests` are plain posts under such a PCB. `mount='posts'`: the display's own tapped posts rest on the legs and screws go in from the back of the leg, heads in counterbores, no inserts. `notches` cut a leg where a back-side plug passes, `reliefs` pocket a leg under a deep part, and `gussets` keep the braces clear of plugs and screw heads. Two stands can share a display wider than one tile. The screw length is computed and checked against the module's kit. |
+| `DisplayStand(...)` | Inclined display stand (72°): leg strips under the hole columns, a boss with a 45° underside wedge on each hole (prints without supports), an insert pressed into the boss top from the front, and a screw through the PCB into it. A hole `(x, y, d, back)` is in a PCB stacked `back` mm behind the display (the PanelDue Controller); `rests` are plain posts under such a PCB. `mount='posts'`: the display's own tapped posts rest on the legs and screws go in from the back of the leg, heads in counterbores, no inserts. `notches` cut a leg where a back-side plug passes, `reliefs` pocket a leg under a deep part, and `gussets` keep the braces clear of plugs and screw heads. `bars` are cross bars between the legs that carry holes lying between them (`bar_t` thins them to clear ports behind); a leg given as `(u0, u1, y_top)` stops below a plug that passes above it. In posts mode `reach` caps how far a screw tip may pass the leg front (for shallow threads; at least 2 mm engaged), `cb_depth` sets the counterbore depth, and `fit_parts` keeps a computer hanging behind the display inside the free band. Two stands can share a display wider than one tile. The screw length is computed and checked against the module's kit. |
 | `check_key_band(...)` | Every raised feature stays at least 7.15 mm (socket reach plus `NOTCH_END`) inside each grid edge, so keys drop in from above. |
 | `build_board_ref(...)` | Non-printed reference board (PCB, holes, part envelopes, headers and optional Dupont housings) for the fit checks and renders. |
 
@@ -188,12 +188,20 @@ own tile. The audit is in
 | PanelDue and DuetScreen | `paneldue_5i` | 4×2 | stand |
 | PanelDue and DuetScreen | `paneldue_7i` (west and east stands, side by side) | 3×2 each | stand pair |
 | PanelDue and DuetScreen | `duetscreen_7` | 4×2 | stand |
+| Raspberry Pi displays | `rpi_touch_display_2_5` | 3×2 | stand |
+| Raspberry Pi displays | `hosyond_dsi_5` | 3×2 | stand |
+| Raspberry Pi displays | `hosyond_dsi_7` | 5×2 | stand |
+| Air quality sensors | `adafruit_5190_scd41` | 2×1 | tile |
+| Air quality sensors | `sensirion_sen55` | 2×2 | tile |
+| Air quality sensors | `dfrobot_sen0466` | 2×2 | tile |
 | Other microcontrollers | `nucleo_h723zg` | 2×4 | tile, cover |
 | UI and displays | `adafruit_938_oled` | 1×2 | tile, cover |
 | Prototyping | `sparkfun_prt12615_breadboard` | 4×2 | tile |
 | Prototyping | `elegoo_30row_breadboard` | 3×2 | tile ([research](research/elegoo-400-breadboard.md)) |
+| Prototyping | `adafruit_64_breadboard` | 3×2 | tile |
 | Test equipment | `usb_logic_analyzer_8ch` | 2×1 | tile |
 | Connectivity | `rshtech_rsh_a37s` | 4×2 | tile, clamp |
+| Connectivity | `adafruit_5625_qt_hub` | 1×1 | tile |
 | Cable streets | `cable_street_1x1` through `cable_street_4x1` | 1×1 through 4×1 | tile |
 | Cable streets | `cable_street_cross` | 1×1 | tile (four-way junction) |
 | Cable streets | `cable_clip` | — | d4, d6, d8, d10, d12 (clips for the street slot) |

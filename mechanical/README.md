@@ -52,12 +52,20 @@ its exported STL (for slicing) and STP (for CAD) files beside it.
 | PanelDue and DuetScreen | [paneldue_5i](components/paneldue_5i/) | PanelDue 5i, inclined at 72° | 4×2 | stand |
 | PanelDue and DuetScreen | [paneldue_7i](components/paneldue_7i/) | PanelDue 7i, inclined across two end stands | 3×2 each | west and east stands |
 | PanelDue and DuetScreen | [duetscreen_7](components/duetscreen_7/) | DuetScreen 7, screwed from behind into its posts | 4×2 | stand |
+| Raspberry Pi displays | [rpi_touch_display_2_5](components/rpi_touch_display_2_5/) | Raspberry Pi Touch Display 2 (5"), portrait, Pi 4 / 5 on its back | 3×2 | stand |
+| Raspberry Pi displays | [hosyond_dsi_5](components/hosyond_dsi_5/) | Hosyond 5" 800×480 DSI display, Pi 4 on its back | 3×2 | stand |
+| Raspberry Pi displays | [hosyond_dsi_7](components/hosyond_dsi_7/) | Hosyond 7" 800×480 DSI display, Pi 4 on its back | 5×2 | stand |
+| Air quality sensors | [adafruit_5190_scd41](components/adafruit_5190_scd41/) | Adafruit SCD-41 CO2 sensor (5190) | 2×1 | tile |
+| Air quality sensors | [sensirion_sen55](components/sensirion_sen55/) | Sensirion SEN55 / SEN54 / SEN50 sensor node | 2×2 | tile, clamps |
+| Air quality sensors | [dfrobot_sen0466](components/dfrobot_sen0466/) | DFRobot SEN0466 Gravity CO sensor, probe up | 2×2 | tile |
 | Other microcontrollers | [nucleo_h723zg](components/nucleo_h723zg/) | ST NUCLEO-H723ZG | 2×4 | tile, cover |
 | UI and displays | [adafruit_938_oled](components/adafruit_938_oled/) | Adafruit 938 128×64 OLED, inclined stand | 1×2 | tile, bezel cover |
 | Prototyping | [sparkfun_prt12615_breadboard](components/sparkfun_prt12615_breadboard/) | SparkFun PRT-12615 breadboard | 4×2 | tile |
 | Prototyping | [elegoo_30row_breadboard](components/elegoo_30row_breadboard/) | ELEGOO 400-point, 30 rows A–J | 3×2 | tile |
+| Prototyping | [adafruit_64_breadboard](components/adafruit_64_breadboard/) | Adafruit half-size breadboard (64), 30 rows A–J | 3×2 | tile |
 | Test equipment | [usb_logic_analyzer_8ch](components/usb_logic_analyzer_8ch/) | USB logic analyzer, 24 MHz 8 channels | 2×1 | tile |
 | Connectivity | [rshtech_rsh_a37s](components/rshtech_rsh_a37s/) | RSHTECH RSH-A37S 7-port powered USB 3.0 hub | 4×2 | tile, clamp |
+| Connectivity | [adafruit_5625_qt_hub](components/adafruit_5625_qt_hub/) | Adafruit STEMMA QT 5 Port Hub (5625) | 1×1 | tile |
 | Cable streets | [cable_street_1x1](components/cable_street_1x1/), [2x1](components/cable_street_2x1/), [3x1](components/cable_street_3x1/), [4x1](components/cable_street_4x1/) | 2020-style slot with 45° lips | 1×1 to 4×1 | tile |
 | Cable streets | [cable_street_cross](components/cable_street_cross/) | 2020-style slot; corner, T or four-way junction | 1×1 | tile |
 | Cable streets | [cable_clip](components/cable_clip/) | Snap-in cable clips for the street slot, 4–12 mm bundles | — | d4, d6, d8, d10, d12 |
