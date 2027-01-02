@@ -195,6 +195,7 @@ own tile. The audit is in
 | Connectivity | `rshtech_rsh_a37s` | 4×2 | tile, clamp |
 | Cable streets | `cable_street_1x1` through `cable_street_4x1` | 1×1 through 4×1 | tile |
 | Cable streets | `cable_street_cross` | 1×1 | tile (four-way junction) |
+| Cable streets | `cable_clip` | — | d4, d6, d8, d10, d12 (clips for the street slot) |
 
 ## Testing decisions
 

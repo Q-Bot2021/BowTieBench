@@ -1,0 +1,10 @@
+{
+	"autodeskProduct": "Fusion",
+	"type": "script",
+	"author": "BowTieBench",
+	"description": {
+		"": "BowTieBench cable_clip: cable clips for the 45-degree cable street slot, one part per bundle diameter. Builds the module in a new design and exports its STL and STP files beside the script."
+	},
+	"supportedOS": "windows|mac",
+	"editEnabled": true
+}

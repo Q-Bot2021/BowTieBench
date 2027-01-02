@@ -57,8 +57,9 @@ its exported STL (for slicing) and STP (for CAD) files beside it.
 | Prototyping | [elegoo_30row_breadboard](components/elegoo_30row_breadboard/) | ELEGOO 400-point, 30 rows A–J | 3×2 | tile |
 | Test equipment | [usb_logic_analyzer_8ch](components/usb_logic_analyzer_8ch/) | USB logic analyzer, 24 MHz 8 channels | 2×1 | tile |
 | Connectivity | [rshtech_rsh_a37s](components/rshtech_rsh_a37s/) | RSHTECH RSH-A37S 7-port powered USB 3.0 hub | 4×2 | tile, clamp |
-| Cable streets | [cable_street_1x1](components/cable_street_1x1/), [2x1](components/cable_street_2x1/), [3x1](components/cable_street_3x1/), [4x1](components/cable_street_4x1/) | 2020-style cable clips | 1×1 to 4×1 | tile |
-| Cable streets | [cable_street_cross](components/cable_street_cross/) | 2020-style cable clips; corner, T or four-way junction | 1×1 | tile |
+| Cable streets | [cable_street_1x1](components/cable_street_1x1/), [2x1](components/cable_street_2x1/), [3x1](components/cable_street_3x1/), [4x1](components/cable_street_4x1/) | 2020-style slot with 45° lips | 1×1 to 4×1 | tile |
+| Cable streets | [cable_street_cross](components/cable_street_cross/) | 2020-style slot; corner, T or four-way junction | 1×1 | tile |
+| Cable streets | [cable_clip](components/cable_clip/) | Snap-in cable clips for the street slot, 4–12 mm bundles | — | d4, d6, d8, d10, d12 |
 
 The [module catalogue](https://q-bot2021.github.io/BowTieBench/site/catalogue.html) lists every board each tile takes.
 
@@ -136,10 +137,20 @@ geometry is in each module. The interface contract is in the
 ## Cable streets
 
 Straight streets and the four-way junction share one slot recessed into the
-tile top: 8.8 mm mouth, 11.2 mm undercut and 4.65 mm depth. No raised rail is
-needed. It is sized from the common mounting tabs in Ravenex's
+tile top ([lib/cable_rail.py](lib/cable_rail.py)). It keeps the 20×20
+aluminium extrusion opening: 6.2 mm through 2 mm lips, 11 mm wide below and
+5.5 mm deep, leaving a 1.5 mm floor. No raised rail is needed. The lip
+undersides are 45° chamfers, not the extrusion's flat ledges, so no overhang
+in the printed tile exceeds 45°.
+
+Extrusion clips with flat-topped barbs, such as Ravenex's
 [Cable Clips for 2020 Extrusion](https://www.thingiverse.com/thing:4612080),
-not intended as a universal extrusion profile or a structural rail.
+do not fit the chamfered slot. Use the matching
+[cable_clip](components/cable_clip/) set instead: five sizes for 4, 6, 8,
+10 and 12 mm bundles. Each clip is a closed loop with a split bottom. Its
+lead-in ramps close the legs through the opening, and its barbs spring out
+1.2 mm under each lip, with faces cut at 45° parallel to the chamfers. Thread
+the cables through the loop, then push the clip in.
 
 Join the straight pieces end-to-end with standard bowtie keys. For a corner,
 use two adjacent arms of the four-way junction; use three for a T or all
@@ -148,6 +159,6 @@ tile seam. The slots stop 8.2 mm before each joint line to leave room for
 the keys. Cables bridge those gaps; the clips snap into individual rails
 and do not slide across the seams. Leave slack at corners for the cable bend.
 
-The street STL/STEP pairs were made with OpenCascade from the Fusion module
-sources. Print a 1×1 street first to check snap force and retention with
-your material.
+The street and clip STL/STEP files were made with OpenCascade from the
+Fusion module sources. Print a 1×1 street and one clip first to check snap
+force and retention with your material.

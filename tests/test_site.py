@@ -54,6 +54,15 @@ def crossings(segs, axis, value):
     t = (value - a[:, i]) / (b[:, i] - a[:, i])
     return np.sort(a[:, j] + t * (b[:, j] - a[:, j]))
 
+def steepest_overhang(tris, axis, center, half=5.6):
+    """Lowest normal z of the faces inside a slot's band, above the bed and below the tile top (-1 = flat ceiling)."""
+    n = np.cross(tris[:, 1] - tris[:, 0], tris[:, 2] - tris[:, 0])
+    area = np.linalg.norm(n, axis=1)
+    c = tris.mean(1)
+    across = c[:, 1] if axis == 'x' else c[:, 0]
+    keep = (np.abs(across - center) < half) & (c[:, 2] > 1.2) & (c[:, 2] < 6.99) & (area > 1e-9)
+    return (n[keep, 2] / area[keep]).min()
+
 
 class ModelMatchesExports(unittest.TestCase):
     """The geometry recorded from the CAD code (cadgeom) equals the exported STL files."""
@@ -75,24 +84,59 @@ class ModelMatchesExports(unittest.TestCase):
                 with self.subTest(module=m, z=z):
                     self.assertEqual(far, 0, f'{m} z={z}: {far} of {n} socket-zone points disagree with the code')
 
-    def test_cable_streets_keep_key_paths_clear(self):
+    def test_cable_streets_share_the_hub_rail_and_keep_key_paths_clear(self):
         modules = [(f'cable_street_{n}x1', 22.5, 'x', 11.0) for n in range(1, 5)]
-        modules += [('cable_street_cross', 22.5, 'x', 11.0), ('cable_street_cross', 22.5, 'y', 11.0)]
+        modules += [('cable_street_cross', 22.5, 'x', 11.0), ('cable_street_cross', 22.5, 'y', 11.0),
+                    ('rshtech_rsh_a37s', 73.1, 'x', 90.0)]
         for mid, center, axis, pos in modules:
             with self.subTest(module=mid, axis=axis):
                 tris = C.load_stl(tile_stl(mid))
-                for z, width in ((6.5, 8.8), (4.0, 11.2)):
+                # 2020 opening (6.2 mm through a 2 mm roof), 45-degree lip undersides out to 11 mm, 5.5 mm deep.
+                for z, width in ((6.5, 6.2), (5.1, 6.2), (4.9, 6.4), (4.0, 8.2), (2.4, 11.0), (1.6, 11.0)):
                     edges = crossings(C.slice_segments(tris, z), axis, pos)
                     opening = edges[(edges > center - 6) & (edges < center + 6)]
                     np.testing.assert_allclose(opening, [center - width / 2, center + width / 2], atol=0.01)
-                self.assertAlmostEqual(tris[:, :, 2].max(), 7.0, delta=0.01)
-                end = crossings(C.slice_segments(tris, 6.5), axis, 8.0)
-                self.assertFalse(np.any((end > center - 6) & (end < center + 6)))
+                floor = crossings(C.slice_segments(tris, 1.4), axis, pos)
+                self.assertFalse(np.any((floor > center - 6) & (floor < center + 6)))
+                self.assertGreaterEqual(steepest_overhang(tris, axis, center), -math.cos(math.radians(45)) - 1e-3,
+                                        'a slot surface overhangs more than 45 degrees')
+                if mid != 'rshtech_rsh_a37s':
+                    self.assertAlmostEqual(tris[:, :, 2].max(), 7.0, delta=0.01)
+                    end = crossings(C.slice_segments(tris, 6.5), axis, 8.0)
+                    self.assertFalse(np.any((end > center - 6) & (end < center + 6)))
                 if mid == 'cable_street_cross':
-                    # A 6.35 mm clip fits entirely on either arm, clear of the crossed slot.
-                    for point in (9.0, 15.35, 29.65, 36.0):
+                    # A 6 mm clip fits entirely on either arm, clear of the crossed slot.
+                    for point in (9.0, 15.0, 30.0, 36.0):
                         edges = crossings(C.slice_segments(tris, 4.0), axis, point)
                         self.assertEqual(len(edges[(edges > center - 6) & (edges < center + 6)]), 2)
+
+    def test_cable_clips_fit_the_slot(self):
+        """Every clip stays inside the slot section, hooks 1.2 mm under each lip and can close to pass the opening."""
+        tile = C.load_stl(tile_stl('cable_street_1x1'))
+
+        def slot_half(t):
+            e = crossings(C.slice_segments(tile, 7.0 - t), 'x', 11.0)
+            e = e[(e > 16.5) & (e < 28.5)]
+            return (e.max() - e.min()) / 2
+
+        for d in (4, 6, 8, 10, 12):
+            with self.subTest(clip=d):
+                clip = C.load_stl(os.path.join(COMP, 'cable_clip', f'cable_clip_d{d}.stl'))
+                v = clip.reshape(-1, 3)
+                cx = (v[:, 0].min() + v[:, 0].max()) / 2
+                self.assertAlmostEqual(v[:, 1].max(), d + 3.2, delta=0.01)     # loop: d inside, 1.6 mm walls
+                self.assertGreater(v[:, 1].min(), -5.5 + 0.15)                  # clear of the slot floor
+                segs = C.slice_segments(clip, 3.0)
+
+                def xs(y):
+                    return crossings(segs, 'y', y) - cx
+
+                self.assertAlmostEqual(np.abs(xs(0.8)).max(), 6.0, delta=0.01)  # shoulder rests on the tile top
+                for t in np.arange(0.05, 5.3, 0.1):
+                    self.assertLess(np.abs(xs(-t)).max(), slot_half(t) - 0.05, f'clip {d} hits the slot at {t:.2f} mm')
+                barb = np.abs(xs(-3.4))
+                self.assertAlmostEqual(barb.max(), 4.3, delta=0.02)
+                self.assertGreater(barb.min(), barb.max() - 3.1 + 0.3)   # the split lets each leg close past the lip
 
 
 
