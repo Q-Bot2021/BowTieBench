@@ -99,3 +99,9 @@ Every tile is CAD-checked only. None has been printed.
 - The site builds with 85 pages and `check_site` reports 0 problems.
 - `python -m unittest discover -s tests` passes all 23 tests. The
   breadboard count is now 3.
+
+## Resolution
+
+Merged in [PR #43](https://github.com/Q-Bot2021/BowTieBench/pull/43). The eight modules, their site
+pages and the `DisplayStand` options are on `main`. Every tile is CAD-checked
+only; a trial print of each is still to do.
