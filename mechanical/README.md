@@ -18,7 +18,8 @@ its exported STL (for slicing) and STP (for CAD) files beside it.
 | Raspberry Pi | [raspberry_pi_pico](components/raspberry_pi_pico/) | Raspberry Pi Pico / Pico W / Pico 2 / Pico 2 W | 2×1 | cradle tile |
 | Arduino | [arduino_uno_r3](components/arduino_uno_r3/) | Arduino UNO R3 / R4 and UNO-footprint boards; Adafruit Metro ESP32-S3/S2 | 2×2 | tile |
 | Arduino | [arduino_mega](components/arduino_mega/) | Arduino Mega 2560 Rev3 / Due / GIGA R1 WiFi | 3×2 | tile |
-| Arduino | [arduino_nano](components/arduino_nano/) | Arduino Nano family (Nano, Every, 33, RP2040, ESP32, Matter, R4) | 2×1 | cradle tile |
+| Arduino | [arduino_nano](components/arduino_nano/) | Arduino Nano family, 43.18 mm (Nano, Every, 33 BLE, RP2040, ESP32, Matter, R4) | 2×1 | cradle tile |
+| Arduino | [arduino_nano_33_iot](components/arduino_nano_33_iot/) | Arduino Nano 33 IoT (44 mm PCB) | 2×1 | cradle tile |
 | Arduino | [arduino_micro](components/arduino_micro/) | Arduino Micro | 2×1 | cradle tile |
 | Arduino | [arduino_mkr](components/arduino_mkr/) | Arduino MKR WiFi 1010 / MKR Zero | 2×1 | cradle tile |
 | ESP32 | [esp32_devkitc_cradle](components/esp32_devkitc_cradle/) | Espressif ESP32-DevKitC-32E, snap clips | 2×1 | cradle tile |

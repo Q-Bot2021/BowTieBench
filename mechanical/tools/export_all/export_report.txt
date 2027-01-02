@@ -24,9 +24,9 @@
   "exporter": "OpenCascade (mechanical/tools/occ_export); Fusion re-export with tools/export_all pending",
   "tile": {
    "solid_bodies": 1,
-   "volume_cm3": 33.3,
-   ".stl": 354284,
-   ".stp": 443751,
+   "volume_cm3": 33.33,
+   ".stl": 355884,
+   ".stp": 473070,
    "ok": true
   },
   "ok": true,
@@ -42,9 +42,9 @@
   "exporter": "OpenCascade (mechanical/tools/occ_export); Fusion re-export with tools/export_all pending",
   "tile": {
    "solid_bodies": 1,
-   "volume_cm3": 15.96,
-   ".stl": 290284,
-   ".stp": 375496,
+   "volume_cm3": 15.84,
+   ".stl": 291884,
+   ".stp": 403791,
    "ok": true
   },
   "ok": true,
@@ -78,9 +78,9 @@
   "exporter": "OpenCascade (mechanical/tools/occ_export); Fusion re-export with tools/export_all pending",
   "tile": {
    "solid_bodies": 1,
-   "volume_cm3": 32.51,
+   "volume_cm3": 32.49,
    ".stl": 354284,
-   ".stp": 444619,
+   ".stp": 443873,
    "ok": true
   },
   "ok": true,
@@ -96,9 +96,9 @@
   "exporter": "OpenCascade (mechanical/tools/occ_export); Fusion re-export with tools/export_all pending",
   "tile": {
    "solid_bodies": 1,
-   "volume_cm3": 36.54,
+   "volume_cm3": 36.52,
    ".stl": 649884,
-   ".stp": 574313,
+   ".stp": 573450,
    "ok": true
   },
   "ok": true,
@@ -114,9 +114,27 @@
   "exporter": "OpenCascade (mechanical/tools/occ_export); Fusion re-export with tools/export_all pending",
   "tile": {
    "solid_bodies": 1,
-   "volume_cm3": 31.73,
-   ".stl": 355884,
-   ".stp": 473348,
+   "volume_cm3": 31.81,
+   ".stl": 354284,
+   ".stp": 444126,
+   "ok": true
+  },
+  "ok": true,
+  "ref_check": {
+   "overlap_mm3": 0.0,
+   "min_gap_mm": 0.0,
+   "ok": true
+  }
+ },
+ {
+  "module": "arduino_nano_33_iot",
+  "label_issues": [],
+  "exporter": "OpenCascade (mechanical/tools/occ_export); Fusion re-export with tools/export_all pending",
+  "tile": {
+   "solid_bodies": 1,
+   "volume_cm3": 31.81,
+   ".stl": 354284,
+   ".stp": 444126,
    "ok": true
   },
   "ok": true,
@@ -463,9 +481,9 @@
   "exporter": "OpenCascade (mechanical/tools/occ_export); Fusion re-export with tools/export_all pending",
   "tile": {
    "solid_bodies": 1,
-   "volume_cm3": 33.57,
-   ".stl": 354284,
-   ".stp": 444519,
+   "volume_cm3": 33.34,
+   ".stl": 355884,
+   ".stp": 472922,
    "ok": true
   },
   "ok": true,
@@ -481,9 +499,9 @@
   "exporter": "OpenCascade (mechanical/tools/occ_export); Fusion re-export with tools/export_all pending",
   "tile": {
    "solid_bodies": 1,
-   "volume_cm3": 33.96,
-   ".stl": 354284,
-   ".stp": 444618,
+   "volume_cm3": 33.81,
+   ".stl": 355884,
+   ".stp": 471826,
    "ok": true
   },
   "ok": true,
@@ -499,9 +517,9 @@
   "exporter": "OpenCascade (mechanical/tools/occ_export); Fusion re-export with tools/export_all pending",
   "tile": {
    "solid_bodies": 1,
-   "volume_cm3": 33.96,
-   ".stl": 354284,
-   ".stp": 444508,
+   "volume_cm3": 33.81,
+   ".stl": 355884,
+   ".stp": 471860,
    "ok": true
   },
   "ok": true,
@@ -517,9 +535,9 @@
   "exporter": "OpenCascade (mechanical/tools/occ_export); Fusion re-export with tools/export_all pending",
   "tile": {
    "solid_bodies": 1,
-   "volume_cm3": 33.57,
-   ".stl": 354284,
-   ".stp": 444497,
+   "volume_cm3": 33.42,
+   ".stl": 355884,
+   ".stp": 471810,
    "ok": true
   },
   "ok": true,
@@ -554,9 +572,9 @@
   "exporter": "OpenCascade (mechanical/tools/occ_export); Fusion re-export with tools/export_all pending",
   "tile": {
    "solid_bodies": 1,
-   "volume_cm3": 35.8,
-   ".stl": 356284,
-   ".stp": 471383,
+   "volume_cm3": 35.34,
+   ".stl": 355884,
+   ".stp": 472863,
    "ok": true
   },
   "ok": true,
@@ -572,9 +590,9 @@
   "exporter": "OpenCascade (mechanical/tools/occ_export); Fusion re-export with tools/export_all pending",
   "tile": {
    "solid_bodies": 1,
-   "volume_cm3": 34.36,
-   ".stl": 354284,
-   ".stp": 444718,
+   "volume_cm3": 34.1,
+   ".stl": 355884,
+   ".stp": 472261,
    "ok": true
   },
   "ok": true,
@@ -590,9 +608,9 @@
   "exporter": "OpenCascade (mechanical/tools/occ_export); Fusion re-export with tools/export_all pending",
   "tile": {
    "solid_bodies": 1,
-   "volume_cm3": 36.33,
-   ".stl": 354284,
-   ".stp": 444587,
+   "volume_cm3": 36.18,
+   ".stl": 355884,
+   ".stp": 471996,
    "ok": true
   },
   "ok": true,
@@ -849,9 +867,9 @@
   "exporter": "OpenCascade (mechanical/tools/occ_export); Fusion re-export with tools/export_all pending",
   "tile": {
    "solid_bodies": 1,
-   "volume_cm3": 34.11,
+   "volume_cm3": 33.84,
    ".stl": 355884,
-   ".stp": 471985,
+   ".stp": 471224,
    "ok": true
   },
   "ok": true,
@@ -935,9 +953,9 @@
   "exporter": "OpenCascade (mechanical/tools/occ_export); Fusion re-export with tools/export_all pending",
   "tile": {
    "solid_bodies": 1,
-   "volume_cm3": 26.43,
+   "volume_cm3": 26.41,
    ".stl": 380684,
-   ".stp": 475660,
+   ".stp": 475698,
    "ok": true
   },
   "ok": true,
