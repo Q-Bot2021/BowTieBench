@@ -1,0 +1,10 @@
+{
+	"autodeskProduct": "Fusion",
+	"type": "script",
+	"author": "BowTieBench",
+	"description": {
+		"": "BowTieBench adafruit_64_breadboard: Adafruit half-size breadboard (product 64) tile. Builds the module in a new design and exports its STL and STP beside the script."
+	},
+	"supportedOS": "windows|mac",
+	"editEnabled": true
+}

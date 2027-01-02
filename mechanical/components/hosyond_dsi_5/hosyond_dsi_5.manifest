@@ -1,0 +1,10 @@
+{
+	"autodeskProduct": "Fusion",
+	"type": "script",
+	"author": "BowTieBench",
+	"description": {
+		"": "BowTieBench hosyond_dsi_5: Hosyond 5 inch DSI display stand. Builds the module in a new design and exports its STL and STP beside the script."
+	},
+	"supportedOS": "windows|mac",
+	"editEnabled": true
+}

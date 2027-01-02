@@ -1,4 +1,7 @@
 {
+ "mechanical/components/adafruit_5190_scd41/adafruit_5190_scd41_tile.stl": "d0c920c8e81191beac2aa61802df8531adf1514f488675fb49b4354e9efa7c4e",
+ "mechanical/components/adafruit_5625_qt_hub/adafruit_5625_qt_hub_tile.stl": "207225e884bed1a9b992be2a62d4a663c572dffcec04e32cf8134bd036b7b851",
+ "mechanical/components/adafruit_64_breadboard/adafruit_64_breadboard_tile.stl": "70e60e0a8173be5269765c9cc5e4e8b6294a19a775db37015b9d4f350b232630",
  "mechanical/components/adafruit_938_oled/adafruit_938_oled_cover.stl": "89cce7e8f5da4d7182362494213c267a71c7b213ca18ac84745a121d2ae1f4a9",
  "mechanical/components/adafruit_938_oled/adafruit_938_oled_tile.stl": "e8f3504351dcb10c0f90f216c29edd577a3caf892a3f8cdbff4638b57039fa88",
  "mechanical/components/adafruit_feather/adafruit_feather_tile.stl": "f2bea0e60e16ef17a1bbebcc4ea0b2132f7813f83d19a8041f15b7f57d2eae29",
@@ -21,6 +24,7 @@
  "mechanical/components/cable_street_3x1/cable_street_3x1_tile.stl": "c111e111bc0794c1ccb7d13a9eba7cb8456b39b671a533853c3d8e0d4ce2dd19",
  "mechanical/components/cable_street_4x1/cable_street_4x1_tile.stl": "3ff459f5dbb2de25482f8047abde47f72838a155355f842fcf64696f12a36286",
  "mechanical/components/cable_street_cross/cable_street_cross_tile.stl": "17eb8190f22fc678445bc8c031641cdef202e4b58bb6638a2e9eca714601e2da",
+ "mechanical/components/dfrobot_sen0466/dfrobot_sen0466_tile.stl": "475b4b9a452b0e1ec8a9a308f402a1e9a9af1ea85b568ef1c69517759bdca999",
  "mechanical/components/dovetail_key/dovetail_key_key.stl": "d8b83a0c9c4aeaf8218489771bbc8e5e29885e433bd99721f693ff03be640fbe",
  "mechanical/components/duet2_expansion_bob/duet2_expansion_bob_tile.stl": "a4662d5f8de6f3d5c884668e4942537558b4eb4db8c63266904efa518f8c92df",
  "mechanical/components/duet3_exp1hcl/duet3_exp1hcl_tile.stl": "1bf3ec89846143bf9b0820c28adc19db9ca84ef3775be51557751e110358feb7",
@@ -43,6 +47,8 @@
  "mechanical/components/esp32_devkitc_cradle/esp32_devkitc_cradle_tile.stl": "9c7af50abf94da0b735d6e7317a368263030e21e51650957d59d784f983ccad7",
  "mechanical/components/esp32_devkitm_1/esp32_devkitm_1_tile.stl": "1f3ab1db8a9cd47d808337ace8840dbf645b36461b3b52f9281113fdf69e4e9e",
  "mechanical/components/esp32_s3_devkitc_1/esp32_s3_devkitc_1_tile.stl": "f3c0d875d5d90c05272a182fd112587544f36587253c000433912a0085ffe318",
+ "mechanical/components/hosyond_dsi_5/hosyond_dsi_5_tile.stl": "cac03a231e679e93f8a9a7f19fe82957e84b6a4d7a58547c043ba902ec7c31e0",
+ "mechanical/components/hosyond_dsi_7/hosyond_dsi_7_tile.stl": "5baba83dc025471c3c65248dc7333a305bde4e38fd6ef4984d36517407d5c2cd",
  "mechanical/components/jetson_agx_thor/jetson_agx_thor_clamp.stl": "2b89ecd0b530501f216a2bfec952e3f5db95dee4fb45e2bd343280b74a6ffb35",
  "mechanical/components/jetson_agx_thor/jetson_agx_thor_tile.stl": "a92d2174887007b1338b6c8bdd8b114707298141882ac88b6de586608fc6d69e",
  "mechanical/components/jetson_orin_nano/jetson_orin_nano_tile.stl": "107b60aff29100b54ec6e1fc213c1126291a7988e7fb588acb7b326c492ad64f",
@@ -64,8 +70,10 @@
  "mechanical/components/raspberry_pi_pico/raspberry_pi_pico_tile.stl": "2cf8a7f1925fe4de3095fc1508f189a3975285e5f6af17731f51bfb2090d82f1",
  "mechanical/components/raspberry_pi_zero/raspberry_pi_zero_cover.stl": "7316a705617ae0c1699664f557b5d99f0227022fb112d878fae8c32ddd835e16",
  "mechanical/components/raspberry_pi_zero/raspberry_pi_zero_tile.stl": "8a44e5b29ef00d22db80d004bff3f928eecc6ce2222217b0c374e2140e249eb5",
+ "mechanical/components/rpi_touch_display_2_5/rpi_touch_display_2_5_tile.stl": "84bbdb19aa409a042fb350d49f1614216c5e9665d1d898440890b2df046bc05b",
  "mechanical/components/rshtech_rsh_a37s/rshtech_rsh_a37s_clamp.stl": "b81d9e16948f46852320ca97c78b05661245eef10e9e7f97add76ee0f243776e",
  "mechanical/components/rshtech_rsh_a37s/rshtech_rsh_a37s_tile.stl": "f87f14d86ff3212bb49b9ca7643aa91ff83ce67c53a09b05caab3a7c569f5ba0",
+ "mechanical/components/sensirion_sen55/sensirion_sen55_tile.stl": "e063eb1fef6dd03f8fde2028abcf93e29e87a23943bc688d691bc0845f9dce3a",
  "mechanical/components/sparkfun_prt12615_breadboard/sparkfun_prt12615_breadboard_tile.stl": "2f18481b269ff1760290df0a355bcc7c5040cb3c4425991f175a684af60fb529",
  "mechanical/components/usb_logic_analyzer_8ch/usb_logic_analyzer_8ch_tile.stl": "5347116d60b06364749b5ab301b3285955c8a3dbd78e6bb2db3fcacb15acc859"
 }
