@@ -25,7 +25,7 @@ CATEGORIES = [
     ('cat-raspberry-pi', 'Raspberry Pi', 'Raspberry Pi boards from the Pi 3 on: Model B, A+, Zero and Pico.',
      ['raspberry_pi_b', 'raspberry_pi_3a_plus', 'raspberry_pi_zero', 'raspberry_pi_pico']),
     ('cat-arduino', 'Arduino', 'Arduino boards Arduino sells now, one tile per footprint.',
-     ['arduino_uno_r3', 'arduino_mega', 'arduino_nano', 'arduino_micro', 'arduino_mkr']),
+     ['arduino_uno_r3', 'arduino_mega', 'arduino_nano', 'arduino_nano_33_iot', 'arduino_micro', 'arduino_mkr']),
     ('cat-esp32', 'ESP32', 'Espressif DevKits and Adafruit ESP32 boards.',
      ['esp32_devkitc_32e', 'esp32_devkitc_cradle', 'esp32_s3_devkitc_1', 'esp32_c6_devkitc_1', 'esp32_c6_devkitm_1', 'esp32_c5_devkitc_1',
       'esp32_c3_devkitm_1', 'esp32_devkitm_1', 'adafruit_feather', 'adafruit_qt_py',
@@ -93,17 +93,20 @@ COVER_FEATURES = [
 CRADLE_FEATURES = [
     'The board sits pins down on two rails 28 mm above the tile. Under every pin there is room for the header plastic, '
     'a Dupont housing and the wire bend.',
-    'The rails touch the PCB underside beside the header strips and locate the strips sideways. Below the strips '
-    'they step back, so a housing fits on every pin.',
+        'The rails touch the PCB underside beside the header strips and locate the strips sideways. Below the strips '
+    'they step back at 45&deg;, so a housing fits on every pin and nothing overhangs when printed.',
     'The board and its clamps stay clear of every socket, so keys drop in from above.',
 ]
 CLAMP_FEATURES = [
-    '<b>Snap clamps</b> at both PCB ends hold it down: flexible posts with a 45&deg; lead-in and a 0.8 mm lip '
+    '<b>Snap clamps</b> at both PCB ends hold it down: flexible posts with a 45&deg; lead-in and a 0.5 mm lip '
     'over the PCB top. Press the board in and it clicks home; spread a post to lift it out.',
+    'The clamps stand between the header solder joints and clear of the USB and module overhangs: nothing rests '
+    'on a solder joint. The lip is a 0.5 mm flat overhang, about one extrusion width, so it prints clean.',
     'Every contact face, rails to strips and clamps to PCB ends and top, is line-to-line with the nominal board: '
     'no wiggle room, and no compression on the board.',
-    'Each post stands free for 24.5 mm above a 5 mm web, so it springs aside under about 2 N. Bending its lip '
-    'clear strains the root only 0.5 %, across the layer lines, against about 2 % for PLA layer bonds.',
+    'Each post stands free from a 5 mm web to its lip, 1 mm clear of the rails and spine so the print cannot '
+    'fuse it to them. It springs aside under about 1.4 N; bending its lip clear strains the root about 0.3 %, '
+    'across the layer lines, against about 2 % for PLA layer bonds.',
 ]
 SCREW_CRADLE_FEATURES = [
     'The board screws down through its four mounting holes into M2 inserts pressed into the tops of printed '
@@ -558,12 +561,10 @@ MODULES.update({
         ['The six columns are relieved 0.3 mm around the USB-B and DC-jack tails, which sit where they do on the '
          'UNO.']),
     'arduino_nano': family(
-        'Arduino Nano family', 'Arduino Nano', 'A header cradle for every Arduino Nano',
-        'Every <b>Arduino Nano</b> has two 15-pin rows 15.24 mm apart. The cradle takes them pins down, with a Dupont '
+        'Arduino Nano family', 'Arduino Nano', 'A header cradle for the 43.18 mm Arduino Nanos',
+        'Every 43.18 mm <b>Arduino Nano</b> has two 15-pin rows 15.24 mm apart. The cradle takes them pins down, with a Dupont '
         'housing on every pin.',
         [brd('Arduino Nano', 'A000005', '43.18 x 17.78 mm PCB', 'Arduino A000005 CAD files', ARD + 'nano/', 'A000005'),
-         brd('Arduino Nano 33 IoT', 'ABX00027', '44 x 17.78 mm PCB', 'Arduino ABX00027 CAD files: same pin rows',
-             ARD + 'nano-33-iot/', 'ABX00027', cad='rows'),
          brd('Arduino Nano Every', 'ABX00028', '43.18 x 17.78 mm PCB',
              'Arduino ABX00028 DXF: same outline and pin rows', ARD + 'nano-every/',
              'ABX00028', cad='rows'),
@@ -586,9 +587,14 @@ MODULES.update({
              'Arduino ABX00142 CAD files: same outline and pin rows', ARD + 'nano-r4/',
              'ABX00142', cad='rows')],
         'cradle',
-        ['The far clamp sits at the longest Nano PCB (44 mm). Its lip reaches 1.32 mm, 0.5 mm over the 43.18 mm PCB, '
-         'on a thinner 1.6 mm post so it still flexes easily. It holds both PCB lengths. Stops at the header-strip ends locate the board along its length, so the 43.18 mm Nano has no '
-         'end play either.']),
+        ['For the 43.18 mm Nanos. The 44 mm Nano 33 IoT has its own cradle.']),
+    'arduino_nano_33_iot': family(
+        'Arduino Nano 33 IoT', 'Nano 33 IoT', 'A header cradle for the 44 mm Arduino Nano 33 IoT',
+        'The <b>Arduino Nano 33 IoT</b> has the Nano\u2019s two 15-pin rows on a PCB 0.82 mm longer, so it has its '
+        'own cradle: the clamps touch its ends.',
+        [brd('Arduino Nano 33 IoT', 'ABX00027', '44 x 17.78 mm PCB', 'Arduino ABX00027 CAD files',
+             ARD + 'nano-33-iot/', 'ABX00027')],
+        'cradle'),
     'arduino_micro': family(
         'Arduino Micro', 'Arduino Micro', 'A header cradle for the Arduino Micro',
         'The <b>Arduino Micro</b> stands pins down on its two 17-pin headers, with a Dupont housing on every pin.',

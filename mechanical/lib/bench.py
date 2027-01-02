@@ -213,7 +213,6 @@ def place_inserts(comp, seats, insert_comps, size):
 #                        relative to the PCB top; colour is a COLORS key
 #   bottom               clearance a board needs under its PCB for bottom parts and through-hole tails (mm)
 #   tails                optional [(x0, y0, x1, y1), ...] through-hole tail envelopes a standoff column must avoid
-#   stop_l               optional cradle end-stop length: the longest PCB of the family the cradle takes (default l)
 #   pcb                  COLORS key of the PCB
 # PLACE = (x, y, rot): the tile point the board-frame origin lands on, and the board's rotation about Z (degrees).
 
@@ -226,21 +225,35 @@ SCREW_LENGTHS = {'M2': M2_LENGTHS, 'M3': (6, 8, 10, 12, 14, 16, 18, 20, 25, 30, 
 COL_OD = {'M2': BOARD_COL_OD, 'M3': 6.0, 'M4': 8.5, 'M2.5': 5.0}   # standoff column OD round the screw clearance bore
 HDR_H = 2.5                 # pin-header plastic under a pins-down board
 CRADLE_GALLERY = HDR_H + DUPONT_L + 11.0   # pins down: header plastic, Dupont housing, wire bend (the ESP32 gallery)
-CRADLE_RELIEF = 3.0         # the spine stays this far below the PCB underside, clear of bottom-side parts
 CRADLE_STRIP_CLR = 0.15     # rail to header-strip clearance, per side
-CRADLE_RAIL = 2.4           # rail width beside each header strip; it steps back 1.2 mm below the strip for housings
+CRADLE_RAIL = 2.4           # rail width beside each header strip; below the strip it steps back by half at 45 degrees
+CRADLE_RELIEF = HDR_H + CRADLE_RAIL / 2   # spine top below the PCB underside: the rail chamfer ends on it
 CRADLE_POST = (2.5, 3.0)    # end-stop post: along the board, across it
 CRADLE_END_CLR = 0.3        # PCB end to post
 CRADLE_SPINE_WALL = 2.0     # the spine is a hollow, open-topped box with walls this thick
 CRADLE_TOP_BORE = 5.5       # screw cradle: insert bore depth in the top of each hole column (M2 x 6 reaches 4.4)
 
+# Printability, with every part printed flat on its underside: a downward face is a 45 degree chamfer or steeper,
+# or a flat overhang no wider than PRINT_FLAT_MAX (about one extrusion width, which prints without drooping).
+PRINT_FLAT_MAX = 0.5
+
+# Through-hole solder joints: every pins-down header pin stands above the PCB top in a solder fillet on its pad
+# (1.7 mm, square at pin 1). Nothing may rest on the PCB top within SOLDER_KEEP of a pin centre in X or Y.
+SOLDER_R, SOLDER_H = 0.85, 1.5    # reference fillet and pin stub: radius, height above the PCB top
+SOLDER_KEEP = 1.05                # half the pad plus 0.2 mm
+CLAMP_CORNER_SET = 0.1            # a post may stand where a rounded PCB corner sets the end back by no more than this
+
 # Snap clamps: a flexible post beside a board (or case) edge with a lip over its top face. The lip touches the top
 # face and the post touches the edge LINE TO LINE: no gap to wiggle in and no preload on the device. A 45 degree
 # lead-in above the lip spreads the post while the board is pressed down; the post springs back over it.
-CLAMP_LIP = 0.8             # how far the lip reaches over the edge
+CLAMP_LIP = PRINT_FLAT_MAX  # how far the lip reaches over the edge: its underside is a flat overhang
 CLAMP_LIP_T = 1.0           # lip thickness above the contact face
 CLAMP_POST_T = 2.5          # post thickness in the flex direction (X)
 CLAMP_WEB_H = 5.0           # cradle end webs stop this far above the tile top, so the posts above them flex
+CLAMP_GAP = 1.0             # nothing else comes this close to a post above its root, or the print fuses them
+CLAMP_W = 3.0               # cradle post width across the board; narrower (down to CLAMP_MIN_W) to fit a gap
+CLAMP_MIN_W = 1.8
+CLAMP_SIDE_CLR = 0.3        # post and lip to a top-side part, across the board
 # Every post is checked as a cantilever from its free root to its lip, bent by the lip reach: printed upright, it
 # bends ACROSS its layer lines, so the root strain is kept well under PLA's ~2 % layer-bond limit, and the push to
 # spread it stays a light press. A post too short for its lip sinks its root into a well in the floor (well=).
@@ -249,8 +262,6 @@ CLAMP_MAX_PUSH = 5.0        # N per post, E = 3500 MPa (PLA)
 CLAMP_WELL_GAP = 0.8        # well clearance each side of a sunk post root in its flex direction (X)
 CLAMP_WELL_SIDE = 0.6       # ... and across it (Y): a narrower slot, so wells stay clear of nearby sockets
 CLAMP_E = 3500.0
-CLAMP_FAR_LIP = 0.5         # two-length families: the far lip overlaps the shorter PCB by this much
-CLAMP_FAR_T = 1.6           # ... on a thinner post, as it bends by the length difference as well
 
 
 def clamp_flex(post_t, width, free_l, reach):
@@ -690,6 +701,8 @@ def snap_hooks(comp, body, hooks, z_base, z_contact, lip=CLAMP_LIP, lip_t=CLAMP_
         xf, y0, y1, d = h[:4]
         r = h[4] if len(h) > 4 else lip
         t = h[5] if len(h) > 5 else post_t
+        if r > PRINT_FLAT_MAX + 1e-9:
+            raise ValueError(f'{name} {i + 1}: a {r} mm lip is a flat overhang wider than {PRINT_FLAT_MAX} mm')
         strain, push = clamp_flex(t, y1 - y0, z_contact - z_free, r)
         if strain > CLAMP_MAX_STRAIN or push > CLAMP_MAX_PUSH:
             raise ValueError(f'{name} {i + 1}: {t} x {y1 - y0:.1f} mm post, {z_contact - z_free:.1f} mm free, '
@@ -756,21 +769,74 @@ def cradle_screw(board):
     return n
 
 
+def clamp_gaps(board, end, t=CLAMP_POST_T, lip=CLAMP_LIP):
+    """Board-frame Y gaps, at least CLAMP_MIN_W wide, where a snap-clamp post may stand at one PCB end (end = 0 or
+    board['l']). The post stands beyond the end and its lip reaches `lip` over the PCB top; both keep SOLDER_KEEP off
+    every pin's solder joint and CLAMP_SIDE_CLR off any top-side part (or any part beyond the PCB end) in their X
+    band, and off a header strip that passes the PCB end."""
+    l, w, rad = board['l'], board['w'], board.get('r', 0.0)
+    sgn = 1 if end == 0 else -1                           # inward direction
+    bx0, bx1 = sorted((end - sgn * t, end + sgn * lip))   # the post and lip band in X
+    k = CLAMP_CORNER_SET
+    corner = rad - math.sqrt(max(0.0, 2 * rad * k - k * k)) if rad > k else 0.0
+    blocked = [(-1e9, corner), (w - corner, 1e9)]
+    for h in board.get('headers', []):
+        if h.get('side') != 'bottom':
+            continue
+        for row in header_pins(h):
+            for x, y in row:
+                if x - SOLDER_KEEP < bx1 and x + SOLDER_KEEP > bx0:
+                    blocked.append((y - SOLDER_KEEP, y + SOLDER_KEEP))
+                if (x - 1.27 < -1e-6) if end == 0 else (x + 1.27 > l + 1e-6):   # a strip past the PCB end
+                    blocked.append((y - 1.27 - CLAMP_SIDE_CLR, y + 1.27 + CLAMP_SIDE_CLR))
+    for nm, x0, y0, x1, y1, z0, z1, _ in board.get('parts', []):
+        beyond = x0 < min(0.0, end) - 1e-6 if end == 0 else x1 > l + 1e-6
+        if (z1 > 1e-6 or beyond) and x0 < bx1 and x1 > bx0:
+            blocked.append((y0 - CLAMP_SIDE_CLR, y1 + CLAMP_SIDE_CLR))
+    blocked.sort()
+    gaps, y = [], 0.0
+    for a, b in blocked:
+        if a > y:
+            gaps.append((y, a))
+        y = max(y, b)
+    return [(a, b) for a, b in gaps if b - a >= CLAMP_MIN_W - 1e-9]
+
+
+def clamp_spans(board, end):
+    """Board-frame Y spans of the snap-clamp posts at one PCB end: the two outermost clamp_gaps take one post each, up
+    to CLAMP_W wide and set to the outer side of the gap; a single gap wide enough takes a post at each side. Raises
+    ValueError if no gap fits a post."""
+    gaps, w = clamp_gaps(board, end), board['w']
+    if not gaps:
+        raise ValueError(f'no gap of {CLAMP_MIN_W} mm for a snap clamp at the PCB end x = {end}')
+    posts = []
+    for a, b in gaps:
+        pw = min(CLAMP_W, b - a)
+        if b - a >= 2 * CLAMP_W + 2 * CLAMP_GAP:
+            posts += [(a, a + pw), (b - pw, b)]
+        elif (a + b) / 2 < w / 2:
+            posts.append((a, a + pw))
+        else:
+            posts.append((b - pw, b))
+    return [posts[0], posts[-1]] if len(posts) > 1 else posts
+
+
 def cradle_tile(parent, m, inserts, name, nx, ny, board, place, retain='clamp', clamp_y=None, screw=None, boss_d=None):
     """Open header cradle for a board with two pins-down header rows (the ESP32 DevKitC pins-down layout, generalised).
 
     The board stands CRADLE_GALLERY above the tile top on two rails that touch its underside beside the header
-    strips and locate the strips sideways; below the strips the rails step back so a Dupont housing fits on every
-    pin. A hollow spine, CRADLE_RELIEF below the PCB, carries them. Every cradle holds its board down:
+    strips and locate the strips sideways; below the strips each rail steps back by half its width at 45 degrees so a
+    Dupont housing fits on every pin. A hollow spine, CRADLE_RELIEF below the PCB, carries them. Every cradle holds its
+    board down:
 
     retain='screws'  a column under every mounting hole with an M2 insert pressed into its top; the board screws down
                      (`screw` is the kit length, checked; boss_d narrows the columns where a pin is close). End
                      posts stop it sliding.
-    retain='clamp'   for boards without usable holes: snap clamps at both PCB ends (clamp_y: their board-frame Y
-                     spans, default the 3 mm corner bands). Rails and clamps touch the strips, the PCB ends and the PCB
-                     top line to line, so the board cannot wiggle and nothing presses on it. With stop_l (a family of
-                     two PCB lengths) the far clamp sits at stop_l with a longer lip, and stops at the ends of the
-                     header strips locate the board instead."""
+    retain='clamp'   for boards without usable holes: snap clamps at both PCB ends, placed by clamp_spans clear of the
+                     solder joints and top-side parts (clamp_y: board-frame Y spans to use instead, checked the same
+                     way). Rails and clamps touch the strips, the PCB ends and the PCB top line to line, so the board
+                     cannot wiggle and nothing presses on it. The rails and spine stop CLAMP_GAP short of the posts, so
+                     each post is free from its root web to its lip."""
     (ya, xa0, xa1), (yb, xb0, xb1) = _rows_along_x(board, place)
     zb = cradle_z(board)
     zt = zb + board['t']
@@ -780,46 +846,50 @@ def cradle_tile(parent, m, inserts, name, nx, ny, board, place, retain='clamp', 
     c0, w = (0.0 if clamp else CRADLE_STRIP_CLR), CRADLE_RAIL
     if fb - fa < 2 * (c0 + w) + 3.0:
         raise ValueError(f'{name}: pin rows {yb - ya:.2f} mm apart leave no room for the spine')
-    stop_l = board.get('stop_l', board['l'])
-    px0, py0, px1, py1 = board_rect(place, 0, 0, stop_l, board['w'])[1:]
+    px0, py0, px1, py1 = board_rect(place, 0, 0, board['l'], board['w'])[1:]
     pl, pw = CRADLE_POST
+    hooks = []
     if clamp:
-        pl, e = CLAMP_POST_T, 0.0
-        spans = clamp_y or [(0.0, pw), (board['w'] - pw, board['w'])]
-        spans = [board_rect(place, 0, a, 1, b_)[2::2] for a, b_ in spans]
+        pl, e, gap = CLAMP_POST_T, 0.0, CLAMP_GAP
+        near_is_min = board_pt(place, 0, 0)[0] <= board_pt(place, board['l'], 0)[0]
+        for end in (0.0, board['l']):
+            spans = clamp_spans(board, end)
+            if clamp_y:
+                free = clamp_gaps(board, end)
+                for a, b_ in clamp_y:
+                    if not any(f0 - 1e-6 <= a and b_ <= f1 + 1e-6 for f0, f1 in free):
+                        raise ValueError(f'{name}: clamp span {a}-{b_} at x = {end} lands on a solder joint or part')
+                spans = clamp_y
+            at_min = (end == 0.0) == near_is_min
+            for a, b_ in spans:
+                _, ty0, _, ty1 = board_rect(place, 0, a, 1, b_)[1:]
+                hooks.append((px0, ty0, ty1, 1) if at_min else (px1, ty0, ty1, -1))
     else:
-        e = CRADLE_END_CLR
-        spans = [(py0, py0 + pw), (py1 - pw, py1)]
+        e, gap = CRADLE_END_CLR, 0.0
     ends = [(px0 - e - pl, px0 - e), (px1 + e, px1 + e + pl)]
     x0, y0, x1, y1 = board_bbox(board)
     check_key_band([board_rect(place, x0, y0, x1, y1), ('rect', ends[0][0], py0, ends[1][1], py1)], nx, ny, name)
     occ = L.new_component(parent, name, m)
     c = occ.component
     b = tile_base(c, nx, ny, name)
-    s0, s1 = min(xa0, xb0) - 1.27, max(xa1, xb1) + 1.27
+    s0, s1 = max(min(xa0, xb0) - 1.27, px0 + gap), min(max(xa1, xb1) + 1.27, px1 - gap)
     sy0, sy1 = fa + c0 + w / 2, fb - c0 - w / 2
-    L.prism(c, [('rrect', s0, sy0, s1, sy1, 1.0)], TB - 0.01, zb - relief - TB + 0.01, 'join', b, name='spine')
+    zs = zb - relief
+    L.prism(c, [('rrect', s0, sy0, s1, sy1, 1.0)], TB - 0.01, zs - TB + 0.01, 'join', b, name='spine')
     wall = CRADLE_SPINE_WALL
     if sy1 - sy0 > 2 * wall + 2.0:
-        L.prism(c, [('rect', s0 + wall, sy0 + wall, s1 - wall, sy1 - wall)], TB + 3.0, zb - relief - TB - 2.99,
+        L.prism(c, [('rect', s0 + wall, sy0 + wall, s1 - wall, sy1 - wall)], TB + 3.0, zs - TB - 2.99,
                 'cut', b, name='spine lightening')
-    low = [('rect', xa0 - 1.27, fa + c0 + w / 2, xa1 + 1.27, fa + c0 + w),
-           ('rect', xb0 - 1.27, fb - c0 - w, xb1 + 1.27, fb - c0 - w / 2)]
-    L.prism(c, low, zb - relief - 0.01, relief - HDR_H + 0.01, 'join', b, name='rails below the strips')
-    high = [('rect', xa0 - 1.27, fa + c0, xa1 + 1.27, fa + c0 + w),
-            ('rect', xb0 - 1.27, fb - c0 - w, xb1 + 1.27, fb - c0)]
-    L.prism(c, high, zb - HDR_H - 0.01, HDR_H + 0.01, 'join', b, name='rails beside the strips')
-    if clamp and stop_l != board['l']:
-        # strip-end stops: the header strips end at the same X on every length of the family
-        stops = [('rect', xa1 + 1.27, ya - 1.27, xa1 + 2.27, fa + c0 + w),
-                 ('rect', xb1 + 1.27, fb - c0 - w, xb1 + 2.27, yb + 1.27)]
-        L.prism(c, stops, zb - HDR_H - 0.01, HDR_H + 0.01, 'join', b, name='strip-end stops')
+    # each rail: full width beside the strip, then a 45 degree chamfer back to half width over the spine wall
+    zc = zb - HDR_H - w / 2
+    for yo, d in ((fa + c0, 1), (fb - c0, -1)):
+        ym, yi = yo + d * w / 2, yo + d * w
+        prof = [(0.0, ym, zs - 0.01), (0.0, yi, zs - 0.01), (0.0, yi, zb), (0.0, yo, zb), (0.0, yo, zb - HDR_H),
+                (0.0, ym, zc)]
+        L.prism_on(c, c.yZConstructionPlane, [('poly', prof)], s0, s1 - s0, 'join', b, (1.0, 0.0, 0.0),
+                   name='rail with 45 degree chamfer')
     seats = []
     if clamp:
-        # a far clamp set back for the longer PCB bends further: a thinner post keeps its strain down
-        far = (stop_l - board['l']) + CLAMP_FAR_LIP if stop_l != board['l'] else CLAMP_LIP
-        far_t = CLAMP_FAR_T if stop_l != board['l'] else CLAMP_POST_T
-        hooks = [(px0, a, b_, 1) for a, b_ in spans] + [(px1, a, b_, -1, far, far_t) for a, b_ in spans]
         snap_hooks(c, b, hooks, TB, zt, name='snap clamps', z_free=TB + CLAMP_WEB_H)
         webs = [('rect', a, py0, a2, py1) for a, a2 in ends]
         L.prism(c, webs, TB - 0.01, CLAMP_WEB_H + 0.01, 'join', b, name='clamp post webs')
@@ -827,6 +897,7 @@ def cradle_tile(parent, m, inserts, name, nx, ny, board, place, retain='clamp', 
         length = cradle_screw(board)
         if screw is not None and screw != length:
             raise ValueError(f'{name}: the hardware kit lists M2 x {screw}, the cradle needs M2 x {length}')
+        spans = [(py0, py0 + pw), (py1 - pw, py1)]
         posts = [('rrect', a, yy0, a2, yy1, 0.5) for a, a2 in ends for yy0, yy1 in spans]
         L.prism(c, posts, TB - 0.01, zt + 1.0 - TB + 0.01, 'join', b, name='end-stop posts')
         webs = [('rect', a, py0, a2, py1) for a, a2 in ends]
@@ -867,6 +938,10 @@ def build_board_ref(parent, m, board, title, dupont=False):
         pz = -t - HDR_H - 6.0 if down else HDR_H
         pn = L.prism(c, pins, pz, 6.0, 'new', name=h['name'] + ' pins')
         L.color(pn, COLORS['gold'], 'Bench gold')
+        if down:     # the short pin ends stand above the PCB top in their solder fillets
+            sj = [('circle', x, y, SOLDER_R) for r in rows for x, y in r]
+            sb = L.prism(c, sj, 0.0, SOLDER_H, 'new', name=h['name'] + ' solder joints')
+            L.color(sb, COLORS['metal'], 'Bench metal')
         if down and dupont:
             hw = DUPONT_W / 2
             zt = -t - HDR_H
