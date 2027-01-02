@@ -747,6 +747,83 @@ def fig_key():
     return sh.svg()
 
 
+def _clip_module():
+    import importlib.util
+    import os
+    path = os.path.join(os.path.dirname(B.__file__), '..', 'components', 'cable_clip', 'cable_clip.py')
+    spec = importlib.util.spec_from_file_location('cable_clip', os.path.normpath(path))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def fig_clip_section(d=8):
+    """Section across the cable street slot with a seated clip, both from the CAD code (cable_rail, cable_clip)."""
+    import cable_rail as R
+    K = _clip_module()
+    m, u, ch, dp, roof = R.MOUTH / 2, R.UNDERCUT / 2, R.CHAMFER_END, R.DEPTH, R.ROOF
+    s, half = 28.0, 12.0
+    r, cy = d / 2, K.WALL + d / 2
+    top = cy + r + K.WALL
+    ox, oy = 430, 90 + (top + 2.6) * s
+    w, h = 860, int(oy + (TB + 3.2) * s + 190)
+    sh = Sheet(w, h, 'Section across the cable street slot with a seated clip, dimensioned.',
+               'SECTION ACROSS THE SLOT WITH A SEATED CLIP')
+    v = sh.view(s, ox, oy)
+    v.poly([(-half, -TB), (half, -TB), (half, 0), (m, 0), (m, -roof), (u, -ch), (u, -dp), (-u, -dp), (-u, -ch),
+            (-m, -roof), (-m, 0), (-half, 0)], 'dw-sec')
+    for x in (-half, half):
+        v.line((x, -TB - 0.5), (x, 0.5), 'dw-break-l')
+    # The clip outline: east leg, shoulder, loop over the top, west leg, then up the split round the bundle.
+    leg = K.leg(1)[1]
+    ro, ri = r + K.WALL, r
+    xo = math.sqrt(ro ** 2 - (cy - K.WALL) ** 2)
+    yi = cy - math.sqrt(ri ** 2 - K.GAP ** 2)
+    east = [leg[5], leg[4], leg[3], leg[2], (K.NECK, 0), (K.SHOULDER, 0), (K.SHOULDER, K.WALL), (xo, K.WALL)]
+    west = [(-x, y) for x, y in reversed(east)]
+    pts = [v.P(p) for p in east]
+    dd = [f'M{pts[0][0]} {pts[0][1]}'] + [f'L{x} {y}' for x, y in pts[1:]]
+    R_o, R_i = round(ro * s, 2), round(ri * s, 2)
+    x, y = v.P(west[0])
+    dd.append(f'A{R_o} {R_o} 0 1 0 {x} {y}')
+    dd += [f'L{x} {y}' for x, y in map(v.P, west[1:])]
+    x, y = v.P((-K.GAP, yi))
+    dd.append(f'L{x} {y}')
+    x, y = v.P((K.GAP, yi))
+    dd.append(f'A{R_i} {R_i} 0 1 1 {x} {y}Z')
+    clip = ''.join(dd)
+    v.path(clip, 'dw-bg')
+    v.path(clip, 'dw-sec-key')
+    v.centre((0, -TB - 0.8), (0, top + 0.8))
+    v.text((0, cy), f'&#216;{n(d)}', 'dw-t')
+    # slot
+    v.dim((-m, 0), (m, 0), top + 1.2, n(R.MOUTH))
+    v.dim((-u, -dp), (u, -dp), -TB - 1.4, n(R.UNDERCUT))
+    v.dim((-m, 0), (-m, -roof), -half + 2.2, n(roof), axis='y')
+    v.dim((-u, -ch), (-u, -dp), -half + 2.2, f'({n(dp - ch)})', axis='y')
+    v.dim((u, 0), (u, -dp), half - 1.2, n(dp), axis='y')
+    v.dim((half, 0), (half, -TB), half + 1.6, n(TB), axis='y')
+    v.angle((-m, -roof), 225, 270, 1.9, '45&#176;')
+    # clip
+    b = leg[3]
+    v.dim((-K.SHOULDER, K.WALL), (K.SHOULDER, K.WALL), top + 2.6, n(2 * K.SHOULDER), key=True)
+    v.dim((-b[0], b[1]), b, -dp - 0.5, n(2 * b[0]), key=True)
+    v.leader((b[0] - 0.6, b[1] + 0.6), (7.4, 2.6), 'BARB &#8741; LIP, 0.14 GAP', key=True)
+    v.leader((leg[4][0] + 0.7, (leg[4][1] + b[1]) / 2), (8.4, -5.9), 'LEAD-IN RAMP', key=True)
+    v.text((-9.5, -TB + 0.7), 'TILE', 'dw-t')
+    sh.text(ox, oy + (TB + 3.2) * s + 8, 'SECTION (LOOKING ALONG THE SLOT)')
+    notes = [
+        'NOTES',
+        f'1. 20x20 PROFILE OPENING {n(R.MOUTH)} THROUGH {n(roof)} LIPS, {n(R.UNDERCUT)} BELOW.',
+        '2. LIP UNDERSIDES 45&#176; CHAMFERS: NO OVERHANG IN THE TILE EXCEEDS 45&#176;.',
+        f'3. BARBS {n(b[0] - m)} UNDER EACH LIP; THE {n(2 * K.GAP)} SPLIT LETS EACH LEG CLOSE TO PASS.',
+        f'4. CLIP {n(K.CLIP_T)} LONG ALONG THE SLOT. PRINT FLAT ON ITS SIDE, AS SHOWN.',
+    ]
+    for i, t in enumerate(notes):
+        sh.text(70, h - 150 + i * 19, t.replace(' ', '&#160;'), 'dw-tb' if i else 'dw-vl', 'start')
+    return sh.svg()
+
+
 # ------------------------------------------------------------------ layout helper shared with build_site
 
 def joints(layout):

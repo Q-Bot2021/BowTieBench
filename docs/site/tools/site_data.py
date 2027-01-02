@@ -56,8 +56,9 @@ CATEGORIES = [
     ('cat-prototyping', 'Prototyping', 'Breadboards.', ['sparkfun_prt12615_breadboard', 'elegoo_30row_breadboard']),
     ('cat-test', 'Test equipment', 'Bench instruments.', ['usb_logic_analyzer_8ch']),
     ('cat-connectivity', 'Connectivity', 'USB hubs and other bench connectivity.', ['rshtech_rsh_a37s']),
-    ('cat-cable-streets', 'Cable streets', 'Straight runs and junctions for routing cables on the bench grid.',
-     ['cable_street_1x1', 'cable_street_2x1', 'cable_street_3x1', 'cable_street_4x1', 'cable_street_cross']),
+    ('cat-cable-streets', 'Cable streets', 'Straight runs, junctions and the clips that hold cables in their slots.',
+     ['cable_street_1x1', 'cable_street_2x1', 'cable_street_3x1', 'cable_street_4x1', 'cable_street_cross',
+      'cable_clip']),
 ]
 
 # Order of the module pages in the navigation tree and the catalogue.
@@ -149,14 +150,17 @@ def family(nav, short, headline, lead, boards, style, extra=(), print_notes=None
                 **kw)
 
 
-CLIP_LINK = '<a href="https://www.thingiverse.com/thing:4612080">Ravenex’s CR-10 cable clips</a>'
-RAIL_FEATURE = ('Flush top-facing slot with an 8.8 mm mouth and 11.2 mm undercut, sized from the six '
-                f'mounting tabs in {CLIP_LINK}. Physical fit is not yet tested.')
+RAIL_FEATURE = ('Flush top-facing 20x20 aluminium-profile slot: 6.2 mm opening through 2 mm lips, 11 mm wide below '
+                'and 5.5 mm deep. The lip undersides are 45&deg; chamfers rather than flat ledges, so no overhang in '
+                'the tile exceeds 45&deg;. Use the matching <a href="module-cable_clip.html">cable clips</a>: their '
+                'barbs are cut to the same angle. Physical fit is not yet tested.')
+STREET_CAD = ('The slot passes the CAD checks only: its section and 45&deg; overhang limit are measured on the STL, '
+              'and every clip size fits it with no interference.')
 
 
 def cable_street(cells, junction=False):
     name = 'Four-way cable junction' if junction else f'{cells} x 1 cable street'
-    return dict(nav=name, short=name, kind='Street', headline=name,
+    return dict(nav=name, short=name, kind='Street', headline=name, cad_note=STREET_CAD,
                 lead=('Join straight runs at right angles, as a T, or as a four-way crossing.' if junction else
                       'Chain end-to-end with standard bowtie keys, or turn through a four-way cable junction.'),
                 features=[
@@ -441,6 +445,35 @@ MODULES = {
     ),
     **{f'cable_street_{n}x1': cable_street(n) for n in range(1, 5)},
     'cable_street_cross': cable_street(1, junction=True),
+    'cable_clip': dict(
+        nav='Cable clips',
+        short='Snap-in clips for the street slot, 4 to 12 mm bundles',
+        kind='Clip',
+        headline='Cable clips for the 45° street slot',
+        lead='Five clips, one per bundle size from 4 to 12 mm. Each one snaps into any cable street slot, and its '
+             'barbs hook under the 45&deg; lip chamfers.',
+        features=[
+            'A closed loop holds the bundle. Its bottom is split into two legs; pushed into the 6.2 mm opening, the '
+            'lead-in ramps close the legs and the barbs spring out 1.2 mm under each lip.',
+            'The barb faces are cut at 45&deg;, parallel to the lip chamfers and 0.14 mm clear of them, so the clip '
+            'seats without rattling and pulls out with a firm tug.',
+            'The 12 mm shoulder sits on the tile top. The feet stop 0.2 mm above the slot floor.',
+            'Thread the cables through the loop before you clip it in.',
+            'Extrusion clips with flat-topped barbs, such as Ravenex&rsquo;s '
+            '<a href="https://www.thingiverse.com/thing:4612080">2020 cable clips</a>, do not fit: the 45&deg; '
+            'chamfers leave no flat ledge for them.',
+        ],
+        boards=[], fits=[],
+        cad_note=('The clips pass the CAD checks only: every size fits inside the slot section with no interference '
+                  'and hooks 1.2 mm under each lip.'),
+        hw_note='The clips hold cables, not a board. Physical fit and pull-out force have not been recorded.',
+        buy_note='snap into any street slot',
+        size_note='fits every street slot',
+        drawing_title='Clip in the slot',
+        print_notes=['Print flat on the loop face, as exported, with no supports: the legs flex along the layers.',
+                     'Print one clip and test it in a street before printing a set.',
+                     'PETG springs back better than PLA if the legs crack.'],
+    ),
 }
 
 PI_DRAW = 'https://datasheets.raspberrypi.com/'
